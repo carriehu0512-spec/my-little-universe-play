@@ -757,12 +757,12 @@ body.building #views button[data-v="galaxy"] { display: none; }
       <div class="onbI"><span>🏗️</span><div><b>建造</b><small>盖发电站、家园和乐园，做到能源自给自足</small></div></div>
       <div class="onbI"><span>📷</span><div><b>拍照</b><small>拍下生物和奇景点亮图鉴，每天都有新事件</small></div></div>
       <div class="onbI"><span>🚀</span><div><b>旅行</b><small>在星系视角点一颗星球就能飞过去</small></div></div>
-      <div class="onbHint">🕹️ 按住屏幕左下方拖动来走路，拖动其他地方转视角</div>
+      <div class="onbHint">🕹️ 点一下地面就走过去，也可以按住左下方拖动来走；拖动其他地方转视角</div>
     </div>
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.93</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.94</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -9435,7 +9435,7 @@ function stnLeaveTo(id) {   // fly from the station to the world you tapped on t
 }
 // ---------- input ----------
 const FINE_PTR = !!(window.matchMedia && matchMedia('(pointer: fine)').matches && !('ontouchstart' in window));   // a computer with a mouse: hints mention the keyboard
-if (FINE_PTR) { const h = document.querySelector('#onb2 .onbHint'); if (h) h.textContent = '🕹️ WASD 或方向键走路，空格跳，拖动鼠标转视角，滚轮缩放（按住左下方拖动也能走）'; }
+if (FINE_PTR) { const h = document.querySelector('#onb2 .onbHint'); if (h) h.textContent = '🕹️ 点一下地面就走过去，或用 WASD / 方向键走路；空格跳，拖动鼠标转视角，滚轮缩放'; }
 const keys = {};
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
@@ -9448,6 +9448,14 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+// ---- tap-to-walk: a tap on open ground walks you there (as in most phone life-sims); a soft ring marks the spot ----
+const WALK = { d: null, t: 0, best: 0, stall: 0 };
+const walkMark = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.24, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false }));
+walkMark.visible = false; walkMark.renderOrder = 3;
+function walkTo(d) { d = d.clone().normalize(); WALK.d = d; WALK.t = 0; WALK.best = 1e9; WALK.stall = 0;
+  if (!walkMark.parent) scene.add(walkMark);
+  walkMark.position.copy(d).multiplyScalar(R + Math.max(elevation(d), PL.liquid === 'water' ? 0 : -9) + 0.04); walkMark.quaternion.setFromUnitVectors(new V3(0, 0, 1), d); walkMark.visible = true; walkMark.scale.setScalar(1); }
+function walkStop() { WALK.d = null; walkMark.visible = false; }
 const ptrs = new Map();
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
@@ -9564,6 +9572,7 @@ function tap(x, y) {
     if (p.b && p.b.type === 'elevator') { enterUnder(); return; }
     if (p.b && p.b.type === 'corelift') { enterCore(); return; }
     if (p.b) showBldCard(p.b);
+    else if (state.mode === 'walk' && !RING.on && (!p.water || PL.liquid === 'water')) walkTo(p.d);   // tap the ground to walk there
     else if (state.mode === 'build' && (!p.water || PL.id === 'giant' || PL.liquid === 'water') && walkable(p.d.clone().normalize())) teleport(p.d);
     else if (state.mode === 'build' && !p.water) toast('⚠️ 这里过不去，换个地方试试');
     else if (p.water) toast(PL.id === 'giant' ? '🌪️ 巨行星的云顶：一条条彩色云带被强风吹着流动，飞碟就随着风漂。下面是几万公里深的大气。' : PL.liquid === 'cloud' ? '☁️ 粉色云海：浓密大气在低处堆成的云层，看着软软的，但掉下去就回不来了！' : PL.id === 'rose' ? '💜 薰衣草色的海：浅水区可以蹚水走过去。' : PL.liquid === 'lava' ? '🌋 熔岩海：上千度的岩浆，别走进去！\n热能站在这颗星球上效率很高。' : PL.liquid === 'ice' ? '🧊 冰原：冰壳下面是液态海洋。\n可以在冰面上走，但冰太薄，不能建房子。' : '🌊 海洋：浅水区可以蹚水走过去。\n未来可以在这里建水上乐园和潮汐发电站。');
@@ -10133,7 +10142,7 @@ function onbFinish(id) {
   const first = !onbDone; ONB.pick = false; document.body.classList.remove('onbPick'); try { localStorage.setItem('xj-onb', '1'); } catch (e) {} onbDone = true;
   if (id === PL.id) { setView('ground'); setTimeout(() => showIntro(id), 1800); }
   else travel(id);
-  if (first) setTimeout(() => toast(FINE_PTR ? '🕹️ WASD / 方向键走路（或按住左下方拖动）· 点发光的矿点采集材料' : '🕹️ 按住左下方拖动走路 · 点发光的矿点采集材料', 5000), 3800);
+  if (first) setTimeout(() => toast(FINE_PTR ? '🕹️ 点地面走过去，或用 WASD / 方向键 · 点发光的矿点采集材料' : '🕹️ 点地面走过去，或按住左下方拖动 · 点发光的矿点采集材料', 5000), 3800);
 }
 
 
@@ -13050,7 +13059,13 @@ function frame(now) {
   const up = P.pos;
   P.camF.sub(tmp.copy(up).multiplyScalar(P.camF.dot(up))).normalize();
   const camR = new V3().crossVectors(P.camF, up);
-  const inp = state.mode === 'walk' && !RING.on && !(ACT.cur && ACT.cur.lock) ? getInput() : { x: 0, y: 0, l: 0 };
+  let inp = state.mode === 'walk' && !RING.on && !(ACT.cur && ACT.cur.lock) ? getInput() : { x: 0, y: 0, l: 0 };
+  if (WALK.d) {   // tap-to-walk: head for the tapped spot until there, blocked, or the stick / keys take over
+    const dist = surfDist(up, WALK.d);
+    if (inp.l > 0.05 || state.mode !== 'walk' || RING.on || (ACT.cur && ACT.cur.lock) || dist < 0.3) walkStop();
+    else { WALK.t += dt; if (dist < WALK.best - 0.05) { WALK.best = dist; WALK.stall = 0; } else if ((WALK.stall += dt) > 1.2) { walkStop(); toast('⚠️ 前面过不去，换个方向试试'); }
+      if (WALK.d) { const to = WALK.d.clone().sub(tmp.copy(up).multiplyScalar(WALK.d.dot(up))).normalize(); inp = { x: to.dot(camR), y: to.dot(P.camF), l: Math.min(1, 0.35 + dist / 0.9) }; } }
+  }
   P.moving = inp.l > 0.05;
   if (P.moving) {
     const move = P.camF.clone().multiplyScalar(inp.y).add(camR.clone().multiplyScalar(inp.x)).normalize();
