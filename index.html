@@ -762,7 +762,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.92</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.93</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -787,6 +787,25 @@ body.building #views button[data-v="galaxy"] { display: none; }
 <script>
 (function () {
 'use strict';
+// ?phone (or ?phone=390x844): show the game inside a phone-sized frame whatever the window size, for testing the phone layout on a computer.
+// The outer page only draws the frame; the game itself runs inside it at true phone size.
+{ const q = new URLSearchParams(location.search);
+  if (q.has('phone') && window === window.top) {
+    const m = /^(\d{3,4})x(\d{3,4})$/.exec(q.get('phone') || ''), W = m ? +m[1] : 390, H = m ? +m[2] : 844;
+    q.set('phone', 'in'); const src = location.pathname + '?' + q.toString() + location.hash;
+    document.head.insertAdjacentHTML('beforeend', `<style>html,body{margin:0;height:100%;overflow:hidden;background:#1b1940}body>*:not(#phoneWrap){display:none!important}
+      #phoneWrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:13px/1.4 system-ui,sans-serif;color:#c9c6f0}
+      #phoneBox{width:${W}px;height:${H}px;border-radius:28px;overflow:hidden;box-shadow:0 0 0 10px #0c0b22,0 18px 50px rgba(0,0,0,.5);transform-origin:center;flex:none}
+      #phoneBox iframe{width:${W}px;height:${H}px;border:0;display:block}</style>`);
+    const wrap = document.createElement('div'); wrap.id = 'phoneWrap';
+    wrap.innerHTML = `<div>📱 手机尺寸预览 ${W}×${H}</div><div id="phoneBox"><iframe src="${src}" allow="fullscreen"></iframe></div>`;
+    document.body.appendChild(wrap);
+    const box = wrap.querySelector('#phoneBox'), fr = wrap.querySelector('iframe');
+    const fit = () => { const k = Math.min(1, (innerHeight - 60) / (H + 20), (innerWidth - 30) / (W + 20)); box.style.transform = `scale(${k})`; box.style.margin = `${-(1 - k) * H / 2}px ${-(1 - k) * W / 2}px`; };
+    fit(); addEventListener('resize', fit);
+    fr.addEventListener('load', () => fr.focus()); addEventListener('keydown', () => fr.focus());   // keyboard (WASD) goes to the game
+    return;
+  } }
 if (!window.THREE) { document.getElementById('err').style.display = 'flex'; return; }
 
 const $ = id => document.getElementById(id);
