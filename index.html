@@ -762,7 +762,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.91</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.92</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -812,7 +812,7 @@ function withSeed(seed, fn) { const prev = _rngF; _rngF = mulberry(seed); try { 
 
 // ---------- renderer ----------
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })   /* keeps the last frame, so print-to-PDF and screenshot tools capture the 3D scene, not a blank canvas */; }
 catch (e) { $('err').style.display = 'flex'; return; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(innerWidth, innerHeight);
