@@ -762,7 +762,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.94</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.95</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -9806,7 +9806,7 @@ function renderFab() {   // round buttons stacked in the bottom-right corner: �
   const rb = (icon, label, cls, fn) => { const el = document.createElement('button'); el.className = 'fabB ' + (cls || ''); el.innerHTML = `<span class="i">${icon}</span><span class="n">${label}</span>`; el.addEventListener('click', e => { e.stopPropagation(); fn(); }); f.appendChild(el); };
   if (state.under && U.kind === 'station' && state.galaxy) return;   // the station's 星系 map: just the map
   if (state.under) { if (U.kind === 'station') { if (!STN.all) rb('🪟', STN.view ? '回到走廊' : '看窗外', 'sub', () => stnToggleView()); } else if (U.kind !== 'core') rb('🫧', '上浮', 'sub', () => jump()); if (U.kind !== 'station') rb('⬆️', U.kind === 'core' ? '回地面' : '回冰面', 'sub', () => exitUnder()); }
-  if (typeof SKYEV !== 'undefined' && SKYEV && SKYEV.on && !buildMenu) rb('🌠', '许愿', '', () => makeWish());
+  if (typeof SKYEV !== 'undefined' && SKYEV && SKYEV.on && !buildMenu) { const cap = SKYEV.big ? 5 : 3, full = SKYEV.wishes >= cap; rb('🌠', full ? '赏流星' : `许愿 ${SKYEV.wishes}/${cap}`, '', () => makeWish()); }
   if (!buildMenu && ME.hold && svAct(ME.hold)) { const a = svAct(ME.hold); rb(a[0], a[1], '', () => svUse()); }   // the thing in your hand (29h)
   if (!buildMenu) rb('📷', '拍照', '', () => takePhoto());   // no camera button while building
   rb(buildMenu ? '✕' : '🏗️', buildMenu ? '收起' : '建造', buildMenu ? 'close' : '', () => {
@@ -11299,11 +11299,11 @@ function meteor3d(m, tx, ty, k) {
   m.mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xa, ya, za)); m.mesh.material.opacity = k;
 }
 function makeWish() {
-  if (!SKYEV.on) return; const cap = SKYEV.big ? 5 : 3; if (SKYEV.wishes >= cap) { toast(SKYEV.big ? '🌠 今晚的五个愿望都许好啦，明晚九点再来' : '🌠 这场流星雨的愿望已经许满啦，下次再来'); return; } SKYEV.wishes++;
+  if (!SKYEV.on) return; const cap = SKYEV.big ? 5 : 3; if (SKYEV.wishes >= cap) { toast(SKYEV.big ? '🌠 今晚的五个愿望都许好啦，明晚九点再来' : '🌠 这场流星雨的愿望已经许满啦，下次再来'); return; } SKYEV.wishes++; if (typeof refreshToolbar === 'function') refreshToolbar();
   if (SKYEV.big && SKYEV.wishes === 5 && !SOUV.s_shard) setTimeout(() => gainSouv('s_shard'), 1800);   // the fifth wish of the big shower: a shard falls
   const here = state.under ? null : PL.id, mats = ((here && PL_MATS[here]) || ['quartz', 'wood', 'food']).filter(m => MAT[m]), m = Math.random() < 0.3 ? 'food' : mats[Math.floor(Math.random() * mats.length)], n = 4 + Math.floor(Math.random() * 7);
   state.mat[m] = (state.mat[m] || 0) + n; moodPop('🌠'); sfx('build');
-  toast(`🌠 ${['许愿：以后每天都能看到这么美的星空', '许愿：朋友们都平平安安', '许愿：我的小宇宙越来越热闹', '许愿：明天也是好天气'][SKYEV.wishes % 4]}…\n流星留下了 ${MAT[m].icon}${MAT[m].name} ×${n}（${SKYEV.wishes}/3）`, 3800);
+  toast(`🌠 ${['许愿：以后每天都能看到这么美的星空', '许愿：朋友们都平平安安', '许愿：我的小宇宙越来越热闹', '许愿：明天也是好天气'][SKYEV.wishes % 4]}…\n流星留下了 ${MAT[m].icon}${MAT[m].name} ×${n}（${SKYEV.wishes}/${SKYEV.big ? 5 : 3}）`, 3800);
 }
 // the walking camera never ends up inside a building: if a roof, a wall or a ferris wheel sits between you and the camera, it slides in front of it (and eases back out once clear)
 const _cray = new THREE.Raycaster(), _cdir = new V3(); _cray.camera = camera;   /* sprites (a 💤 bubble over a house) need a camera to be hit-tested; without one three.js throws and the whole frame loop stopped */
@@ -11492,9 +11492,10 @@ function gainSouv(id) {
 // ---- the big shower at 21:00 on your own clock ----
 function dailyBigNow() { const d = new Date(); return d.getHours() === SHOWER_H && d.getMinutes() < SHOWER_MIN; }
 function dailyBigLeft() { const d = new Date(); return Math.max(5, (SHOWER_MIN - d.getMinutes()) * 60 - d.getSeconds()); }
+function wishesFull() { return typeof SKYEV !== 'undefined' && SKYEV.big && SKYEV.wishes >= 5; }
 function showerLine() {
   const d = new Date(), h = d.getHours(), m = d.getMinutes();
-  if (h === SHOWER_H && m < SHOWER_MIN) return `🌠 大流星雨正在下！还有 ${SHOWER_MIN - m} 分钟，快去许愿`;
+  if (h === SHOWER_H && m < SHOWER_MIN) return wishesFull() ? `🌠 大流星雨还在下（还有 ${SHOWER_MIN - m} 分钟），五个愿望都许好啦，继续赏流星吧` : `🌠 大流星雨正在下！还有 ${SHOWER_MIN - m} 分钟，快去许愿${typeof SKYEV !== 'undefined' && SKYEV.big ? `（已许 ${SKYEV.wishes}/5）` : ''}`;
   if (h < SHOWER_H) { const mins = (SHOWER_H - h) * 60 - m; return `🌠 今晚 ${SHOWER_H}:00 有大流星雨（还有 ${mins >= 60 ? Math.floor(mins / 60) + ' 小时 ' : ''}${mins % 60} 分钟）`; }
   return `🌠 今晚的大流星雨结束了，明晚 ${SHOWER_H}:00 再见`;
 }
@@ -11508,7 +11509,7 @@ function renderDay() {
   const el = $('jDay'); if (!el) return; const d = new Date(), rows = [], here = id => id === PL.id && !state.under;
   for (const k of Object.keys(EVENTS).filter(k => EV[k])) { const pl = evPlanet(k); rows.push([EVENTS[k](EV[k]), pl ? (here(pl) ? '就在这里' : '前往 ›') : '', pl && !here(pl) ? () => goWorld(pl) : null]); }
   const mp = PLANETS[DAILY.mPl]; if (mp) rows.push([`🧳 旅行商人今天在 ${mp.icon} ${mp.name}，带来了 ${(DAILY.goods || []).length} 件纪念品`, here(DAILY.mPl) ? '就在附近' : '前往 ›', here(DAILY.mPl) ? null : () => goWorld(DAILY.mPl)]);
-  rows.push([showerLine(), dailyBigNow() ? '去许愿 ›' : '', dailyBigNow() ? () => dayGo(() => {}) : null]);
+  rows.push([showerLine(), dailyBigNow() && !wishesFull() ? '去许愿 ›' : '', dailyBigNow() && !wishesFull() ? () => dayGo(() => {}) : null]);
   reqFix(); const reqRows = DAILY.reqs.map((q, i) => { const [ok, lab] = reqProgress(q), txt = `${q.n}：${reqText(q)}${lab && !q.got ? ` · ${lab}` : ''}`, sub = q.got ? '谢谢你 💝' : reqHow(q);
     if (q.got) return [txt, '已完成 ✓', null, sub, 'done'];
     if (ok) return [txt, q.k === 'bring' ? '送去 ›' : '领谢礼 ›', () => claimReq(i), sub, 'ok'];
