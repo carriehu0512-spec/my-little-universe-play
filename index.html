@@ -794,7 +794,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.97</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.98</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -3054,11 +3054,10 @@ function checkSite(type, d, ignore) {
   const fp = B[type].fp, e = elevation(d);
   if (SURP_SOLID) for (const z of SURP_SOLID) if (z.pl === PL.id && surfDist(z.d, d) < z.r + fp) return { msg: '这里是手帐解锁的新地貌，换个地方吧' };   // a journal landform's ground (29l)
   if (e < 0.2 && PL.id !== 'giant') return { msg: PL.liquid === 'cloud' ? '离云海太近了，往岛中间建' : PL.liquid === 'lava' ? '离熔岩太近了，往高处一点' : PL.liquid === 'ice' ? '冰面太薄，建在陆地上吧' : '离水太近了，涨潮会淹到，往陆地里面一点' };
-  if (nodes.some(n => n.alive && surfDist(n.d, d) < fp + 1)) return { msg: '这里有矿点，先采掉或换个地方' };
   const f = footprint(d, fp);
   if (f.mx - f.mn > 1.1) return { msg: '这里地面太陡了' };
   for (const b of built) if (b !== ignore && b.pl === PL.id && surfDist(b.d, d) < (PL.id === 'giant' ? (fp + b.fp) * 1.3 : fp + b.fp)) return { msg: '离其他建筑太近了' };
-  if (surfDist(P.pos, d) < (PL.id === 'giant' ? fp * 1.3 + BALL_R : fp + 0.5)) return { msg: '你正站在这里' };
+  // (you, creatures and ore don't block building any more: when the build bar closes, they step aside — see settleAfterBuild)
   return { ok: true, f };
 }
 const BUBBLE_M = new THREE.MeshStandardMaterial({ color: 0xe6f6ff, emissive: 0x1a2a3a, transparent: true, opacity: 0.14, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }), BUBBLE_RIM = new THREE.MeshBasicMaterial({ color: 0xffb3d6 });
@@ -3576,6 +3575,21 @@ function buildDecor0() {
   }
 }
 let trees = [];
+
+// ---- after building: whoever / whatever ended up inside a new building steps out to the nearest free ground ----
+function inBuilt(p, pad) { for (const b of built) if (b.pl === PL.id && surfDist(b.d, p) < b.fp + pad) return b; return null; }
+function freeSpotNear(d, pad) {
+  const [u, w] = basis(d);
+  for (const r of [0.8, 1.5, 2.3, 3.2, 4.3, 5.6, 7.2]) for (let k = 0; k < 12; k++) { const p = offsetDir(d, u, w, r, k * Math.PI / 6 + r).normalize(); if (walkable(p) && !inBuilt(p, pad)) return p; }
+  return null;
+}
+function settleAfterBuild() {
+  if (state.under) return; let moved = 0;
+  { const b = inBuilt(P.pos, 0.5); if (b) { const p = freeSpotNear(P.pos, 0.6); if (p) { placePlayer(p); const to = b.d.clone().sub(p).projectOnPlane(p); if (to.lengthSq() > 1e-10) { to.normalize(); P.facing.copy(to); P.camF.copy(to); } moved++; } } }   // step out and turn round to look at what you built
+  for (const c of critters) { if (!c.d || !c.g || !c.g.visible || c.inside || c.seat || c.sub) continue; if (inBuilt(c.d, 0.4)) { const p = freeSpotNear(c.d, 0.5); if (p) { c.d.copy(p); c.path = null; c.goal = null; moved++; } } }
+  if (nodes.some(n => inBuilt(n.d, 1))) { buildNodes(); moved++; }   // ore regrows on open ground nearby
+  return moved;
+}
 // ---------- per-planet scenery and creatures, re-modelled to each world's setting ----------
 // shared: a matte "glow" material for crystals (lit from inside, no shine)
 const glowMat = (c, k) => { const m = softMat(c, { emissive: new THREE.Color(c).multiplyScalar(k == null ? 0.38 : k), roughness: 0.6 }); m.userData.keep = true; m.userData.glow = true; return m; };   /* lights keep their colour under paint schemes (unless the light is all there is to paint) */
@@ -9885,7 +9899,7 @@ function renderFab() {   // round buttons stacked in the bottom-right corner: �
   if (!buildMenu && ME.hold && svAct(ME.hold)) { const a = svAct(ME.hold); rb(a[0], a[1], '', () => svUse()); }   // the thing in your hand (29h)
   if (!buildMenu) rb('📷', '拍照', '', () => takePhoto());   // no camera button while building
   rb(buildMenu ? '✕' : '🏗️', buildMenu ? '收起' : '建造', buildMenu ? 'close' : '', () => {
-    if (buildMenu) { selectTool(null); closeEdit(); buildMenu = null; } else { buildMenu = 'cats'; if (!EDIT.hinted) { EDIT.hinted = true; toast('💡 点一下已有的建筑，可以旋转、移动、换配色', 3000); } }
+    if (buildMenu) { selectTool(null); closeEdit(); buildMenu = null; if (typeof settleAfterBuild === 'function' && settleAfterBuild()) toast('🏡 建好啦，挡在这里的小伙伴和矿点都挪到旁边了', 2200); } else { buildMenu = 'cats'; if (!EDIT.hinted) { EDIT.hinted = true; toast('💡 点一下已有的建筑，可以旋转、移动、换配色', 3000); } }
     renderBuild(); });
 }
 function renderBuild() { recalcCosts(); recalcCosts();
@@ -9895,6 +9909,7 @@ function renderBuild() { recalcCosts(); recalcCosts();
       a.addEventListener('click', e => { e.stopPropagation(); tbS.scrollBy({ left: d * tbS.clientWidth * 0.7, behavior: 'smooth' }); }); w.appendChild(a); }
     tbS.addEventListener('scroll', tbHints, { passive: true }); tb.appendChild(w); }
   tb.classList.toggle('closed', !buildMenu); document.body.classList.toggle('building', !!buildMenu);
+  player.scale.setScalar(buildMenu ? 1e-4 : 1);   // building: your explorer steps out of the picture (and doesn't block anything); back when the bar closes
   if (!buildMenu) return;
   { const c = CATS.find(x => x[0] === buildMenu), anyOff = c && Object.keys(B).some(k => B[k].cat === buildMenu && avail(k) && k !== 'remove' && (lacking(k).length || atCap(k)));
     $('buildTag').classList.toggle('rm', buildMenu === 'remove');
