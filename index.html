@@ -718,6 +718,13 @@ body.building #views button[data-v="galaxy"] { display: none; }
   body.editOn #toast { top: calc(env(safe-area-inset-top, 0px) + 168px) !important; }
   body.placeBarOn #toast { top: calc(env(safe-area-inset-top, 0px) + 200px) !important; }
   .mBlk .mLbl { font-size: 10.5px; font-weight: 700; color: var(--ink2); opacity: .8; margin-right: 2px; }
+  /* v4.97 — 🧭 the little guide chip: which way, roughly how far (tap to hide) */
+  #guide { position: fixed; z-index: 7; display: none; align-items: center; gap: 8px; top: calc(env(safe-area-inset-top, 0px) + 96px); left: 50%; transform: translateX(-50%);
+    max-width: calc(100vw - 24px); background: rgba(255,255,255,.96); border-radius: 999px; box-shadow: 0 3px 0 rgba(60,50,120,.12), 0 8px 22px rgba(40,30,90,.16); padding: 6px 12px 6px 6px; pointer-events: auto; cursor: pointer; white-space: nowrap; }
+  #guide .gA { width: 28px; height: 28px; border-radius: 50%; background: var(--pri); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; transition: transform .3s; flex: none; }
+  #guide .gT { font-size: 12.5px; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+  #guide .gX { font-size: 11px; color: var(--ink2); opacity: .6; }
+  body.studio #guide, body.spacebg #guide { visibility: hidden !important; }
 </style>
 </head>
 <body>
@@ -787,7 +794,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.96</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.97</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -9608,6 +9615,7 @@ function cancelPlace() {
   placeUI();
 }
 function updateGhost() {
+  if (typeof updateGuide === 'function') { updateGuide(); updateSocQ(); }
   placeUI();
   if (PEND && state.mode === 'walk' && PLACE_CAM == null && !state.under) { PLACE_CAM = cam.dist; cam.dist = Math.max(cam.dist, 9); }   // step the camera back while placing, so you can see where it goes
   if (!ghost || state.under || (!PEND && !hoverXY)) { if (ghost) ghost.visible = false; return; }
@@ -11025,13 +11033,13 @@ function showCritterCard(c) {
   const tip = $('tip'), far = socDist(c) > (c.grp === 'sjelly' ? 7 : 4.5);
   tip.classList.remove('act'); tip.classList.add('bCard'); tip.style.display = 'block';
   tip.innerHTML = `<div class="bTitle">${c.name} <span class="socKind">· ${speciesOf(c)}</span></div><div class="socHearts">${heartsOf(c)}</div>${persHTML(c)}`; cardX(tip);
-  if (far) tip.insertAdjacentHTML('beforeend', '<div class="bAbout">走近一点才能互动</div>');
+  if (far) tip.insertAdjacentHTML('beforeend', '<div class="bAbout">有点远，点一个动作会先走过去</div>');
   for (const s of socFor(c)) {
     const ok = unlocked(s, f), bt = document.createElement('button'); bt.className = 'actB' + (ok ? '' : ' lock');
     if (ok) { const following = (s.k === 'walk' || s.k === 'light') && c.follow;
-      bt.textContent = following ? '👋 下次再一起散步' : `${sIcon(s, isHuman(c))} ${sName(s, isHuman(c))}`; bt.disabled = far;
-      bt.onclick = e => { e.stopPropagation(); tip.style.display = 'none'; doSocial(c, following ? 'bye' : s.k); }; }
-    else { const [p, g, how0] = s.need(f), how = sHow(s, isHuman(c), how0); bt.textContent = `🔒 ${sName(s, isHuman(c))}`;   // like the build menu: the condition shows when you tap it
+      bt.textContent = following ? '👋 下次再一起散步' : `${sIcon(s, isHuman(c))} ${sName(s, isHuman(c))}`; 
+      bt.onclick = e => { e.stopPropagation(); tip.style.display = 'none'; const k = following ? 'bye' : s.k; if (k !== 'bye' && socDist(c) > (c.grp === 'sjelly' ? 7 : 4.5) && !c.sub) socApproach(c, k); else doSocial(c, k); }; }
+    else { const [p, g, how0] = s.need(f), how = sHow(s, isHuman(c), how0); bt.textContent = `🔒 ${sName(s, isHuman(c))} ${Math.min(p, g)}/${g}`;   // like the build menu: the condition shows when you tap it
       bt.onclick = e => { e.stopPropagation(); if (bt.querySelector('small')) return; bt.insertAdjacentHTML('beforeend', `<small>${how}后解锁 ${Math.min(p, g)}/${g}</small>`); clearTimeout(ACT.cardT); ACT.cardT = setTimeout(() => { if (!state.tool && !buildMenu) tip.style.display = 'none'; }, 12000); }; }
     tip.appendChild(bt); }
   clearTimeout(ACT.cardT); ACT.cardT = setTimeout(() => { if (!state.tool && !buildMenu) tip.style.display = 'none'; }, 12000);
@@ -11522,7 +11530,7 @@ function updateMerchant(dt) {
   if (!MERCH.g || !MERCH.g.parent) return;
   MERCH.man.position.y = Math.abs(Math.sin(state.time * 2)) * 0.03; if (MERCH.tag) MERCH.tag.visible = !state.under && surfDist(MERCH.d, P.pos) < 18;
   const near = !state.under && surfDist(MERCH.d, P.pos) < 5;
-  if (near && !MERCH.said) { MERCH.said = true; toast('🧳 旅行商人：欢迎光临！今天带来了三件小东西，点我看看吧', 3000); }
+  if (near && !MERCH.said) { MERCH.said = true; toast('🧳 旅行商人：欢迎光临！今天带来了三件小东西，点这里看看吧', 4000); toastTap(showShop); }
 }
 function tapMerchant(x, y) {
   if (!MERCH.g || !MERCH.g.parent) return false;
@@ -11575,8 +11583,8 @@ function dayGo(fn) {   // close the panel, come up from below if needed, then do
 function goWorld(pl) { dayGo(() => { if (pl !== PL.id) travel(pl); else if (state.galaxy) setView('ground'); }); }
 function renderDay() {
   const el = $('jDay'); if (!el) return; const d = new Date(), rows = [], here = id => id === PL.id && !state.under;
-  for (const k of Object.keys(EVENTS).filter(k => EV[k])) { const pl = evPlanet(k); rows.push([EVENTS[k](EV[k]), pl ? (here(pl) ? '就在这里' : '前往 ›') : '', pl && !here(pl) ? () => goWorld(pl) : null]); }
-  const mp = PLANETS[DAILY.mPl]; if (mp) rows.push([`🧳 旅行商人今天在 ${mp.icon} ${mp.name}，带来了 ${(DAILY.goods || []).length} 件纪念品`, here(DAILY.mPl) ? '就在附近' : '前往 ›', here(DAILY.mPl) ? null : () => goWorld(DAILY.mPl)]);
+  for (const k of Object.keys(EVENTS).filter(k => EV[k])) { const pl = evPlanet(k); rows.push([EVENTS[k](EV[k]), pl ? (here(pl) ? '就在这里 ›' : '前往 ›') : '', pl ? () => evGo(k, pl) : null]); }
+  const mp = PLANETS[DAILY.mPl]; if (mp) rows.push([`🧳 旅行商人今天在 ${mp.icon} ${mp.name}，带来了 ${(DAILY.goods || []).length} 件纪念品`, here(DAILY.mPl) ? '找商人 ›' : '前往 ›', () => dayGo(findMerchant)]);
   rows.push([showerLine(), dailyBigNow() && !wishesFull() ? '去许愿 ›' : '', dailyBigNow() && !wishesFull() ? () => dayGo(() => {}) : null]);
   reqFix(); const reqRows = DAILY.reqs.map((q, i) => { const [ok, lab] = reqProgress(q), txt = `${q.n}：${reqText(q)}${lab && !q.got ? ` · ${lab}` : ''}`, sub = q.got ? '谢谢你 💝' : reqHow(q);
     if (q.got) return [txt, '已完成 ✓', null, sub, 'done'];
@@ -12930,6 +12938,99 @@ function spawnStnRobots() {   // 22e calls this after the passengers
   for (let i = 0; i < 3; i++) { const fid = 'station:r' + i, g = makeStnRobot(i); STN.scene.add(g);
     const c = { fid0: fid, g, th: 0.6 + i * 2.1 + Math.random() * 0.5, x: (Math.random() - 0.5) * 3, a: Math.random() * 6.28, t: Math.random() * 3, mv: true, ph: Math.random() * 10, bot: 1 };
     subTag(c, fid, 'robot', 'robot', '小机器人'); c.name = ROBOT_NAMES[fidHash(fid) % ROBOT_NAMES.length]; STN.folk.push(c); }
+}
+// ---------- 🧭 a light guide: "what you came for is over there" (v4.97) ----------
+// A small chip under the top buttons with an arrow and a rough distance. It never paints the target on the ground,
+// so finding it is still yours: it only says which way and roughly how far, and goes away once you're close.
+const GUIDE = { get: null, icon: '', name: '', near: 5, until: 0, onArrive: null };
+function guideTo(get, icon, name, opts) {
+  opts = opts || {}; GUIDE.get = get; GUIDE.icon = icon; GUIDE.name = name; GUIDE.near = opts.near || 5; GUIDE.until = state.time + (opts.secs || 240); GUIDE.onArrive = opts.onArrive || null;
+  updateGuide(true);
+}
+function guideOff() { GUIDE.get = null; GUIDE.onArrive = null; const el = $('guide'); if (el) el.style.display = 'none'; }
+function guideEl() {
+  let el = $('guide'); if (el) return el;
+  el = document.createElement('div'); el.id = 'guide'; document.body.appendChild(el);
+  el.addEventListener('pointerdown', e => e.stopPropagation()); el.addEventListener('click', e => { e.stopPropagation(); guideOff(); });
+  return el;
+}
+// where a point on the planet lies from you, as an angle on screen (0 = straight ahead, + = to the right) and a surface distance
+function bearingTo(d) {
+  const up = P.pos.clone().normalize(), f = (P.camF || P.facing).clone().projectOnPlane(up).normalize(), t = d.clone().projectOnPlane(up);
+  if (t.lengthSq() < 1e-9) return [0, 0]; t.normalize();
+  const right = new THREE.Vector3().crossVectors(f, up);
+  return [Math.atan2(t.dot(right), t.dot(f)), surfDist(P.pos, d)];
+}
+const sideWord = a => { const g = Math.abs(a) * 180 / Math.PI, s = a > 0 ? '右' : '左'; return g < 25 ? '正前方' : g < 70 ? s + '前方' : g < 115 ? s + '边' : g < 155 ? s + '后方' : '身后'; };
+function updateGuide(force) {
+  let tgt = null, icon = GUIDE.icon, name = GUIDE.name, near = GUIDE.near;
+  if (GUIDE.get) { if (state.time > GUIDE.until || state.galaxy) { guideOff(); return; } tgt = GUIDE.get(); if (!tgt) { guideOff(); return; } }
+  else { const w = placeForFollower(); if (w) [tgt, icon, name, near] = w; }   // a friend walking with you: the way to the next place you can go together
+  const el = guideEl();
+  if (!tgt || state.under || state.galaxy || state.mode !== 'walk' || buildMenu) { el.style.display = 'none'; return; }
+  const [a, dist] = bearingTo(tgt);
+  if (dist < near) { el.style.display = 'none'; if (GUIDE.get) { const fn = GUIDE.onArrive; guideOff(); if (fn) fn(); } return; }
+  el.style.display = 'flex';
+  const key = icon + name + Math.round(a * 8) + '|' + Math.round(dist / 5); if (!force && el.dataset.k === key) return; el.dataset.k = key;
+  el.innerHTML = `<span class="gA" style="transform:rotate(${(a * 180 / Math.PI).toFixed(0)}deg)">⬆</span><span class="gT">${icon} ${name} · 在你${sideWord(a)}，约 ${Math.max(5, Math.round(dist / 5) * 5)} 米</span><span class="gX">✕</span>`;
+}
+// a friend following you who still needs to eat / shop together: the nearest restaurant or market here
+function placeForFollower() {
+  if (state.under) return null;
+  const c = critters.find(c => c.fid && c.follow && c.follow > state.time && c.g.visible && c.grp === 'human'); if (!c) return null;
+  const f = friendOf(c); if (!f) return null;
+  const want = ((f.did && f.did.eat) || 0) < 2 ? 'eat' : ((f.did && f.did.shop) || 0) < 2 ? 'shop' : null; if (!want) return null;
+  let best = null, bd = 1e9; for (const b of built) if (b.pl === PL.id && ACT_OF[b.type] === want) { const d = surfDist(P.pos, b.d); if (d < bd) { bd = d; best = b; } }
+  if (!best) return null;
+  return [best.d, REL_DID[want][0], `带${c.name}去${REL_DID[want][2]}`, (typeof bldR === 'function' ? bldR(best) : best.fp + 1) + 2];
+}
+// ---- the travelling merchant: take me there and open the stall ----
+function findMerchant() {
+  if (state.under) { toast('先回到地面上，再去找商人吧'); return; }
+  const go = () => {
+    const v = document.querySelector('#views button[data-v="ground"]'); if (state.mode !== 'walk' || state.galaxy) v && v.click();
+    setTimeout(() => {
+      if (!MERCH.g || !MERCH.g.parent || MERCH.pl !== PL.id) { toast('🧳 商人还在路上，等一下再来看看吧'); return; }
+      const [u, w] = basis(MERCH.d); placePlayer(offsetDir(MERCH.d, u, w, 2.4, ((DAILY.day || 1) * 2.4) + Math.PI / 2));
+      const to = MERCH.d.clone().sub(P.pos).projectOnPlane(P.pos).normalize(); if (to.lengthSq() > 0.5) { P.facing.copy(to); P.camF = to.clone(); }
+      MERCH.said = true; toast('🧳 旅行商人：欢迎光临！', 1600); setTimeout(showShop, 700);
+    }, state.mode === 'walk' && !state.galaxy ? 60 : 900);
+  };
+  const pl = DAILY.mPl; if (!pl) return;
+  if (pl !== PL.id) { travel(pl); const wait = () => { if (traveling || PL.id !== pl) { setTimeout(wait, 300); return; } setTimeout(go, 900); }; setTimeout(wait, 500); } else go();
+}
+// ---- today's special: on its world, point the way (a creature) or say what to look for (a sight) ----
+const EV_LOOK = {
+  aurorastorm: '抬头看天空，夜里最明显', goldtears: '去海边看，岸边的浪花最亮', pinktears: '去海边看，岸边的浪花最亮',
+  sakura: '就是这里的树，走到树下看看', autumn: '就是这里的树，走到树下看看', violetlava: '去熔岩边看看', opalspire: '在冰原上找找发光的彩色冰晶',
+};
+function evCritterKey(k) { return ['snailking', 'whitedeer', 'babywhale', 'mintsnail', 'stardeer', 'sakurawhale', 'goldjelly'].includes(k) ? k : null; }
+function evHere(k) {
+  const dk = evCritterKey(k);
+  if (dk) {
+    const pick = () => { let best = null, bd = 1e9; for (const c of critters) if (c.g && c.g.visible && c.g.userData.dex === dk) { const d = surfDist(P.pos, c.d); if (d < bd) { bd = d; best = c; } } return best; };
+    const c0 = pick(); if (!c0) { toast('它今天还没出来，过一会儿再来看看吧'); return; }
+    const nm = (typeof dexName === 'function' && dexName(dk)) || '它';
+    guideTo(() => { const c = pick(); if (c) c.greetT = Math.max(c.greetT || 0, surfDist(P.pos, c.d) < 12 ? 2 : 0); return c && c.d; }, '✨', nm, { near: 6, onArrive: () => toast(`✨ ${nm}就在附近，四处看看，拍张照吧`, 3000) });
+    toast(`🧭 跟着上面的箭头走，${nm}在那边`, 2400); return;
+  }
+  if (k === 'meteor') { toast(typeof isNightAt === 'function' && isNightAt(P.pos) ? '☄️ 流星正在这里的夜空里下，抬头看看' : '☄️ 流星要等天黑才看得见：等一会儿，或者往星球的夜晚那一面走', 4200); return; }
+  toast('👀 ' + (EV_LOOK[k] || '就在这颗星上，四处走走看看'), 3200);
+}
+// after landing on a world for today's special, point the way once you're on the ground
+function evGo(k, pl) { dayGo(() => { if (pl !== PL.id) { travel(pl); const wait = () => { if (traveling || PL.id !== pl) { setTimeout(wait, 300); return; } setTimeout(() => evHere(k), 1500); }; setTimeout(wait, 500); } else evHere(k); }); }
+// ---- friends: tap an action while a bit far → walk over, then do it (and the creature waits for you) ----
+const SOCQ = { c: null, k: null, t: 0 };
+function socApproach(c, k) {
+  SOCQ.c = c; SOCQ.k = k; SOCQ.t = state.time; walkTo(c.d); c.greetT = Math.max(c.greetT || 0, 3);
+  toast(`🚶 走过去找${c.name}…`, 1600);
+}
+function updateSocQ() {
+  const c = SOCQ.c; if (!c) return;
+  if (!c.g.visible || state.time - SOCQ.t > 25 || state.mode !== 'walk') { SOCQ.c = null; return; }
+  c.greetT = Math.max(c.greetT || 0, 1);   // stays put while you come over
+  if (socDist(c) <= (c.grp === 'sjelly' ? 7 : 4.3)) { const k = SOCQ.k; SOCQ.c = null; walkStop(); doSocial(c, k); return; }
+  if (!WALK.d) walkTo(c.d);   // stopped short (or it drifted): keep heading for it
 }
 // ---------- 🌱 性格与爱好: every friend has their own personality, and each chat tells you a little more ----------
 // Three things to learn about each friend, fixed by who they are (fid): 性格 · 爱好 · 最喜欢. Chats 1–3 each reveal one, in their own words;
