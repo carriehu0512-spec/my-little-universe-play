@@ -693,6 +693,31 @@ body.building #views button[data-v="galaxy"] { display: none; }
     #onb2.on { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; } #onb2 h2, #onb2 .onbHint { grid-column: 1 / -1; }
     .onbI { margin: 4px 0; padding: 7px 10px; }
   }
+
+  /* v4.96 — placing / moving a building: the ghost waits on the ground; this bar says whether it fits and holds ✓ / ✕ */
+  #placeBar { position: fixed; z-index: 8; display: none; top: calc(env(safe-area-inset-top, 0px) + 100px); left: 50%; transform: translateX(-50%); width: min(300px, calc(100vw - 24px));
+    background: rgba(255,255,255,.97); border-radius: 18px; box-shadow: 0 3px 0 rgba(60,50,120,.12), 0 8px 22px rgba(40,30,90,.16); padding: 9px 12px 10px; text-align: center; pointer-events: auto; }
+  #placeBar .pbT { font-size: 13.5px; font-weight: 800; color: #2f7a46; line-height: 1.35; }
+  #placeBar.no .pbT { color: #c4473f; }
+  #placeBar .pbH { font-size: 11.5px; color: var(--ink2); opacity: .85; margin: 2px 0 8px; }
+  #placeBar .pbR { display: flex; gap: 8px; }
+  #placeBar button { flex: 1; height: 40px; border: 0; border-radius: 999px; font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+  #placeBar .pbNo { background: #f1ecfa; color: var(--ink); }
+  #placeBar .pbYes { background: #4cc274; color: #fff; box-shadow: 0 3px 0 #33994f; }
+  #placeBar .pbYes:disabled { background: #e6e2ee; color: #a9a3b8; box-shadow: none; cursor: default; }
+  body.placeBarOn #tip { display: none !important; }
+  body.studio #placeBar, body.spacebg #placeBar { visibility: hidden !important; }
+  /* the build tray: show ‹ › again so the strip can be scrolled by tapping (dragging it doesn't always work on phones) */
+  #toolbar .tbWrap.canL .tbArr.l, #toolbar .tbWrap.canR .tbArr.r { display: flex !important; }
+  #toolbar .tbArr.r { right: 2px; }
+  /* the 建造 › 类别 label: up under the top buttons, clear of the 移动 stick */
+  #buildTag { left: 50% !important; transform: translateX(-50%); bottom: calc(var(--sb) + 86px) !important; white-space: nowrap; }
+  /* the keepsake polaroid slides in above the 移动 stick, not over it */
+  #memo { bottom: calc(var(--sb) + 226px) !important; }
+  /* a message while the building editor or the placing bar sits at the top drops below them instead of covering their buttons */
+  body.editOn #toast { top: calc(env(safe-area-inset-top, 0px) + 168px) !important; }
+  body.placeBarOn #toast { top: calc(env(safe-area-inset-top, 0px) + 200px) !important; }
+  .mBlk .mLbl { font-size: 10.5px; font-weight: 700; color: var(--ink2); opacity: .8; margin-right: 2px; }
 </style>
 </head>
 <body>
@@ -762,7 +787,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.95</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.96</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -9533,16 +9558,63 @@ let ghost = null, ghostType = null, hoverXY = null;
 function setGhost(type) {
   if (ghost) { if (ghost.parent) ghost.parent.remove(ghost); ghost = null; }
   ghostType = type;
-  if (!type || type === 'remove' || !B[type]) return;
+  if (!type || type === 'remove' || !B[type]) { PEND = null; if (PLACE_CAM != null) { cam.dist = PLACE_CAM; PLACE_CAM = null; } return; }
   ghost = B[type].make(); ghost.traverse(o => { if (o.isMesh) { o.material = ghostMat; o.castShadow = false; } });
   ghost.add(mesh(G.cyl, ghostMat, B[type].fp, 0.08, B[type].fp, 0, 0.04, 0));
   ghost.visible = false; (state.under ? U.scene : scene).add(ghost);
+  if (!state.under && type !== 'path') { const sp = findSpot(type, EDIT.moving ? EDIT.b : null); PEND = sp.d; }   // start on open ground just in front of you
+}
+// ---- placing (and moving) on a planet: a green/red ghost waits on the ground; tap the ground to move it, ✓ to build ----
+let PLACE_CAM = null;   // the camera distance from before placing (restored afterwards)
+let PEND = null;   // the spot the ghost sits on (unit vector), or null
+function findSpot(type, ignore) {
+  const up = P.pos.clone().normalize(), f0 = (P.camF || P.facing || new THREE.Vector3(1, 0, 0)).clone().projectOnPlane(up), fp = B[type].fp;
+  if (f0.lengthSq() < 1e-6) f0.set(1, 0, 0).projectOnPlane(up); f0.normalize();
+  const at = (dist, a) => { const dir = f0.clone().applyAxisAngle(up, a), ax = new THREE.Vector3().crossVectors(up, dir).normalize(); return up.clone().applyAxisAngle(ax, dist / R).normalize(); };
+  for (const dist of [fp + 1.8, fp + 2.8, fp + 4, fp + 5.4, fp + 7, fp + 9])
+    for (const a of [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 2, -2, 2.7, -2.7, Math.PI]) { const d = at(dist, a); if (checkSite(type, d, ignore).ok && walkable(d)) return { d, ok: true }; }
+  return { d: at(fp + 1.8, 0) };
+}
+function placeState() {   // what the ghost's spot says: { ok, msg }
+  if (!PEND || !ghostType || !B[ghostType]) return null;
+  const mover = EDIT.moving ? EDIT.b : null;
+  for (const b of built) if (b !== mover && b.pl === PL.id && surfDist(b.d, PEND) < 0.35) return { msg: '这里已经有建筑了' };
+  const c = checkSite(ghostType, PEND, mover); return c.ok ? { ok: true } : { msg: c.msg };
+}
+function placeUI() {   // the bar under the ghost: why it can't go here, or ✓ 放下 / ✕ 取消
+  let bar = $('placeBar');
+  const on = !!PEND && !state.under && !!ghostType && ghostType !== 'path' && ghostType !== 'remove' && (EDIT.moving || state.tool === ghostType);
+  if (!bar) { if (!on) return; bar = document.createElement('div'); bar.id = 'placeBar'; document.body.appendChild(bar); bar.addEventListener('pointerdown', e => e.stopPropagation()); }
+  document.body.classList.toggle('placeBarOn', on);
+  if (!on) { bar.style.display = 'none'; return; }
+  const st = placeState() || {}, nm = B[ghostType].icon + ' ' + B[ghostType].name, key = (st.ok ? 1 : 0) + '|' + (st.msg || '') + '|' + ghostType + '|' + EDIT.moving;
+  bar.style.display = 'block'; if (bar.dataset.k === key) return; bar.dataset.k = key;
+  bar.className = st.ok ? 'ok' : 'no';
+  bar.innerHTML = `<div class="pbT">${st.ok ? `${nm} · ${EDIT.moving ? '可以搬到这里' : '可以放在这里'}` : `⚠️ ${st.msg || '这里放不下'}`}</div><div class="pbH">${st.ok ? '换个地方：点一下地面' : '点一下别的空地试试，绿色就能放'}</div><div class="pbR"><button class="pbNo">✕ 取消</button><button class="pbYes"${st.ok ? '' : ' disabled'}>✓ ${EDIT.moving ? '搬到这里' : '放下'}</button></div>`;
+  bar.querySelector('.pbNo').onclick = e => { e.stopPropagation(); cancelPlace(); };
+  bar.querySelector('.pbYes').onclick = e => { e.stopPropagation(); confirmPlace(); };
+}
+function confirmPlace() {
+  if (!PEND) return; const d = PEND, st = placeState(); if (!st || !st.ok) { if (st) toast('⚠️ ' + st.msg); return; }
+  if (EDIT.moving) { reb(EDIT.b, { d }); sfx('build'); EDIT.moving = false; PEND = null; setGhost(null); renderEdit(); placeUI(); return; }
+  const tool = state.tool; if (!tool || !B[tool]) return;
+  PEND = null; const nb = addBuilding(tool, d, false); sfx('build'); qEv('build', tool); toast(`${B[tool].icon} ${B[tool].name}建好了！下面可以旋转、移动、换配色`, 1800);
+  refreshTools(); selectTool(null); openEdit(nb); placeUI();   // placed: now adjust it
+}
+function cancelPlace() {
+  PEND = null;
+  if (EDIT.moving) { EDIT.moving = false; setGhost(null); if (EDIT.b && EDIT.b.obj) EDIT.b.obj.visible = true; renderEdit(); }
+  else selectTool(null);
+  placeUI();
 }
 function updateGhost() {
-  if (!ghost || !hoverXY || state.under) { if (ghost) ghost.visible = false; return; }
-  const p = pick(hoverXY.x, hoverXY.y);
-  if (!p || p.b) { ghost.visible = false; return; }
-  const ok = !p.water && checkSite(ghostType, p.d, EDIT.moving ? EDIT.b : null).ok;
+  placeUI();
+  if (PEND && state.mode === 'walk' && PLACE_CAM == null && !state.under) { PLACE_CAM = cam.dist; cam.dist = Math.max(cam.dist, 9); }   // step the camera back while placing, so you can see where it goes
+  if (!ghost || state.under || (!PEND && !hoverXY)) { if (ghost) ghost.visible = false; return; }
+  let p;
+  if (PEND) p = { d: PEND };
+  else { p = pick(hoverXY.x, hoverXY.y); if (!p || p.b) { ghost.visible = false; return; } }
+  const ok = PEND ? !!(placeState() || {}).ok : !p.water && checkSite(ghostType, p.d, EDIT.moving ? EDIT.b : null).ok;
   ghostMat.color.set(ok ? 0x6dff8a : 0xff5a5a);
   ghost.position.copy(p.d).multiplyScalar(R + Math.max(0, elevation(p.d)) + 0.1); ghost.quaternion.setFromUnitVectors(Y, p.d); ghost.rotateY(EDIT.moving ? EDIT.b.yaw : EDIT.yaw);
   ghost.visible = true;
@@ -9564,9 +9636,7 @@ function tap(x, y) {
   const tool = state.tool; if (tool === 'path') return;
   if (EDIT.moving) {   // moving a building: tap where it should go
     if (p.b && p.b !== EDIT.b) { toast('⚠️ 这里已经有建筑了'); return; }
-    if (p.water) { toast('⚠️ 水面上没法建造'); return; }
-    const c = checkSite(EDIT.b.type, p.d, EDIT.b); if (!c.ok) { toast('⚠️ ' + c.msg); return; }
-    reb(EDIT.b, { d: p.d }); sfx('build'); EDIT.moving = false; setGhost(null); renderEdit(); return; }
+    PEND = p.d; sfx('tap'); return; }   // the ghost hops there; ✓ moves it
   if (!tool && buildMenu && p.b) { openEdit(p.b); return; }   // only with the build bar open: tap a building to rotate / move / recolour / remove it
   if (!tool) {
     if (p.b && p.b.type === 'elevator') { enterUnder(); return; }
@@ -9583,11 +9653,8 @@ function tap(x, y) {
     toast(`🧹 拆除了${B[p.b.type].name}，返还一半材料`); removeBuilding(p.b); refreshTools(); return;
   }
   if (p.b) { toast('⚠️ 这里已经有建筑了'); return; }
-  if (p.water) { toast(PL.liquid === 'cloud' ? '⚠️ 不能建在云海上' : PL.liquid === 'lava' ? '⚠️ 不能建在熔岩上' : PL.liquid === 'ice' ? '⚠️ 冰面太薄，不能建造' : '⚠️ 水面上没法建造'); return; }
-  const c = checkSite(tool, p.d);
-  if (!c.ok) { toast('⚠️ ' + c.msg); return; }
-  const nb = addBuilding(tool, p.d, false); sfx('build'); qEv('build', tool); toast(`${B[tool].icon} ${B[tool].name}建好了！可以旋转、移动、换配色`, 1800);
-  refreshTools(); selectTool(null); openEdit(nb);   // placed: now adjust it
+  if (!B[tool]) return;
+  PEND = p.d; sfx('tap');   // the ghost hops to where you tapped; the bar under it says whether it fits, and ✓ builds it
 }
 // globe view: tap the ground to beam the explorer straight there
 const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 14, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x9af0ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
@@ -9847,7 +9914,8 @@ function renderBuild() { recalcCosts(); recalcCosts();
 // ---------- building editor: rotate 90°, move, and pick a colour scheme (also used for the building you are about to place) ----------
 const EDIT = { b: null, moving: false, yaw: 0, scheme: 0 };
 const reb = (b, ch) => { const off = b.lampOff; b.pl === 'under' ? rebuildUnder(b, ch) : b.pl === 'core' ? rebuildCore(b, ch) : rebuildBuilding(b, ch); if (off) { b.lampOff = false; lampToggle(b); } };   /* a switched-off lamp stays off when moved, turned or repainted */
-function renderEdit() {
+function renderEdit() { _renderEdit(); document.body.classList.toggle('editOn', $('edit').style.display === 'block'); }
+function _renderEdit() {
   const el = $('edit'), b = EDIT.b, place = false;   // the panel opens after placing (place first, then adjust)
   if (!b && !place) { el.style.display = 'none'; return; }
   el.style.display = 'block'; el.innerHTML = '';
@@ -9855,7 +9923,7 @@ function renderEdit() {
   if (place) { const dsc = document.createElement('div'); dsc.className = 'eD'; dsc.textContent = B[state.tool].desc; el.appendChild(dsc); $('tip').style.display = 'none'; }
   const row = document.createElement('div'); row.className = 'eRow'; el.appendChild(row);
   const bt = (txt, title, on, fn) => { const x = document.createElement('button'); x.className = 'eB' + (on ? ' on' : ''); x.textContent = txt; x.title = title; x.onclick = e => { e.stopPropagation(); fn(); }; row.appendChild(x); };
-  if (EDIT.moving) { bt('取消移动', '', true, () => { EDIT.moving = false; setGhost(null); b.obj.visible = true; renderEdit(); }); return; }
+  if (EDIT.moving) { el.style.display = 'none'; return; }   // while moving, the bar under the ghost (✓ 搬到这里 / ✕ 取消) takes over
   bt('↻', '旋转 90°', false, () => { if (b) reb(b, { yaw: (b.yaw || 0) + Math.PI / 2 }); else EDIT.yaw += Math.PI / 2; sfx('tap'); renderEdit(); });
   if (b) bt('✥', '移动', false, () => { EDIT.moving = true; setGhost(b.type); b.obj.visible = false; renderEdit(); });
   if (b) { bt('🗑', '拆除', false, () => askConfirm(`拆除${B[b.type].icon} ${B[b.type].name}？`, refundHTML(b.type), '拆除', () => demolish(b))); const del = row.lastChild; del.classList.add('del'); row.insertBefore(del, row.firstChild); }   // 拆除 sits first, at the far left
@@ -9903,7 +9971,7 @@ function showNeed(k) {
     const have = Math.floor(state.mat[m] || 0), p = MAT[m].pl, short = mi[m], pc = PLANETS[p];
     const mk = Object.keys(B).filter(x => B[x].mat && B[x].mat[0] === m).map(x => B[x].icon + B[x].name);
     const el = document.createElement('div'); el.className = 'mBlk' + (short ? '' : ' ok');
-    el.innerHTML = `<div class="mTop"><span>${matIco(m)} ${MAT[m].name}</span><b>${short ? `<span class="lack">${have}</span>` : `<span class="done">${have}</span>`} / ${c}</b></div><div class="mBar"><i style="width:${Math.min(100, have / c * 100)}%"></i></div>`
+    el.innerHTML = `<div class="mTop"><span>${matIco(m)} ${MAT[m].name}</span><b><small class="mLbl">拥有</small>${short ? `<span class="lack">${have}</span>` : `<span class="done">${have}</span>`}<small class="mLbl"> · 需要</small>${c}</b></div><div class="mBar"><i style="width:${Math.min(100, have / c * 100)}%"></i></div>`
       + (short ? `<div class="mWay"><span class="muted">${pc.icon} ${pc.name}特产 · 采集发光矿点${mk.length ? '，或建' + mk.join('、') : ''}</span></div>` : '');
     if (short) { const here = p === PL.id && !state.under, bt = document.createElement('button'); bt.className = 'pill' + (here ? ' ghost' : ''); bt.textContent = here ? '就在这里' : '🚀 前往';
       if (!here) bt.onclick = e => { e.stopPropagation(); $('need').style.display = 'none'; selectTool(null); if (state.under) { toast('先坐电梯回到冰面上，再出发吧'); return; } travel(p); };
