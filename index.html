@@ -794,7 +794,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.98</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v4.99</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -3584,7 +3584,11 @@ function freeSpotNear(d, pad) {
   return null;
 }
 function settleAfterBuild() {
-  if (state.under) return; let moved = 0;
+  if (state.under) {   // below: just step out of anything built on you
+    if (U.kind === 'core' && CORE.p) { for (const b of coreBuilt()) { const dd = cdist(CORE.p.d, b.d); if (dd < b.fp + 0.5) { const ax = new V3().crossVectors(b.d, CORE.p.d); if (ax.lengthSq() < 1e-10) ax.set(1, 0, 0).cross(b.d); ax.normalize(); CORE.p.d.copy(b.d).applyAxisAngle(ax, (b.fp + 1.2) / RCORE).normalize(); return 1; } } }
+    else if (U.p) { for (const b of underBuilt()) { const dx = U.p.x - b.d.x, dz = U.p.z - b.d.z, dd = Math.hypot(dx, dz); if (dd < b.fp + 0.6) { const k = (b.fp + 1.3) / Math.max(dd, 1e-3); U.p.x = b.d.x + (dd < 1e-3 ? b.fp + 1.3 : dx * k); U.p.z = b.d.z + (dd < 1e-3 ? 0 : dz * k); return 1; } } }
+    return 0; }
+  let moved = 0;
   { const b = inBuilt(P.pos, 0.5); if (b) { const p = freeSpotNear(P.pos, 0.6); if (p) { placePlayer(p); const to = b.d.clone().sub(p).projectOnPlane(p); if (to.lengthSq() > 1e-10) { to.normalize(); P.facing.copy(to); P.camF.copy(to); } moved++; } } }   // step out and turn round to look at what you built
   for (const c of critters) { if (!c.d || !c.g || !c.g.visible || c.inside || c.seat || c.sub) continue; if (inBuilt(c.d, 0.4)) { const p = freeSpotNear(c.d, 0.5); if (p) { c.d.copy(p); c.path = null; c.goal = null; moved++; } } }
   if (nodes.some(n => inBuilt(n.d, 1))) { buildNodes(); moved++; }   // ore regrows on open ground nearby
@@ -8420,7 +8424,6 @@ function checkUnder(type, x, z, ignore) {
   if (nearVent < 1.8 + fp) return { msg: '离热泉喷口太近了' };
   if (type === 'ventgen' && nearVent > 7) return { msg: '热泉发电站要建在热泉喷口旁边（发光的锥形烟囱）' };
   for (const b of underBuilt()) if (b !== ignore && Math.hypot(x - b.d.x, z - b.d.z) < fp + b.fp) return { msg: '离其他建筑太近了' };
-  if (Math.hypot(x - U.p.x, z - U.p.z) < fp + 0.6) return { msg: '你正站在这里' };
   return { ok: true };
 }
 function addUnder(type, x, z, free, opt) {
@@ -8977,7 +8980,6 @@ function checkCore(type, d, ignore) {
   if (cdist(d, CORE.liftDir) < fp + 2.2) return { msg: '离电梯太近了' };
   for (const t of CORE.trees) if (cdist(t, d) < fp * 0.8) return { msg: '有树挡着' };
   for (const b of coreBuilt()) if (b !== ignore && cdist(b.d, d) < fp + b.fp) return { msg: '离其他建筑太近了' };
-  if (cdist(CORE.p.d, d) < fp + 0.5) return { msg: '你正站在这里' };
   return { ok: true };
 }
 function addCore(type, d, free, opt) {
@@ -9630,6 +9632,7 @@ function cancelPlace() {
 }
 function updateGhost() {
   if (typeof updateGuide === 'function') { updateGuide(); updateSocQ(); }
+  if (typeof bldHide === 'function') bldHide(!!buildMenu);
   placeUI();
   if (PEND && state.mode === 'walk' && PLACE_CAM == null && !state.under) { PLACE_CAM = cam.dist; cam.dist = Math.max(cam.dist, 9); }   // step the camera back while placing, so you can see where it goes
   if (!ghost || state.under || (!PEND && !hoverXY)) { if (ghost) ghost.visible = false; return; }
@@ -9899,7 +9902,7 @@ function renderFab() {   // round buttons stacked in the bottom-right corner: �
   if (!buildMenu && ME.hold && svAct(ME.hold)) { const a = svAct(ME.hold); rb(a[0], a[1], '', () => svUse()); }   // the thing in your hand (29h)
   if (!buildMenu) rb('📷', '拍照', '', () => takePhoto());   // no camera button while building
   rb(buildMenu ? '✕' : '🏗️', buildMenu ? '收起' : '建造', buildMenu ? 'close' : '', () => {
-    if (buildMenu) { selectTool(null); closeEdit(); buildMenu = null; if (typeof settleAfterBuild === 'function' && settleAfterBuild()) toast('🏡 建好啦，挡在这里的小伙伴和矿点都挪到旁边了', 2200); } else { buildMenu = 'cats'; if (!EDIT.hinted) { EDIT.hinted = true; toast('💡 点一下已有的建筑，可以旋转、移动、换配色', 3000); } }
+    if (buildMenu) { selectTool(null); closeEdit(); buildMenu = null; if (typeof bldHide === 'function') bldHide(false); if (typeof settleAfterBuild === 'function' && settleAfterBuild()) toast('🏡 建好啦，挡在这里的小伙伴和矿点都挪到旁边了', 2200); } else { buildMenu = 'cats'; if (!EDIT.hinted) { EDIT.hinted = true; toast('💡 点一下已有的建筑，可以旋转、移动、换配色', 3000); } }
     renderBuild(); });
 }
 function renderBuild() { recalcCosts(); recalcCosts();
@@ -9909,7 +9912,7 @@ function renderBuild() { recalcCosts(); recalcCosts();
       a.addEventListener('click', e => { e.stopPropagation(); tbS.scrollBy({ left: d * tbS.clientWidth * 0.7, behavior: 'smooth' }); }); w.appendChild(a); }
     tbS.addEventListener('scroll', tbHints, { passive: true }); tb.appendChild(w); }
   tb.classList.toggle('closed', !buildMenu); document.body.classList.toggle('building', !!buildMenu);
-  player.scale.setScalar(buildMenu ? 1e-4 : 1);   // building: your explorer steps out of the picture (and doesn't block anything); back when the bar closes
+  player.scale.setScalar(buildMenu ? 1e-4 : 1); if (typeof bldHide === 'function') bldHide(!!buildMenu);   // building: your explorer steps out of the picture (and doesn't block anything); back when the bar closes
   if (!buildMenu) return;
   { const c = CATS.find(x => x[0] === buildMenu), anyOff = c && Object.keys(B).some(k => B[k].cat === buildMenu && avail(k) && k !== 'remove' && (lacking(k).length || atCap(k)));
     $('buildTag').classList.toggle('rm', buildMenu === 'remove');
@@ -12957,7 +12960,7 @@ function spawnStnRobots() {   // 22e calls this after the passengers
 // ---------- 🧭 a light guide: "what you came for is over there" (v4.97) ----------
 // A small chip under the top buttons with an arrow and a rough distance. It never paints the target on the ground,
 // so finding it is still yours: it only says which way and roughly how far, and goes away once you're close.
-const GUIDE = { get: null, icon: '', name: '', near: 5, until: 0, onArrive: null };
+var GUIDE = { get: null, icon: '', name: '', near: 5, until: 0, onArrive: null };
 function guideTo(get, icon, name, opts) {
   opts = opts || {}; GUIDE.get = get; GUIDE.icon = icon; GUIDE.name = name; GUIDE.near = opts.near || 5; GUIDE.until = state.time + (opts.secs || 240); GUIDE.onArrive = opts.onArrive || null;
   updateGuide(true);
@@ -13035,7 +13038,7 @@ function evHere(k) {
 // after landing on a world for today's special, point the way once you're on the ground
 function evGo(k, pl) { dayGo(() => { if (pl !== PL.id) { travel(pl); const wait = () => { if (traveling || PL.id !== pl) { setTimeout(wait, 300); return; } setTimeout(() => evHere(k), 1500); }; setTimeout(wait, 500); } else evHere(k); }); }
 // ---- friends: tap an action while a bit far → walk over, then do it (and the creature waits for you) ----
-const SOCQ = { c: null, k: null, t: 0 };
+var SOCQ = { c: null, k: null, t: 0 };
 function socApproach(c, k) {
   SOCQ.c = c; SOCQ.k = k; SOCQ.t = state.time; walkTo(c.d); c.greetT = Math.max(c.greetT || 0, 3);
   toast(`🚶 走过去找${c.name}…`, 1600);
@@ -13046,6 +13049,19 @@ function updateSocQ() {
   c.greetT = Math.max(c.greetT || 0, 1);   // stays put while you come over
   if (socDist(c) <= (c.grp === 'sjelly' ? 7 : 4.3)) { const k = SOCQ.k; SOCQ.c = null; walkStop(); doSocial(c, k); return; }
   if (!WALK.d) walkTo(c.d);   // stopped short (or it drifted): keep heading for it
+}
+
+// ---- building mode: people, creatures and ore step out of the picture (v4.99); they come back when the bar closes ----
+var BHID;
+function bldHide(on) { BHID = BHID || new Set();
+  if (on) {
+    const hide = g => { if (g && g.visible) { g.visible = false; BHID.add(g); } };
+    for (const c of critters) hide(c.g);
+    if (typeof SUBF !== 'undefined') for (const c of SUBF.list) hide(c.g);
+    if (state.under && U && U.jellies) for (const g of U.jellies) hide(g);
+    if (typeof MERCH !== 'undefined') hide(MERCH.g);
+    hide(nodeG);
+  } else if (BHID.size) { for (const g of BHID) g.visible = true; BHID.clear(); }
 }
 // ---------- 🌱 性格与爱好: every friend has their own personality, and each chat tells you a little more ----------
 // Three things to learn about each friend, fixed by who they are (fid): 性格 · 爱好 · 最喜欢. Chats 1–3 each reveal one, in their own words;
