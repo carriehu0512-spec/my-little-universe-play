@@ -730,6 +730,9 @@ body.building #views button[data-v="galaxy"] { display: none; }
   #tip .actB.lock.open { grid-column: 1 / -1; }
   #tip .actB.lock small { display: block; font-size: 11.5px; font-weight: 600; margin-top: 4px; color: #6f6390; line-height: 1.4; white-space: normal; }
   #tip .actB.lock.open { border-radius: 16px !important; }
+  /* v5.01 — a building you can't build yet: the same look as a locked friend action (white, purple dashed edge) */
+  #toolbar .tool.off[data-k] { background: #fff !important; color: #8b74d8 !important; box-shadow: none !important; outline: none !important; border: 1.5px dashed #a58cf0 !important; }
+  #toolbar .tool.off[data-k] .i { opacity: 1 !important; filter: none !important; }
 </style>
 </head>
 <body>
@@ -799,7 +802,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.00</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.01</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
