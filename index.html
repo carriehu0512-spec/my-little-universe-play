@@ -743,6 +743,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
   #custom > :nth-last-child(2) { margin-bottom: 18px; }
   /* v5.09: a vertical swipe that starts on a card strip scrolls the journal, not just the strip */
   .jCar, .feet { overflow-y: hidden; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+  .needLocal { margin-top: 5px; font-size: 12px; font-weight: 700; color: #b0772a; }
 </style>
 </head>
 <body>
@@ -812,7 +813,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.09</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.10</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8198,8 +8199,10 @@ function takePhoto() {
   };
   img.src = url;
   $('flash').style.transition = 'none'; $('flash').style.opacity = 0.9; requestAnimationFrame(() => { $('flash').style.transition = 'opacity .45s'; $('flash').style.opacity = 0; });
-  showPhoto(url, win ? `🔖 手帐里点亮了：<b>${dexName(win)}</b>` + (fresh.length > 1 ? `<br><small>照片里还有 ${fresh.length - 1} 个新东西，靠近单独拍它们试试</small>` : '')
-    : found.length ? '照片里有：' + found.slice(0, 4).map(dexName).join('、') : '📷 拍好了！');
+  const kindOf = id => typeof LIFE !== 'undefined' && LIFE.has(id) ? '💞 交友' : '👣 足迹';   // which row of the journal it went into
+  showPhoto(url, win ? `🔖 手帐「${kindOf(win)}」里点亮了：<b>${dexName(win)}</b>` + (fresh.length > 1 ? `<br><small>照片里还有 ${fresh.length - 1} 个新东西，靠近单独拍它们试试</small>` : '')
+    : found.length ? '照片里有：' + found.slice(0, 4).map(dexName).join('、') + '<br><small>这些都已经在手帐里了</small>'
+    : '📷 拍好了！<br><small>这张没认出手帐里的东西：走近一点，让它在画面中间再拍一张试试</small>');
   $('photoTxt').innerHTML += `<br><small style="opacity:.65">📔 已自动收进旅行手帐，不用再保存</small>`;
 }
 let photoURL = '', photoFile = null;
@@ -8251,7 +8254,7 @@ async function showDex(tab) {
     if (pl === 'under' && !state.under) return null;
     if (f.bk && !f.vis && B[f.bk]) return ['去建造 ›', () => { $('dex').style.display = 'none'; buildMenu = B[f.bk].cat || 'cats'; renderBuild(); if (avail(f.bk)) selectTool(f.bk); }];
     if (/形象|造型/.test(q[1])) return ['去换装 ›', () => { $('dex').style.display = 'none'; openCustom('look'); }];
-    return [tgt ? '去找找 ›' : '去做 ›', () => { $('dex').style.display = 'none'; }]; };
+    return [tgt ? '去找找 ›' : '去做 ›', () => { $('dex').style.display = 'none'; if (tgt && typeof dexFind === 'function') dexFind(tgt); else toast('📔 ' + q[2], 3800); }]; };
   const JN = { under: ['🌊', '冰下海洋'], core: ['☀️', '地心世界'], station: ['🛰️', '空间站'], any: ['✨', '星空'] };
   const jName = g => JN[g] ? JN[g][1] : plName(g), jIcon = g => JN[g] ? JN[g][0] : plIcon(g);
   const tapes = TAPE;
@@ -10021,7 +10024,7 @@ function selectTool(k) {
 function showNeed(k) {
   const b = B[k], mi = Object.fromEntries(lacking(k)), cap = atCap(k), ok = !Object.keys(mi).length && !cap;
   $('needT').textContent = `${b.icon} ${b.name}`;
-  const box = $('needP'); box.innerHTML = `<div class="needDesc">${bInfoHTML(k)}</div><div class="needH">需要的材料</div>`;
+  const box = $('needP'); box.innerHTML = `<div class="needDesc">${bInfoHTML(k)}${k === 'solar' && !state.under ? `<div class="needLocal">☀️ 在${PL.name}：光照是起源星的 ${+(PL.solar || 0).toFixed(2)} 倍，白天正午每块最多约 ${+(3 * (PL.solar || 0)).toFixed(1)}⚡/秒</div>` : ''}</div><div class="needH">需要的材料</div>`;
   for (const [m, c] of Object.entries(b.cost)) {
     const have = Math.floor(state.mat[m] || 0), p = MAT[m].pl, short = mi[m], pc = PLANETS[p];
     const mk = Object.keys(B).filter(x => B[x].mat && B[x].mat[0] === m).map(x => B[x].icon + B[x].name);
@@ -11193,7 +11196,7 @@ const CHAT_A = ['你学着 TA 的节奏轻轻晃了晃，TA 好像听懂了一�
 function showFriends() {
   $('frTabF').classList.add('on'); $('frTabL').classList.remove('on');
   const P0 = $('friends'), list = Object.entries(FRIENDS).filter(([, f]) => f.greet > 0 && f.n);
-  if (!list.length) { $('frList').innerHTML = '<div class="frEmpty">还没有朋友。<br>点一下居民或小生物，和 TA 打个招呼吧 👋<br><small>水底的发光水母、地心的苔背龙也能交朋友哦</small></div>'; P0.style.display = 'block'; return; }
+  if (!list.length) { $('frList').innerHTML = '<div class="frEmpty">还没有朋友。<br>点一下居民或小生物，和 TA 打个招呼吧 👋<br><small>冰卫星冰下海洋里的发光水母、地心的苔背龙也能交朋友哦</small></div>'; P0.style.display = 'block'; return; }
   const here = PL.id, order = ([a], [b]) => (b.startsWith(here + ':') - a.startsWith(here + ':')) || a.localeCompare(b);
   $('frList').innerHTML = ''; let lastPl = null;
   for (const [fid, f] of list.sort(order)) { const pl = fid.split(':')[0];
@@ -12908,6 +12911,7 @@ const saveRelPh = () => { if (RESETTING) return; try { localStorage.setItem('xj-
 const REL_OLD = {"r:origin:human:greet": ["和起源星居民打招呼"], "r:origin:human:walk": ["和居民一起散步"], "r:origin:did:eat": ["一起去餐厅吃饭"], "r:origin:human:gift": ["送居民小礼物"], "r:origin:human:best": ["和一位居民成为好朋友"], "r:core:folk:greet": ["认识一位地心探险家"], "r:core:folk:five": ["和探险家击掌"], "r:core:longneck:pat": ["摸摸苔背龙的头"], "r:core:longneck:ride": ["坐上苔背龙的背"], "r:core:longneck:best": ["和苔背龙成为好朋友"], "r:lava:snail:chat": ["和晶壳蜗牛意识交流"], "r:lava:snail:ride": ["骑上晶壳蜗牛"], "r:lava:snail:feed": ["喂蜗牛吃零食"], "r:lava:snail:best": ["和蜗牛成为好朋友"], "r:rose:deer:chat": ["和灯笼鹿意识交流"], "r:rose:deer:ride": ["骑上灯笼鹿"], "r:rose:deer:light": ["让鹿角灯照路"], "r:rose:deer:best": ["和灯笼鹿成为好朋友"], "r:candy:whale:chat": ["和云鲸意识交流"], "r:candy:whale:ride": ["坐上鲸背"], "r:candy:whale:song": ["听鲸歌"], "r:candy:whale:best": ["和云鲸成为好朋友"], "r:giant:jelly:chat": ["和天空水母意识交流"], "r:giant:jelly:tow": ["让水母带你飞"], "r:giant:jelly:glow": ["和水母一起发光"], "r:giant:jelly:best": ["和天空水母成为好朋友"], "r:under:folk:greet": ["认识一位海底居民"], "r:under:folk:gift": ["送海底居民小礼物"], "r:under:sjelly:swim": ["跟着发光水母游一圈"], "r:under:sjelly:best": ["和发光水母成为好朋友"], "r:station:folk:greet": ["认识一位空间站乘客"], "r:station:folk:photo": ["和乘客合影"], "r:station:folk:best": ["和一位乘客成为好朋友"], "r:station:robot:charge": ["给小机器人充电"], "r:station:robot:beep": ["和小机器人一起唱歌"], "r:station:robot:best": ["和小机器人成为好朋友"]};
 const REL_T = (() => { try { return JSON.parse(localStorage.getItem('xj-relT') || '{}') || {}; } catch (e) { return {}; } })();
 const saveRelT = () => { if (RESETTING) return; try { localStorage.setItem('xj-relT', JSON.stringify(REL_T)); } catch (e) {} };
+setTimeout(() => { let n = 0; for (const e of REL) if (!REL_T[e[1]] && relWho(e)) { REL_T[e[1]] = Date.now(); n++; } if (n) saveRelT(); }, 2500);   // v5.10: a friend who already did it lights the card (older saves missed some)
 function relWho(e) {   // the friend who first did this here (for the card's picture), or null
   for (const fid in FRIENDS) { const f = FRIENDS[fid]; if (fid.split(':')[0] === e[0] && f.g === e[5] && e[6](f)) return f; } return null;
 }
@@ -13077,7 +13081,7 @@ function evHere(k) {
     const pick = () => { let best = null, bd = 1e9; for (const c of critters) if (c.g && c.g.visible && c.g.userData.dex === dk) { const d = surfDist(P.pos, c.d); if (d < bd) { bd = d; best = c; } } return best; };
     const c0 = pick(); if (!c0) { toast('它今天还没出来，过一会儿再来看看吧'); return; }
     const nm = (typeof dexName === 'function' && dexName(dk)) || '它';
-    guideTo(() => { const c = pick(); if (c) c.greetT = Math.max(c.greetT || 0, surfDist(P.pos, c.d) < 12 ? 2 : 0); return c && c.d; }, '✨', nm, { near: 6, onArrive: () => toast(`✨ ${nm}就在附近，四处看看，拍张照吧`, 3000) });
+    guideTo(() => { const c = pick(); if (c) { const dd = surfDist(P.pos, c.d); c.greetT = Math.max(c.greetT || 0, dd < 12 ? 2 : 0); if (dd < 22 && !(c.sparkT > state.time)) { c.sparkT = state.time + 2.5; bubble(c, '✨'); } } return c && c.d; }, '✨', nm, { near: 6, onArrive: () => toast(`✨ ${nm}就在附近，四处看看，拍张照吧`, 3000) });
     toast(`🧭 跟着上面的箭头走，${nm}在那边`, 2400); return;
   }
   if (k === 'meteor') { toast(typeof isNightAt === 'function' && isNightAt(P.pos) ? '☄️ 流星正在这里的夜空里下，抬头看看' : '☄️ 流星要等天黑才看得见：等一会儿，或者往星球的夜晚那一面走', 4200); return; }
@@ -13117,6 +13121,20 @@ function bldHide(on) { BHID = BHID || new Set();
     if (typeof MERCH !== 'undefined') hide(MERCH.g);
     hide(nodeG);
   } else if (BHID.size) { for (const g of BHID) g.visible = true; BHID.clear(); }
+}
+
+// ---- the journal's 去找找: point the way to the nearest one of that thing on this world (v5.10) ----
+function dexFind(e) {
+  const id = e[1], name = e[3] || '它', how = e[4] || '';
+  if (state.under) { toast('📔 ' + (how || `在这里四处找找${name}`), 3600); return; }
+  const v = new THREE.Vector3(); let best = null, bd = 1e9;
+  const consider = o => { o.getWorldPosition(v); const d = v.clone().normalize(), dd = surfDist(P.pos, d); if (dd < bd) { bd = dd; best = d; } };
+  for (const c of critters) if (c.g && c.g.visible && c.g.userData.dex === id) consider(c.g);
+  if (!best) scene.traverse(o => { if (o.visible && o.userData && o.userData.dex === id && o !== player) consider(o); });
+  if (!best) { toast('📔 ' + (how || `在这颗星上四处走走，找找${name}`), 3800); return; }
+  const tgt = best.clone();
+  guideTo(() => tgt, e[2] || '🔖', name, { near: 7, onArrive: () => toast(`🔖 ${name}就在附近，靠近一点拍张照`, 3000) });
+  toast(`🧭 跟着上面的箭头，去找${name}`, 2200);
 }
 // ---------- 🌱 性格与爱好: every friend has their own personality, and each chat tells you a little more ----------
 // Three things to learn about each friend, fixed by who they are (fid): 性格 · 爱好 · 最喜欢. Chats 1–3 each reveal one, in their own words;
@@ -13347,7 +13365,7 @@ function frame(now) {
   }
   if (ACT.cur && ACT.cur.walking) { P.moving = true; P.walkT += dt * 5.5; }   // walked along a path (in and out of doors)
   P.facing.sub(tmp.copy(P.pos).multiplyScalar(P.facing.dot(P.pos))).normalize();
-  P.surf += (R + (PL.liquid === 'ice' ? Math.max(standH(P.pos, P), 0.02) : standH(P.pos, P)) - P.surf) * (1 - Math.exp(-dt * 40));   // follow the ground closely: a slow follow sank you into slopes going uphill (felt like wading) and floated you going down
+  P.surf += (R + (PL.liquid === 'ice' ? Math.max(standH(P.pos, P), 0.02) : PL.liquid === 'water' && !state.under ? Math.max(standH(P.pos, P), -0.05) : standH(P.pos, P)) - P.surf) * (1 - Math.exp(-dt * 40));   // wading: the water comes up to your shins, never over your head   // follow the ground closely: a slow follow sank you into slopes going uphill (felt like wading) and floated you going down
   if (P.jy > 0 || P.vy > 0) { P.vy -= 22 * gNow() * dt * (ME.hold === 's_balloon' && P.vy < 0 ? 0.22 : 1);   /* holding a balloon you drift down */ P.jy += P.vy * dt; if (P.jy <= 0) { P.jy = 0; P.vy = 0; } }
   player.position.copy(P.pos).multiplyScalar(P.surf + P.jy);
   const xAxis = new V3().crossVectors(P.pos, P.facing);
