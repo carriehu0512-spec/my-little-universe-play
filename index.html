@@ -744,6 +744,9 @@ body.building #views button[data-v="galaxy"] { display: none; }
   /* v5.09: a vertical swipe that starts on a card strip scrolls the journal, not just the strip */
   .jCar, .feet { overflow-y: hidden; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
   .needLocal { margin-top: 5px; font-size: 12px; font-weight: 700; color: #b0772a; }
+  /* v5.11 — ?save testing tool */
+  #saveBar { position: fixed; z-index: 40; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 96px); display: flex; gap: 6px; }
+  #saveBar button { border: 0; border-radius: 999px; background: rgba(255,255,255,.95); color: var(--ink); font: inherit; font-size: 12px; font-weight: 800; padding: 6px 10px; box-shadow: 0 2px 0 rgba(60,50,120,.12); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -813,7 +816,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.10</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.11</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -13227,6 +13230,38 @@ function openFriendCard(c, hl) {   // tapped their words: their card, with what'
   if (!c || !c.g) return; showCritterCard(c); const tip = $('tip');
   if (hl && hl !== 'unlock') { const box = tip.querySelector('.persBox'); if (box) box.outerHTML = persHTML(c, hl); }
   if (hl === 'unlock') { const bs = [...tip.querySelectorAll('.actB:not(.lock)')]; const b = bs[2] || bs[bs.length - 1]; if (b) b.classList.add('new'); }   // greet, chat, then the newly opened one
+}
+// ---------- 💾 save to a file / load from a file — a testing tool, only with ?save in the address (v5.11) ----------
+// Everything that makes up a world: the xj-… keys in this browser's storage, plus the photos (kept in their own little database).
+if (new URLSearchParams(location.search).has('save')) {
+  const bar = document.createElement('div'); bar.id = 'saveBar';
+  bar.innerHTML = '<button id="svOut">💾 导出存档</button><button id="svIn">📂 导入存档</button><input id="svFile" type="file" accept=".json,application/json" hidden>';
+  document.body.appendChild(bar);
+  for (const ty of ['pointerdown', 'click']) bar.addEventListener(ty, e => e.stopPropagation());
+  const photosAll = () => phDBp.then(db => new Promise(res => { if (!db) return res([]); try { const rq = db.transaction('p').objectStore('p').getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]); } catch (e) { res([]); } }));
+  const photosPut = list => phDBp.then(db => new Promise(res => { if (!db) return res(); try { const tx = db.transaction('p', 'readwrite'), st = tx.objectStore('p'); st.clear(); for (const p of list) st.put(p); tx.oncomplete = () => res(); tx.onerror = () => res(); } catch (e) { res(); } }));
+  $('svOut').onclick = async () => {
+    try { if (typeof saveGame === 'function') saveGame(); } catch (e) {}
+    const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('xj-')) ls[k] = localStorage.getItem(k); }
+    const photos = await photosAll();
+    const d = new Date(), pad = n => String(n).padStart(2, '0'), name = `小宇宙存档-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+    const blob = new Blob([JSON.stringify({ game: 'my-little-universe', v: 1, at: d.toISOString(), ver: ($('ver') && $('ver').textContent) || '', ls, photos })], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    toast(`💾 已导出：${name}（${Object.keys(ls).length} 项进度、${photos.length} 张照片）`, 4200);
+  };
+  $('svIn').onclick = () => $('svFile').click();
+  $('svFile').onchange = async () => {
+    const f = $('svFile').files[0]; $('svFile').value = ''; if (!f) return;
+    let data; try { data = JSON.parse(await f.text()); } catch (e) { toast('⚠️ 这个文件读不出来，不是小宇宙的存档'); return; }
+    if (!data || data.game !== 'my-little-universe' || !data.ls) { toast('⚠️ 这不是小宇宙的存档文件'); return; }
+    let fr = 0; try { fr = Object.keys(JSON.parse(data.ls['xj-friends'] || '{}')).length; } catch (e) {}
+    if (!confirm(`导入这份存档？\n${(data.at || '').slice(0, 16).replace('T', ' ')} 导出 · ${fr} 位朋友 · ${(data.photos || []).length} 张照片\n\n现在的进度会被替换掉。`)) return;
+    RESETTING = true;   // nothing in the running game may write over what we're putting back
+    for (const k of Object.keys(localStorage)) if (k.startsWith('xj-')) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(data.ls)) try { localStorage.setItem(k, v); } catch (e) {}
+    await photosPut(data.photos || []);
+    location.reload();
+  };
 }
 // ---------- 👤 look studio: you on a tiny planet floating among the stars ----------
 const ST = { scene: null, yaw: 0, yawV: 0 };
