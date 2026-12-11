@@ -802,7 +802,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.03</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.04</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -11076,7 +11076,7 @@ function showCritterCard(c) {
       bt.textContent = following ? '👋 下次再一起散步' : `${sIcon(s, isHuman(c))} ${sName(s, isHuman(c))}`; 
       bt.onclick = e => { e.stopPropagation(); tip.style.display = 'none'; const k = following ? 'bye' : s.k; if (k !== 'bye' && socDist(c) > (c.grp === 'sjelly' ? 7 : 4.5) && !c.sub) socApproach(c, k); else doSocial(c, k); }; }
     else { const [p, g, how0] = s.need(f), how = sHow(s, isHuman(c), how0); bt.textContent = `${sIcon(s, isHuman(c))} ${sName(s, isHuman(c))}`;   // like the build menu: the condition shows when you tap it
-      bt.onclick = e => { e.stopPropagation(); if (bt.querySelector('small')) return; bt.classList.add('open'); bt.insertAdjacentHTML('beforeend', `<small>${how}，就能${sName(s, isHuman(c))}${p > 0 ? `（已经 ${Math.min(p, g)} 次了）` : ''}</small>`); clearTimeout(ACT.cardT); ACT.cardT = setTimeout(() => { if (!state.tool && !buildMenu) tip.style.display = 'none'; }, 12000); }; }
+      bt.onclick = e => { e.stopPropagation(); if (bt.querySelector('small')) return; bt.classList.add('open'); bt.insertAdjacentHTML('beforeend', `<small>${how}，就能${sName(s, isHuman(c))}${p > 0 ? `（已经 ${Math.min(p, g)} ${/秒/.test(how) ? '秒' : /分钟/.test(how) ? '分钟' : '次'}了）` : ''}</small>`); clearTimeout(ACT.cardT); ACT.cardT = setTimeout(() => { if (!state.tool && !buildMenu) tip.style.display = 'none'; }, 12000); }; }
     tip.appendChild(bt); }
   clearTimeout(ACT.cardT); ACT.cardT = setTimeout(() => { if (!state.tool && !buildMenu) tip.style.display = 'none'; }, 12000);
 }
@@ -11210,7 +11210,7 @@ $('top').appendChild($('frBtn'));
 
 // ---------- riding (snail, deer, whale) and being towed through the sky (霓环星 jellies) ----------
 // riding: you sit on its back and the joystick steers it at its own pace; ⬇️ 下来 gets you off.
-const MOUNT = { snail: { spd: 0.42, seat: 0.88, grow: 0.62, msg: '🐌 蜗牛鼓起晶壳把你驮了起来，摇杆控制方向，它会慢慢爬' }, deer: { spd: 1.2, seat: 0.5, msg: '🦌 骑上了灯笼鹿，摇杆控制方向' }, whale: { spd: 0.9, seat: 0.42, cloud: true, msg: '🐋 坐上了鲸背，摇杆控制方向，在云海里游一圈吧' } };
+const MOUNT = { snail: { spd: 0.42, seat: 0.88, grow: 0.62, msg: '🐌 蜗牛鼓起晶壳把你驮了起来，点地面或拖动摇杆控制方向，它会慢慢爬' }, deer: { spd: 1.2, seat: 0.5, msg: '🦌 骑上了灯笼鹿，点地面或拖动摇杆控制方向' }, whale: { spd: 0.9, seat: 0.42, cloud: true, msg: '🐋 坐上了鲸背，点地面或拖动摇杆控制方向，在云海里游一圈吧' } };
 function startMount(c) {
   const m = MOUNT[groupOf(c)]; if (!m) return; if (ACT.cur) return;
   c.mounted = true; c.follow = 0; c.goal = null; c.path = null; c.spath = null; c.here = null; c.stay = 0; c.greetT = 0; c.mountH = 0.12;
