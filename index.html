@@ -733,6 +733,16 @@ body.building #views button[data-v="galaxy"] { display: none; }
   /* v5.01 — a building you can't build yet: the same look as a locked friend action (white, purple dashed edge) */
   #toolbar .tool.off[data-k] { background: #fff !important; color: #8b74d8 !important; box-shadow: none !important; outline: none !important; border: 1.5px dashed #a58cf0 !important; }
   #toolbar .tool.off[data-k] .i { opacity: 1 !important; filter: none !important; }
+  body.gx #fab { visibility: hidden !important; }   /* v5.09: the galaxy map has no 拍照 / 建造 — they covered 蔷薇星's name */
+  .frRow .lDate { font-size: 10.5px; font-weight: 600; color: var(--ink2); opacity: .7; margin-left: 4px; }
+  .frRow .newTag { }
+  /* v5.09: a long panel scrolls, the ✕ stays put at the top corner */
+  .card2 > .x { position: sticky !important; top: 0 !important; right: auto !important; float: right; margin: -2px -2px 4px 8px; }
+  /* v5.09: the sticky 完成 / 下一步 no longer hides the last row — the list ends with room above the button */
+  #customOk { box-shadow: 0 -14px 14px -4px var(--paper) !important; }
+  #custom > :nth-last-child(2) { margin-bottom: 18px; }
+  /* v5.09: a vertical swipe that starts on a card strip scrolls the journal, not just the strip */
+  .jCar, .feet { overflow-y: hidden; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
 </style>
 </head>
 <body>
@@ -750,7 +760,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
 <button id="meBtn" class="ui chip">🧸 我的</button>
 <button id="sndBtn" class="ui chip">🔊</button>
 <div id="flash"></div>
-<div id="photo" class="card2"><button class="x" id="photoX">✕</button><img id="photoImg"><div id="photoTxt"></div><a id="photoSave" class="btnP" href="#">💾 保存到相册</a><div class="phHint">也可以长按照片，选「存储到照片」</div></div>
+<div id="photo" class="card2"><button class="x" id="photoX">✕</button><img id="photoImg"><div id="photoTxt"></div><a id="photoSave" class="btnP" href="#">💾 保存到手机</a><div class="phHint">也可以长按照片，选「存储到照片」</div></div>
 <div id="need" class="card2"><button class="x" id="needX">✕</button><h3 id="needT"></h3><div id="needP"></div></div>
 <div id="custom"><h3 id="customT">👤 我的形象</h3><div class="cTabs" id="cTabs"><button data-c="look" class="on">👤 形象</button><button data-c="souv">🎒 背包</button></div><div id="customRows"></div><div id="jSouv"></div><button class="btnP" id="customOk">完成</button></div>
 <div id="album" class="card2"><button class="back" id="albumB">‹</button><button class="x" id="albumX">✕</button><h3 id="albumT"></h3><div id="albumP"></div><div id="albumG" class="albGrid"></div></div>
@@ -802,7 +812,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.08</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.09</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -843,7 +853,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     const box = wrap.querySelector('#phoneBox'), fr = wrap.querySelector('iframe');
     const fit = () => { const k = Math.min(1, (innerHeight - 60) / (H + 20), (innerWidth - 30) / (W + 20)); box.style.transform = `scale(${k})`; box.style.margin = `${-(1 - k) * H / 2}px ${-(1 - k) * W / 2}px`; };
     fit(); addEventListener('resize', fit);
-    fr.addEventListener('load', () => fr.focus()); addEventListener('keydown', () => fr.focus());   // keyboard (WASD) goes to the game
+    fr.addEventListener('load', () => fr.focus()); for (const ty of ['keydown', 'keyup']) addEventListener(ty, e => { fr.focus(); try { fr.contentWindow.dispatchEvent(new KeyboardEvent(ty, { key: e.key, code: e.code, keyCode: e.keyCode, bubbles: true })); } catch (er) {} });   // keys pressed while the outer page has focus are handed to the game too (W used to be swallowed)
     return;
   } }
 if (!window.THREE) { document.getElementById('err').style.display = 'flex'; return; }
@@ -7497,10 +7507,11 @@ WORLDS.forEach(w => { const cfg = PLANETS[w.id], el = document.createElement('di
 const sunDir = new V3();
 // each world's spin: the origin world turns every 2 min, the ice moon more slowly, the lava world is tidally locked (never turns)
 const A0 = {};
-function planetAngle(id, t) { const c = PLANETS[id]; return A0[id] + (c.locked ? 0 : t / c.day * Math.PI * 2); }
+const DAY_SLOW = 3;   // v5.09: days and nights last three times longer (testers felt a whole phase went by in about a minute)
+function planetAngle(id, t) { const c = PLANETS[id]; return A0[id] + (c.locked ? 0 : t / (c.day * DAY_SLOW) * Math.PI * 2); }
 function setMorning(id, t) {   // arrive in the morning (or, on the locked world, with the star high in the sky)
   let best = -2, ba = 0; for (let i = 0; i < 360; i++) { const a = i / 360 * Math.PI * 2; const d = SUN0.clone().applyAxisAngle(spinAxis, a).dot(SPAWN[id]); if (d > best) { best = d; ba = a; } }
-  const c = PLANETS[id]; A0[id] = c.locked ? ba - 0.55 : ba - 0.75 - t / c.day * Math.PI * 2;
+  const c = PLANETS[id]; A0[id] = c.locked ? ba - 0.55 : ba - 0.75 - t / (c.day * DAY_SLOW) * Math.PI * 2;
 }
 setMorning('origin', 0);
 for (const id in PLANETS) if (A0[id] === undefined) { if (SPAWN[id]) setMorning(id, 0); else A0[id] = 0; }   // every world needs a spin angle from the start: solar panels on worlds you haven't visited this session still need their sun (it was NaN until you flew there)
@@ -7725,7 +7736,7 @@ function travel(id) {
     pathsForPlanet(); buildDecor(); buildSurprises(); pathGrass(); addFloaters(); addPlankton(); spawnCritters(); buildCotton(); buildClouds(); buildSkyFX(); buildNodes(); placeBodies(); applyLook(); aurora.visible = PL.id === 'ice'; if (PL.id === 'ice') { const ref = Math.abs(spawnDir.y) < 0.9 ? Y : X, fwd = new V3().crossVectors(spawnDir, ref).normalize(); buildAurora(spawnDir, fwd); }
     if (A0[id] === undefined || !PL.locked) setMorning(id, state.time);
     buildingRoots = bGroups[id]; scene.add(buildingRoots); materialize(id);
-    placePlayer(landingFor(id)); qEv('world', id); setTimeout(ambSetup, 50); cam.eyeR = 0; sawNight = false; refreshToolbar();
+    placePlayer(landingFor(id)); state.landT = state.time; qEv('world', id); setTimeout(ambSetup, 50); cam.eyeR = 0; sawNight = false; refreshToolbar();
     f.style.opacity = 0; f.style.pointerEvents = 'none'; traveling = false;
     hideIntro(); clearTimeout(introTimer);
     if (!visited.has(id)) { visited.add(id); introTimer = setTimeout(() => { if (PL.id === id && !state.galaxy) showIntro(id); }, 1800); }   // let the view sink in first
@@ -7987,7 +7998,7 @@ function setView(v) {
 function syncViewUI() {
   const g = !!state.galaxy, cur = (ZF.mainT && ZF.mainT.to > 1) || (g && !(ZF.gx && ZF.gx.to > 1)) ? 'galaxy' : state.mode === 'build' ? 'globe' : 'ground';
   [...$('views').children].forEach(b => b.classList.toggle('on', b.dataset.v === cur));
-  $('glabels').style.display = g ? 'block' : 'none';
+  $('glabels').style.display = g ? 'block' : 'none'; document.body.classList.toggle('gx', g);
   for (const id of ['toolbar', 'labels', 'planetTag', 'camBtn', 'dexBtn', 'frBtn', 'dayBtn', 'meBtn']) $(id).style.visibility = g ? 'hidden' : '';
   $('jumpBtn').style.display = !g && state.mode === 'walk' ? '' : 'none';
   if (state.under && !g) { for (const id of ['labels', 'camBtn', 'modeBtn']) $(id).style.visibility = 'hidden'; if (U.kind === 'station') { $('jumpBtn').style.display = 'none'; stnViewUI(); } }   // station / sea / core: the planet's sky tags and ground buttons stay away
@@ -8189,7 +8200,7 @@ function takePhoto() {
   $('flash').style.transition = 'none'; $('flash').style.opacity = 0.9; requestAnimationFrame(() => { $('flash').style.transition = 'opacity .45s'; $('flash').style.opacity = 0; });
   showPhoto(url, win ? `🔖 手帐里点亮了：<b>${dexName(win)}</b>` + (fresh.length > 1 ? `<br><small>照片里还有 ${fresh.length - 1} 个新东西，靠近单独拍它们试试</small>` : '')
     : found.length ? '照片里有：' + found.slice(0, 4).map(dexName).join('、') : '📷 拍好了！');
-  $('photoTxt').innerHTML += `<br><small style="opacity:.65">📔 已收进旅行手帐的相册</small>`;
+  $('photoTxt').innerHTML += `<br><small style="opacity:.65">📔 已自动收进旅行手帐，不用再保存</small>`;
 }
 let photoURL = '', photoFile = null;
 function showPhoto(url, html) {
@@ -11332,13 +11343,17 @@ const saveLetters = () => { try { localStorage.setItem('xj-letters', JSON.string
 const LET = { acc: 0 };
 const LET_H = { eat: ['上次一起吃的那顿饭真好吃，下次再去吧～', '我又去了那家餐馆，点了你上次吃的那道菜'], shop: ['集市今天来了新鲜的水果，想起和你一起逛的那天', '我在集市挑了个小东西，下次给你看'],
   soak: ['温泉泡完整个人都软乎乎的，下次一起去呀'], ride: ['摩天轮转到最高的时候，我好像看到了你家'], visit: ['在空间站的大窗边看到流星了，你也看到了吗？'],
-  any: ['今天天气很好，想起你就写了这封信', '最近在学着种花，等开花了请你来看', '晚上数星星的时候，数到了你住的那颗', '谢谢你常常来找我玩，附上一点小礼物'] };
+  any: ['今天天气很好，想起你就写了这封信', '最近在学着种花，等开花了请你来看', '晚上数星星的时候，数到了你住的那颗', '谢谢你常常来找我玩，附上一点小礼物',
+    '今天在路边捡到一颗圆圆的小石头，留给你', '刚学会做一种新点心，下次来尝尝', '窗外的鸟一直在叫，好像在说你的名字', '下雨的时候我把你送的东西放在窗台上了',
+    '今天走了一条没走过的小路，下次带你去', '给你画了一张小画，画得不太像，别笑我', '我把屋子收拾了一下，你来坐坐吧', '想问问你最近过得好不好'] };
 const LET_A = ['（一张印着触角纹路的卡片，你好像读懂了）：谢谢你陪我 ✨', '（信封里装着一小撮会发光的粉末，摸上去暖暖的）', '（一片闪着微光的叶子，上面像是写着「想你」）'];
 function newLetter() {
   const pool = Object.entries(FRIENDS).filter(([, f]) => f.greet > 0 && f.n); if (!pool.length) return;
   const [fid, f] = pool[Math.floor(Math.random() * pool.length)], hum = (f.g || (f.h ? 'human' : '')) === 'human';
-  let text; if (hum) { const ks = Object.keys(f.did || {}).filter(k => LET_H[k]), k = ks.length && Math.random() < 0.7 ? ks[Math.floor(Math.random() * ks.length)] : 'any', L = LET_H[k]; text = L[Math.floor(Math.random() * L.length)]; }
-  else text = LET_A[Math.floor(Math.random() * LET_A.length)];
+  const recent = new Set(LETTERS.filter(l => l.fid === fid).slice(-12).map(l => l.text));   // no repeating what this friend already wrote lately
+  const pickFresh = L => { const fresh = L.filter(t => !recent.has(t)); const P2 = fresh.length ? fresh : L; return P2[Math.floor(Math.random() * P2.length)]; };
+  let text; if (hum) { const ks = Object.keys(f.did || {}).filter(k => LET_H[k] && LET_H[k].some(t => !recent.has(t))), k = ks.length && Math.random() < 0.7 ? ks[Math.floor(Math.random() * ks.length)] : 'any'; text = pickFresh(LET_H[k]); }
+  else text = pickFresh(LET_A);
   const pl = fid.split(':')[0], mats = (PL_MATS[pl] || ['food']).filter(m => MAT[m]), m = Math.random() < 0.35 ? 'food' : mats[Math.floor(Math.random() * mats.length)] || 'food';
   LETTERS.push({ id: Date.now(), fid, n: f.n, text, gift: { [m]: 3 + Math.floor(Math.random() * 6) }, read: false, got: false }); saveLetters(); letterBadge();
   toast(`📮 收到了${f.n}的来信！在「👥 朋友」里的信件查看`, 3600); sfx('build');
@@ -11347,11 +11362,15 @@ function letterBadge() { const n = LETTERS.filter(l => !l.read).length; $('frBtn
 setInterval(() => {   // a letter every ~7 minutes of play (every ~4 with a 📮 mailbox of your own), once you have a friend
   if (document.hidden || state.custom) return; LET.acc += 5;
   const every = built.some(b => b.type === 'mailbox') ? 240 : 420; if (LET.acc >= every) { LET.acc = 0; newLetter(); } }, 5000);
+function letDay(ms) {   // 今天 / 昨天 / 12月8日 — when it came
+  const d = new Date(ms), now = new Date(), day = x => Math.floor((x - new Date(x).getTimezoneOffset() * 60000) / 86400000), k = day(+now) - day(ms);
+  return k <= 0 ? '今天' : k === 1 ? '昨天' : `${d.getMonth() + 1}月${d.getDate()}日`;
+}
 function showLetters() {
   const list = $('frList'); list.innerHTML = '';
   if (!LETTERS.length) { list.innerHTML = '<div class="frEmpty">还没有信。<br>交到朋友以后，TA 们会时不时给你写信 📮</div>'; return; }
   for (const l of [...LETTERS].reverse()) { const f = FRIENDS[l.fid] || {}, row = document.createElement('div'); row.className = 'frRow letter' + (l.read ? '' : ' new');
-    row.innerHTML = `<div class="frAv">${f.pic ? `<img src="${f.pic}" alt="">` : '💌'}</div><div class="frTx"><b>${l.n}${l.read ? '' : ' <span class="newTag">新</span>'}</b><small class="lPrev">${l.text}</small></div>`;
+    row.innerHTML = `<div class="frAv">${f.pic ? `<img src="${f.pic}" alt="">` : '💌'}</div><div class="frTx"><b>${l.n}${l.read ? '' : ` <span class="newTag">${letDay(l.id) === '今天' ? '新' : '未读'}</span>`} <span class="lDate">${letDay(l.id)}</span></b><small class="lPrev">${l.text}</small></div>`;
     const [m, n] = Object.entries(l.gift)[0], bt = document.createElement(l.got ? 'span' : 'button'); bt.className = l.got ? 'lGot' : 'btnP frGo';   // claimed: just a quiet note of what came with it
     bt.textContent = l.got ? `收到 ${MAT[m].icon}${MAT[m].name}×${n}` : `收下 ${MAT[m].icon}${n}`;
     bt.onclick = e => { e.stopPropagation(); if (l.got) return; l.got = true; l.read = true; state.mat[m] = (state.mat[m] || 0) + n; saveLetters(); letterBadge(); toast(`🎁 收下了${l.n}送的 ${MAT[m].icon}${MAT[m].name} ×${n}`); showLetters(); };
@@ -11664,8 +11683,9 @@ $('top').insertBefore($('dayBtn'), $('frBtn').nextSibling); $('top').insertBefor
 // ---- the greeting card, once a day ----
 function gameReady() {
   if (state.galaxy || traveling || document.body.classList.contains('onbPick')) return false;
-  if (getComputedStyle($('help')).display !== 'none') return false;   // the how-to cards are still up (their fade-in starts at opacity 0, which used to let the greeting slip in on top)
-  return !['onb0', 'onb1', 'onb2', 'custom', 'dex', 'friends', 'shop', 'photo', 'album', 'today'].some(id => { const e = $(id); if (!e) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05; });   // fixed panels have no offsetParent: read their style instead
+  if (getComputedStyle($('help')).display !== 'none') return false;
+  if (state.time - (state.landT || -99) < 8) return false;   // just landed: let the view sink in (and the world's intro come and go) before the day's card   // the how-to cards are still up (their fade-in starts at opacity 0, which used to let the greeting slip in on top)
+  return !['onb0', 'onb1', 'onb2', 'custom', 'dex', 'friends', 'shop', 'photo', 'album', 'today', 'intro'].some(id => { const e = $(id); if (!e) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05; });   // fixed panels have no offsetParent: read their style instead
 }
 function showGreeting() {
   const hr = new Date().getHours(), hi = hr < 5 ? '夜深了' : hr < 11 ? '早上好' : hr < 14 ? '中午好' : hr < 18 ? '下午好' : '晚上好';
@@ -11708,6 +11728,14 @@ if (DAILY.day !== dayKey()) newDay(dayKey());
 renderWelcome();
 for (const id of ['shop', 'dayCard', 'today', 'dayBtn']) { $(id).addEventListener('pointerdown', e => e.stopPropagation()); $(id).addEventListener('click', e => e.stopPropagation()); }
 setInterval(dailyTick, 3000);
+// v5.09 — the big shower gives a heads-up five minutes before, and a quiet goodbye when it ends
+const SHOWER_NOTE = { pre: '', end: '' };
+setInterval(() => {
+  if (document.hidden || state.custom || document.body.classList.contains('spacebg')) return;
+  const d = new Date(), key = d.toDateString(), h = d.getHours(), m = d.getMinutes();
+  if (h === SHOWER_H - 1 && m >= 55 && SHOWER_NOTE.pre !== key) { SHOWER_NOTE.pre = key; toast(`🌠 再过 ${60 - m} 分钟，今晚的大流星雨就要来了`, 4200); }
+  if (h === SHOWER_H && m >= SHOWER_MIN && m < SHOWER_MIN + 3 && SHOWER_NOTE.end !== key && SHOWER_NOTE.pre === key) { SHOWER_NOTE.end = key; toast('🌠 今晚的大流星雨结束啦，明晚九点还会再来', 4200); }
+}, 20000);
 // ---------- souvenirs in your hand: passive companions (kite, balloon, lantern) and things to use (the 使用 button) ----------
 function svAct(id) { return { s_airjar: ['🫧', '吹泡泡'], s_candy: ['🍭', '舔一口'], s_chime: ['🔭', '看远方'], s_aurora: ['✨', '放极光'], s_icefish: ['🎣', '钓鱼'], s_scale: ['🐚', '吹海螺'], s_shard: ['🌠', '挥魔杖'] }[id]; }
 var SVFX = { parts: [], kite: null, balloon: null, scope: 0, raise: 0, fish: null, conch: 0, fov0: 0 };
