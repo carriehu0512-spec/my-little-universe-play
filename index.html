@@ -802,7 +802,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.02</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.03</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -9930,7 +9930,7 @@ function renderBuild() { recalcCosts(); recalcCosts();
       a.addEventListener('click', e => { e.stopPropagation(); tbS.scrollBy({ left: d * tbS.clientWidth * 0.7, behavior: 'smooth' }); }); w.appendChild(a); }
     tbS.addEventListener('scroll', tbHints, { passive: true }); tb.appendChild(w); }
   tb.classList.toggle('closed', !buildMenu); document.body.classList.toggle('building', !!buildMenu);
-  player.scale.setScalar(buildMenu ? 1e-4 : 1); if (typeof bldHide === 'function') bldHide(!!buildMenu);   // building: your explorer steps out of the picture (and doesn't block anything); back when the bar closes
+  player.scale.setScalar(buildMenu ? 1e-4 : 1); ball.scale.setScalar(buildMenu ? 1e-4 : 1);   // and the glass ball you roll in on the gas giant if (typeof bldHide === 'function') bldHide(!!buildMenu);   // building: your explorer steps out of the picture (and doesn't block anything); back when the bar closes
   if (!buildMenu) return;
   { const c = CATS.find(x => x[0] === buildMenu), anyOff = c && Object.keys(B).some(k => B[k].cat === buildMenu && avail(k) && k !== 'remove' && (lacking(k).length || atCap(k)));
     $('buildTag').classList.toggle('rm', buildMenu === 'remove');
