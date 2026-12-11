@@ -802,7 +802,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.01</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.02</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -10562,7 +10562,7 @@ function startAct(b, a) {
   if (a === 'pick') { if (now < cd) { toast(`🧺 刚摘过了，等 ${Math.ceil(cd - now)} 秒再来`); return; } ACT.cool.set(key, now + 60);
     const n = 2 + (Math.random() * 3 | 0); state.mat.food = (state.mat.food || 0) + n; sfx('build'); toast(`🧺 摘了一些，+${n} 🍎食物`); moodPop('😊'); qEv('visit', b.type); return; }
   if (a === 'shop') { if (now < cd) { toast('🛍️ 刚逛过，摊主还在补货'); return; } ACT.cool.set(key, now + 90);
-    const mats = Object.keys(MAT), m = mats[(Math.random() * mats.length) | 0]; state.mat[m] = (state.mat[m] || 0) + 1; sfx('build'); toast(`🛍️ 逛了一圈，摊主送了你 1 ${MAT[m].icon}${MAT[m].name}`); moodPop('🥰'); qEv('visit', b.type); return; }
+    const loc = (!state.under && PL_MATS[PL.id] || []).filter(k => MAT[k]), mats = loc.length ? loc : Object.keys(MAT), m = mats[(Math.random() * mats.length) | 0]; /* the stalls sell what this world is known for */ state.mat[m] = (state.mat[m] || 0) + 1; sfx('build'); toast(`🛍️ 逛了一圈，摊主送了你 1 ${MAT[m].icon}${MAT[m].name}${loc.length ? `（${PL.name}特产）` : ''}`); moodPop('🥰'); qEv('visit', b.type); return; }
   if ((a === 'home' || a === 'eat') && !state.under && state.mode === 'walk' && PL.id !== 'giant') { const dp = doorPath(b); if (dp) {
     if (a === 'eat' && b.open === false) { toast('🍎 餐厅没有食材了，能源库里有食物它才会开门'); return; }   // the restaurant itself uses up food while it's open; eating there costs you nothing more
     ACT.cur = { a: 'in', kind: a, b, t: 0, dp, ph: 'go', way: arcTo(b, P.pos, dp.out).concat(dp.via, [dp.front, dp.inner]), seg: 0, dur: a === 'home' ? 3.2 : 4.5, lock: true }; qEv('visit', b.type); return; } }
