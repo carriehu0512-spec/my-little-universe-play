@@ -802,7 +802,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.04</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.05</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -11066,7 +11066,7 @@ function tapCritter(x, y) {
 }
 function showCritterCard(c) {
   SOCIAL.c = c; const f = friendOf(c); if (f.greet > 0 && (!f.pic || f.picV !== 2)) snapPortrait(c);   // older portraits were tiny: take a sharper one
-  const tip = $('tip'), far = socDist(c) > (c.grp === 'sjelly' ? 7 : 4.5);
+  const tip = $('tip'), far = socDist(c) > socNear(c);
   tip.classList.remove('act'); tip.classList.add('bCard'); tip.style.display = 'block';
   tip.innerHTML = `<div class="bTitle">${c.name} <span class="socKind">· ${speciesOf(c)}</span></div><div class="socHearts">${heartsOf(c)}</div>${persHTML(c)}`; cardX(tip);
   if (far) tip.insertAdjacentHTML('beforeend', '<div class="bAbout">有点远，点一个动作会先走过去</div>');
@@ -11074,7 +11074,7 @@ function showCritterCard(c) {
     const ok = unlocked(s, f), bt = document.createElement('button'); bt.className = 'actB' + (ok ? '' : ' lock');
     if (ok) { const following = (s.k === 'walk' || s.k === 'light') && c.follow;
       bt.textContent = following ? '👋 下次再一起散步' : `${sIcon(s, isHuman(c))} ${sName(s, isHuman(c))}`; 
-      bt.onclick = e => { e.stopPropagation(); tip.style.display = 'none'; const k = following ? 'bye' : s.k; if (k !== 'bye' && socDist(c) > (c.grp === 'sjelly' ? 7 : 4.5) && !c.sub) socApproach(c, k); else doSocial(c, k); }; }
+      bt.onclick = e => { e.stopPropagation(); tip.style.display = 'none'; const k = following ? 'bye' : s.k; if (k !== 'bye' && socDist(c) > socNear(c) && !c.sub) socApproach(c, k); else doSocial(c, k); }; }
     else { const [p, g, how0] = s.need(f), how = sHow(s, isHuman(c), how0); bt.textContent = `${sIcon(s, isHuman(c))} ${sName(s, isHuman(c))}`;   // like the build menu: the condition shows when you tap it
       bt.onclick = e => { e.stopPropagation(); if (bt.querySelector('small')) return; bt.classList.add('open'); bt.insertAdjacentHTML('beforeend', `<small>${how}，就能${sName(s, isHuman(c))}${p > 0 ? `（已经 ${Math.min(p, g)} ${/秒/.test(how) ? '秒' : /分钟/.test(how) ? '分钟' : '次'}了）` : ''}</small>`); clearTimeout(ACT.cardT); ACT.cardT = setTimeout(() => { if (!state.tool && !buildMenu) tip.style.display = 'none'; }, 12000); }; }
     tip.appendChild(bt); }
@@ -11087,6 +11087,8 @@ function faceEachOther(c) { if (c.sub) { c.faceT = 2.5; return; } if (!c.f) { co
   const toC = c.d.clone().sub(P.pos); toC.addScaledVector(P.pos, -toC.dot(P.pos)); if (toC.lengthSq() > 1e-10) P.facing = toC.normalize();
 }
 function giftBack() { const pool = (PL_MATS[PL.id] || ['food']).filter(m => MAT[m]); const m = pool[(Math.random() * pool.length) | 0] || 'food', n = 1 + (Math.random() * 3 | 0); state.mat[m] = (state.mat[m] || 0) + n; return `${MAT[m].icon}${MAT[m].name} +${n}`; }
+// how close counts as "together": a whale is huge and lives out over the cloud sea, so a lot further than for a person
+function socNear(c) { return c.grp === 'whale' ? 13 : c.grp === 'sjelly' ? 7 : 4.5; }
 function doSocial(c, k) {
   const f = friendOf(c), now = state.time, busy = busyOf(c);
   if (busy && k !== 'bye' && k !== 'greet' && k !== 'chat') { toast(`${c.name}正在${c.spath && c.spath.soak ? '泡温泉' : c.seat || c.spath ? '吃东西' : '忙'}呢，打个招呼、聊聊天就好，等 TA 出来再一起玩吧`); return; }
@@ -13065,7 +13067,10 @@ function updateSocQ() {
   const c = SOCQ.c; if (!c) return;
   if (!c.g.visible || state.time - SOCQ.t > 25 || state.mode !== 'walk') { SOCQ.c = null; return; }
   c.greetT = Math.max(c.greetT || 0, 1);   // stays put while you come over
-  if (socDist(c) <= (c.grp === 'sjelly' ? 7 : 4.3)) { const k = SOCQ.k; SOCQ.c = null; walkStop(); doSocial(c, k); return; }
+  const dd = socDist(c);
+  if (dd <= socNear(c) - 0.2) { const k = SOCQ.k; SOCQ.c = null; walkStop(); doSocial(c, k); return; }
+  if (!WALK.d && c.grp === 'whale' && dd < 32 && state.time - SOCQ.t > 1.2) {   // can't walk out onto the cloud sea: from the shore, the whale comes the rest of the way
+    const k = SOCQ.k; SOCQ.c = null; toast(`🐋 ${c.name}看见你在岸边，慢慢游了过来`, 1800); doSocial(c, k); return; }
   if (!WALK.d) walkTo(c.d);   // stopped short (or it drifted): keep heading for it
 }
 
