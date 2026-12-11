@@ -802,7 +802,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.07</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.08</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -6760,7 +6760,7 @@ function updateCritters(dt) {
         const ok = c.kind === 'air' ? true : c.kind === 'cloud' ? e < -0.5 : e > 0.1 && walkable(nd) && surfDist(nd, P.pos) > 0.8;
         c.moved = ok; if (ok) c.blk = 0;
         else if (!(c.goal && surfDist(c.goal.d, c.d) < c.goal.fp * 0.8 + 2.4)) {   // blocked in the open (a wall, a fence, the water, you): turn away instead of walking on the spot
-          c.blk = (c.blk || 0) + dt; c.f.applyAxisAngle(c.d, (c.ph % 2 < 1 ? 1 : -1) * (1.6 + rng() * 1.4)); if (c.blk > 2.5) { c.goal = null; c.mv = false; c.timer = 1 + rng() * 2; c.blk = 0; } }
+          c.blk = (c.blk || 0) + dt; if (!(c.turnAt > t)) { c.f.applyAxisAngle(c.d, (c.ph % 2 < 1 ? 1 : -1) * (1.6 + rng() * 1.4)); c.turnAt = t + 0.7; }   /* one turn, then try that way for a moment — turning every frame span them like tops */ if (c.blk > 2.5) { c.goal = null; c.mv = false; c.timer = 1 + rng() * 2; c.blk = 0; } }
         if (ok) { const q = _q.setFromUnitVectors(c.d, nd); c.d.copy(nd); c.f.applyQuaternion(q); } else if (c.goal && surfDist(c.goal.d, c.d) < c.goal.fp * 0.8 + 2.4) { const g = c.goal; c.goal = null; if (goesIn(g) && fitsDoor(c, g)) npcEnter(c, g); else if (trySeat(c, g)) {} else { c.here = g; c.stay = 5 + rng() * 5; c.mv = false; bubble(c, SHARED[g.type]); if (g.pl === PL.id) qEv('visit', g.type); } }   // blocked right by it: that's close enough else { c.f.applyAxisAngle(c.d, (rng() < 0.5 ? -1 : 1) * (1.6 + rng() * 1.4)); if (c.kind === 'land') { c.mv = false; c.timer = 0.6 + rng() * 1.2; if (c.goal && rng() < 0.3) c.goal = null; } }
         c.f.addScaledVector(c.d, -c.f.dot(c.d)).normalize();
       }
@@ -13073,7 +13073,10 @@ function updateSocQ() {
   if (dd <= socNear(c) - 0.3) { const k = SOCQ.k; SOCQ.c = null; walkStop(); doSocial(c, k); return; }
   if (groupOf(c) === 'whale') {   // glide along the cloud tops toward you, a few metres a second
     const ax = new THREE.Vector3().crossVectors(c.d, P.pos); if (ax.lengthSq() < 1e-10) return; ax.normalize();
-    const step = Math.min(dd - socNear(c) + 0.6, (dd > 25 ? 9 : 5) * dt), q = _q.setFromAxisAngle(ax, step / R); c.d.applyQuaternion(q).normalize(); c.f.copy(P.pos).sub(c.d).projectOnPlane(c.d).normalize(); return; }
+    const step = Math.min(dd - socNear(c) + 0.6, (dd > 25 ? 9 : 5) * dt), nd = c.d.clone().applyQuaternion(_q.setFromAxisAngle(ax, step / R)).normalize();
+    if (elevation(nd) > -0.5) {   // the cloud sea ends here: it waits at the edge, as close as it can come
+      if (dd < 34) { const k = SOCQ.k; SOCQ.c = null; doSocial(c, k); } else { SOCQ.c = null; toast(`🐋 ${c.name}游不到这么近的地方，去海边找它吧`); } return; }
+    c.d.copy(nd); const fw = P.pos.clone().sub(c.d).projectOnPlane(c.d); if (fw.lengthSq() > 1e-8) c.f.copy(fw.normalize()); return; }
   if (WALK.d !== SOCQ.wd) SOCQ.c = null;   // you tapped somewhere else, pushed the stick, or got stuck: let it go
 }
 // ---- building mode: people, creatures and ore step out of the picture (v4.99); they come back when the bar closes ----
