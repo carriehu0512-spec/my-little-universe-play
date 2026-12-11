@@ -802,7 +802,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.05</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.06</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -13058,22 +13058,23 @@ function evHere(k) {
 // after landing on a world for today's special, point the way once you're on the ground
 function evGo(k, pl) { dayGo(() => { if (pl !== PL.id) { travel(pl); const wait = () => { if (traveling || PL.id !== pl) { setTimeout(wait, 300); return; } setTimeout(() => evHere(k), 1500); }; setTimeout(wait, 500); } else evHere(k); }); }
 // ---- friends: tap an action while a bit far → walk over, then do it (and the creature waits for you) ----
-var SOCQ = { c: null, k: null, t: 0 };
+var SOCQ = { c: null, k: null, t: 0, wd: null };
 function socApproach(c, k) {
-  SOCQ.c = c; SOCQ.k = k; SOCQ.t = state.time; walkTo(c.d); c.greetT = Math.max(c.greetT || 0, 3);
-  toast(`🚶 走过去找${c.name}…`, 1600);
+  SOCQ.c = c; SOCQ.k = k; SOCQ.t = state.time; c.greetT = Math.max(c.greetT || 0, 3);
+  if (c.grp === 'whale') { SOCQ.wd = null; toast(`🐋 ${c.name}看见你了，正慢慢游过来`, 1800); return; }   // you can't walk out onto the cloud sea: the whale comes to you
+  walkTo(c.d); SOCQ.wd = WALK.d; toast(`🚶 走过去找${c.name}…（点别处或推摇杆就取消）`, 1800);
 }
 function updateSocQ() {
   const c = SOCQ.c; if (!c) return;
-  if (!c.g.visible || state.time - SOCQ.t > 25 || state.mode !== 'walk') { SOCQ.c = null; return; }
-  c.greetT = Math.max(c.greetT || 0, 1);   // stays put while you come over
+  if (!c.g.visible || state.time - SOCQ.t > 25 || state.mode !== 'walk' || buildMenu) { SOCQ.c = null; return; }
+  c.greetT = Math.max(c.greetT || 0, 1);   // stays put (or, a whale, keeps coming) while you're on your way
   const dd = socDist(c);
-  if (dd <= socNear(c) - 0.2) { const k = SOCQ.k; SOCQ.c = null; walkStop(); doSocial(c, k); return; }
-  if (!WALK.d && c.grp === 'whale' && dd < 32 && state.time - SOCQ.t > 1.2) {   // can't walk out onto the cloud sea: from the shore, the whale comes the rest of the way
-    const k = SOCQ.k; SOCQ.c = null; toast(`🐋 ${c.name}看见你在岸边，慢慢游了过来`, 1800); doSocial(c, k); return; }
-  if (!WALK.d) walkTo(c.d);   // stopped short (or it drifted): keep heading for it
+  if (dd <= socNear(c) - 0.3) { const k = SOCQ.k; SOCQ.c = null; walkStop(); doSocial(c, k); return; }
+  if (c.grp === 'whale') {   // glide along the cloud tops toward you, a few metres a second
+    const ax = new THREE.Vector3().crossVectors(c.d, P.pos); if (ax.lengthSq() < 1e-10) return; ax.normalize();
+    c.d.applyAxisAngle(ax, Math.min(dd - socNear(c) + 0.6, 5 * (1 / 60)) / R).normalize(); return; }
+  if (WALK.d !== SOCQ.wd) SOCQ.c = null;   // you tapped somewhere else, pushed the stick, or got stuck: let it go
 }
-
 // ---- building mode: people, creatures and ore step out of the picture (v4.99); they come back when the bar closes ----
 var BHID;
 function bldHide(on) { BHID = BHID || new Set();
