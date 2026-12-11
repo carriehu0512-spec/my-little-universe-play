@@ -802,7 +802,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.06</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.07</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -11069,7 +11069,7 @@ function showCritterCard(c) {
   const tip = $('tip'), far = socDist(c) > socNear(c);
   tip.classList.remove('act'); tip.classList.add('bCard'); tip.style.display = 'block';
   tip.innerHTML = `<div class="bTitle">${c.name} <span class="socKind">· ${speciesOf(c)}</span></div><div class="socHearts">${heartsOf(c)}</div>${persHTML(c)}`; cardX(tip);
-  if (far) tip.insertAdjacentHTML('beforeend', '<div class="bAbout">有点远，点一个动作会先走过去</div>');
+  if (far) tip.insertAdjacentHTML('beforeend', `<div class="bAbout">${groupOf(c) === 'whale' ? '有点远，点一个动作，它会游过来' : '有点远，点一个动作会先走过去'}</div>`);
   for (const s of socFor(c)) {
     const ok = unlocked(s, f), bt = document.createElement('button'); bt.className = 'actB' + (ok ? '' : ' lock');
     if (ok) { const following = (s.k === 'walk' || s.k === 'light') && c.follow;
@@ -11088,7 +11088,7 @@ function faceEachOther(c) { if (c.sub) { c.faceT = 2.5; return; } if (!c.f) { co
 }
 function giftBack() { const pool = (PL_MATS[PL.id] || ['food']).filter(m => MAT[m]); const m = pool[(Math.random() * pool.length) | 0] || 'food', n = 1 + (Math.random() * 3 | 0); state.mat[m] = (state.mat[m] || 0) + n; return `${MAT[m].icon}${MAT[m].name} +${n}`; }
 // how close counts as "together": a whale is huge and lives out over the cloud sea, so a lot further than for a person
-function socNear(c) { return c.grp === 'whale' ? 13 : c.grp === 'sjelly' ? 7 : 4.5; }
+function socNear(c) { return groupOf(c) === 'whale' ? 7 : c.grp === 'sjelly' ? 7 : 4.5; }
 function doSocial(c, k) {
   const f = friendOf(c), now = state.time, busy = busyOf(c);
   if (busy && k !== 'bye' && k !== 'greet' && k !== 'chat') { toast(`${c.name}正在${c.spath && c.spath.soak ? '泡温泉' : c.seat || c.spath ? '吃东西' : '忙'}呢，打个招呼、聊聊天就好，等 TA 出来再一起玩吧`); return; }
@@ -13015,7 +13015,7 @@ function updateGuide(force) {
 // a friend following you who still needs to eat / shop together: the nearest restaurant or market here
 function placeForFollower() {
   if (state.under) return null;
-  const c = critters.find(c => c.fid && c.follow && c.follow > state.time && c.g.visible && c.grp === 'human'); if (!c) return null;
+  const c = critters.find(c => c.fid && c.follow && c.follow > state.time && c.g.visible && groupOf(c) === 'human'); if (!c) return null;
   const f = friendOf(c); if (!f) return null;
   const want = ((f.did && f.did.eat) || 0) < 2 ? 'eat' : ((f.did && f.did.shop) || 0) < 2 ? 'shop' : null; if (!want) return null;
   let best = null, bd = 1e9; for (const b of built) if (b.pl === PL.id && ACT_OF[b.type] === want) { const d = surfDist(P.pos, b.d); if (d < bd) { bd = d; best = b; } }
@@ -13060,19 +13060,20 @@ function evGo(k, pl) { dayGo(() => { if (pl !== PL.id) { travel(pl); const wait 
 // ---- friends: tap an action while a bit far → walk over, then do it (and the creature waits for you) ----
 var SOCQ = { c: null, k: null, t: 0, wd: null };
 function socApproach(c, k) {
-  SOCQ.c = c; SOCQ.k = k; SOCQ.t = state.time; c.greetT = Math.max(c.greetT || 0, 3);
-  if (c.grp === 'whale') { SOCQ.wd = null; toast(`🐋 ${c.name}看见你了，正慢慢游过来`, 1800); return; }   // you can't walk out onto the cloud sea: the whale comes to you
+  SOCQ.c = c; SOCQ.k = k; SOCQ.t = state.time; SOCQ.lt = state.time; c.greetT = Math.max(c.greetT || 0, 3);
+  if (groupOf(c) === 'whale') { SOCQ.wd = null; toast(`🐋 ${c.name}看见你了，正慢慢游过来`, 1800); return; }   // you can't walk out onto the cloud sea: the whale comes to you
   walkTo(c.d); SOCQ.wd = WALK.d; toast(`🚶 走过去找${c.name}…（点别处或推摇杆就取消）`, 1800);
 }
 function updateSocQ() {
   const c = SOCQ.c; if (!c) return;
-  if (!c.g.visible || state.time - SOCQ.t > 25 || state.mode !== 'walk' || buildMenu) { SOCQ.c = null; return; }
+  if (!c.g.visible || state.time - SOCQ.t > (groupOf(c) === 'whale' ? 45 : 25) || state.mode !== 'walk' || buildMenu) { SOCQ.c = null; return; }
+  const dt = Math.min(0.1, Math.max(0, state.time - (SOCQ.lt || state.time))); SOCQ.lt = state.time;
   c.greetT = Math.max(c.greetT || 0, 1);   // stays put (or, a whale, keeps coming) while you're on your way
   const dd = socDist(c);
   if (dd <= socNear(c) - 0.3) { const k = SOCQ.k; SOCQ.c = null; walkStop(); doSocial(c, k); return; }
-  if (c.grp === 'whale') {   // glide along the cloud tops toward you, a few metres a second
+  if (groupOf(c) === 'whale') {   // glide along the cloud tops toward you, a few metres a second
     const ax = new THREE.Vector3().crossVectors(c.d, P.pos); if (ax.lengthSq() < 1e-10) return; ax.normalize();
-    c.d.applyAxisAngle(ax, Math.min(dd - socNear(c) + 0.6, 5 * (1 / 60)) / R).normalize(); return; }
+    const step = Math.min(dd - socNear(c) + 0.6, (dd > 25 ? 9 : 5) * dt), q = _q.setFromAxisAngle(ax, step / R); c.d.applyQuaternion(q).normalize(); c.f.copy(P.pos).sub(c.d).projectOnPlane(c.d).normalize(); return; }
   if (WALK.d !== SOCQ.wd) SOCQ.c = null;   // you tapped somewhere else, pushed the stick, or got stuck: let it go
 }
 // ---- building mode: people, creatures and ore step out of the picture (v4.99); they come back when the bar closes ----
