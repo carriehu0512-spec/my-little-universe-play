@@ -850,7 +850,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.16</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.17</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -13472,7 +13472,7 @@ const TUT_STEPS = [
   { mode: 'mask', target: () => $('photo').style.display === 'block' ? $('photoX') : null, text: () => '📔 照片会自动收进手帐。点「✕」关掉', done: () => $('photo').style.display !== 'block' && QST.st.photos > (TUT.photo0 || 0) },
   // the three views, and the day's specials (v5.16)
   { mode: 'mask', target: () => tutView('globe'), text: () => '🌍 点「全球」，看看整颗星球', done: () => state.mode !== 'walk' && !state.galaxy },
-  { mode: 'card', delay: 1.4, below: true, text: () => '这是全球视角：拖动转星球，点哪里就能瞬间传送过去。\n建筑、矿点都能从这里一眼看到', btn: '下一步' },
+  { mode: 'free', delay: 1.4, below: true, btn: '下一步', text: () => '这是全球视角：用手指拖动，转一转星球试试。\n点哪里就能瞬间传送过去，建筑、矿点也能一眼看到' },   /* free, not a card: the globe has to turn under your finger */
   { mode: 'mask', target: () => tutView('galaxy'), text: () => '🌌 再点「星系」', done: () => state.galaxy },
   { mode: 'card', delay: 1.6, below: true, text: () => '这是星系：点别的星球就能飞过去，每颗星球的风景、生物和特产都不一样。\n现在先回到地面', btn: '下一步' },
   { mode: 'mask', target: () => tutView('ground'), text: () => '🚶 点「地面」回到星球上', done: () => state.mode === 'walk' && !state.galaxy && !traveling },
@@ -13548,6 +13548,7 @@ function tutDraw() {
   /* where the bubble goes: cards in the middle (or low, over a panel), free steps near the top, masked steps beside the hole */
   let top;
   if (s.all) top = H - b.offsetHeight - 260;   /* out of the way of whatever the journal's button opened */
+  else if (s.mode === 'free' && s.below) top = H - b.offsetHeight - 30;
   else if (s.mode === 'card') top = s.below ? H - b.offsetHeight - 30 : H / 2 - b.offsetHeight / 2;
   else if (!r || (s.mode === 'free' && s.target && s.target() === $('joy'))) top = Math.min(150, H * 0.18);
   else top = r.top > H / 2 ? r.top - P8 - 16 - b.offsetHeight : r.bottom + P8 + 16;
