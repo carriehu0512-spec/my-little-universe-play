@@ -860,7 +860,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.23</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.24</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -13475,6 +13475,8 @@ const TUT_STEPS = [
   { mode: 'free', target: () => FINE_PTR ? null : $('joy'),
     text: () => FINE_PTR ? '🚶 用 WASD / 方向键走几步，或者直接点一下地面' : '🚶 按住左下角拖动，或者直接点一下地面，走几步试试',
     enter: s => { s.p0 = P.pos.clone(); }, done: s => surfDist(s.p0, P.pos) > 3 },
+  { mode: 'free', text: () => FINE_PTR ? '👀 按住鼠标左右拖动，转一转视角' : '👀 用手指在屏幕右边空白处左右拖动，转一转视角',
+    enter: s => { s.f0 = P.camF.clone(); }, done: s => s.f0.angleTo(P.camF) > 0.7 },   /* about 40°: they've felt the camera turn */
   { mode: 'free', skipIf: () => !tutNearNode(),
     text: s => `⛏️ 地上发光的是${MAT[s.m].icon}${MAT[s.m].name}矿点，走过去点一下就能采集`,
     enter: s => { const n = tutNearNode(); s.m = n.mat; s.n0 = QST.st.mined; guideTo(() => n.alive ? n.d : null, MAT[n.mat].icon, MAT[n.mat].name + '矿点', { near: 2.5, secs: 600 }); },
