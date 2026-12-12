@@ -794,6 +794,15 @@ body.building #views button[data-v="galaxy"] { display: none; }
   body.tutOn #guide { display: none !important; }   /* the tutorial card carries the way to go */
   #tutB .tbDir { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 10px 6px 6px; background: #f4efff; border-radius: 999px; font-size: 13px; font-weight: 800; color: var(--ink); }
   #tutB .tbDir .gA { width: 26px; height: 26px; border-radius: 50%; background: var(--pri); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; flex: none; transition: transform .3s; }
+  #shop .shopK { display: block; font-size: 11px; color: #7a5fe0; font-weight: 700; margin-top: 2px; }
+  /* build categories: two rows of four, nothing to scroll (Dot B01) */
+  #toolbar.catsV { height: 128px; }
+  #toolbar.catsV .tbS { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 52px; gap: 6px; overflow: visible; align-content: center; }
+  #toolbar.catsV .tbS .tool { height: 52px; min-width: 0; width: auto; padding: 0 2px; }
+  #toolbar.catsV .tbS .tool .i { font-size: 21px; }
+  #toolbar.catsV .tbArr { display: none !important; }
+  #toolbar.catsV .tbWrap.canR .tbS { -webkit-mask-image: none; mask-image: none; }
+  body:has(#toolbar.catsV) #buildTag { bottom: 146px !important; }
 </style>
 </head>
 <body>
@@ -863,7 +872,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.28</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.29</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -5698,7 +5707,7 @@ const SV_DECOS = {
   sv_coral: ['s_coral', '夜光珊瑚盆景', '🪸', makeSvCoral, { quartz: 1, food: 1 }, 0.3, '晚上会发出淡淡的光'],
 };
 const SV_WORLDS = ['origin', 'lava', 'rose', 'candy', 'giant', 'ice', 'blue'];
-for (const [k, [sid, name, icon, make, cost, fp, desc]] of Object.entries(SV_DECOS)) B[k] = { cat: 'souv', deco: true, souv: sid, name, icon, cost, fp, make, where: SV_WORLDS, desc };
+for (const [k, [sid, name, icon, make, cost, fp, desc]] of Object.entries(SV_DECOS)) B[k] = { cat: 'souv', deco: true, souv: sid, name, icon, cost: {}, fp, make, where: SV_WORLDS, desc };   /* already paid for at the merchant: setting it down is free (Dot D5: the extra 1 食物 was a surprise) */
 
 // ===== things to wear (attached to the player's body group; the head is at y≈0.9, r≈0.25) =====
 function svWear(id, hs) {
@@ -10036,7 +10045,7 @@ function renderFab() {   // round buttons stacked in the bottom-right corner: �
     renderBuild(); });
 }
 function renderBuild() { recalcCosts(); recalcCosts();
-  tb.innerHTML = ''; renderFab();
+  tb.innerHTML = ''; renderFab(); tb.classList.toggle('catsV', buildMenu === 'cats');   /* the categories sit in two rows, so none hide off to the right (Dot B01) */
   { const w = document.createElement('div'); w.className = 'tbWrap'; tbS = document.createElement('div'); tbS.className = 'tbS'; w.appendChild(tbS);
     for (const [d, t] of [[-1, '‹'], [1, '›']]) { const a = document.createElement('button'); a.className = 'tbArr ' + (d < 0 ? 'l' : 'r'); a.textContent = t;
       a.addEventListener('click', e => { e.stopPropagation(); tbS.scrollBy({ left: d * tbS.clientWidth * 0.7, behavior: 'smooth' }); }); w.appendChild(a); }
@@ -11489,7 +11498,11 @@ function showLetters() {
     bt.textContent = l.got ? `收到 ${MAT[m].icon}${MAT[m].name}×${n}` : `收下 ${MAT[m].icon}${n}`;
     bt.onclick = e => { e.stopPropagation(); if (l.got) return; l.got = true; l.read = true; state.mat[m] = (state.mat[m] || 0) + n; saveLetters(); letterBadge(); toast(`🎁 收下了${l.n}送的 ${MAT[m].icon}${MAT[m].name} ×${n}`); showLetters(); };
     row.onclick = () => { if (!l.read) { l.read = true; saveLetters(); letterBadge(); } row.classList.toggle('open'); row.classList.remove('new'); const nt = row.querySelector('.newTag'); if (nt) nt.remove(); };
-    row.appendChild(bt); list.appendChild(row); }
+    row.appendChild(bt); list.appendChild(row); row._l = l; }
+  /* a short letter you can read whole in the list counts as read once you've seen it there (Dot D5: a read leaf letter came back 未读) */
+  setTimeout(() => { let ch = 0; for (const row of list.querySelectorAll('.frRow.letter.new')) { const pv = row.querySelector('.lPrev'), l = row._l;
+      if (!l || l.read || !pv || !row.offsetParent || pv.scrollWidth > pv.clientWidth + 1) continue; l.read = true; ch++; }
+    if (ch) { saveLetters(); letterBadge(); } }, 1500);   // the 新 / 未读 tag stays for this look, and is gone next time
 }
 function frTab(which) { $('frTabF').classList.toggle('on', which === 'f'); $('frTabL').classList.toggle('on', which === 'l'); if (which === 'l') showLetters(); else showFriends(); }
 $('frTabF').addEventListener('click', e => { e.stopPropagation(); frTab('f'); });
@@ -11634,7 +11647,7 @@ function reqText(q) {
     photo: `想看一张${P(q.at)}的照片`, deco: `希望${P(q.pl)}多一件装饰` }[q.k] || '';
 }
 function reqHow(q) {
-  return { bring: '材料够了就点「送去」', chat: '找到 TA，点 TA，再点「聊天」', eat: '和 TA 散步时一起走进餐厅', ride: '找到 TA，一起骑行或飞一会儿',
+  return { bring: '材料够了就点「送去」', chat: `找到 TA，点 TA，再点「${FRIENDS[q.fid] && FRIENDS[q.fid].h === 0 ? '🔮 意识交流' : '💬 聊天'}」`, eat: '和 TA 散步时一起走进餐厅', ride: '找到 TA，一起骑行或飞一会儿',
     photo: `去${PLANETS[q.at] ? PLANETS[q.at].name : ''}拍一张照片`, deco: `在${PLANETS[q.pl] ? PLANETS[q.pl].name : ''}建一件装饰` }[q.k] || '';
 }
 function reqProgress(q) {   // [done?, label]
@@ -11718,10 +11731,10 @@ function souvPrice(id) {
 function showShop() {
   const el = $('shop'); let h = '<button class="x" id="shopX">✕</button><h3 class="jTitle">🧳 旅行商人</h3><div class="jFoot" style="margin-top:-4px">「我明天会去别的星球。喜欢就带走吧。」</div>';
   for (const id of DAILY.goods || []) { const s = souvOf(id), p = souvPrice(id), got = !!SOUV[id], ok = Object.entries(p).every(([m, n]) => (state.mat[m] || 0) >= n);
-    h += `<div class="shopRow"><span class="shopIc">${s[2]}</span><div class="shopTx"><b>${s[3]}</b><small>${s[4]}</small><small class="shopP">${Object.entries(p).map(([m, n]) => `<i class="${(state.mat[m] || 0) >= n ? '' : 'lack'}">${MAT[m].icon}${n}</i>`).join(' ')}</small></div>`
-      + `<button class="btnP" data-id="${id}" ${got || !ok ? 'disabled' : ''}>${got ? '已在背包' : ok ? '换下' : '材料不够'}</button></div>`; }
+    h += `<div class="shopRow"><span class="shopIc">${s[2]}</span><div class="shopTx"><b>${s[3]}</b><small>${s[4]}</small><small class="shopK">${s[5] === 'deco' ? '🏡 摆件 · 换到后在「建造 → 🎁 纪念品」里摆放' : '🎒 换到后放进「我的 → 背包」'}</small><small class="shopP">${Object.entries(p).map(([m, n]) => `<i class="${(state.mat[m] || 0) >= n ? '' : 'lack'}">${MAT[m].icon}${n}</i>`).join(' ')}</small></div>`
+      + `<button class="btnP" data-id="${id}" ${got || !ok ? 'disabled' : ''}>${got ? (s[5] === 'deco' ? '已换到' : '已在背包') : ok ? '换下' : '材料不够'}</button></div>`; }
   if (!(DAILY.goods || []).length) h += '<div class="jNote">「你已经把我的宝贝都收齐啦！」</div>';
-  h += `<div class="jFoot">换到的东西会放进「🧸 我的 → 🎒 背包」，点一下就能穿上或拿在手里</div>`;
+  h += `<div class="jFoot">能穿、能拿的放进「🧸 我的 → 🎒 背包」；摆件在「建造 → 🎁 纪念品」里，摆放不用再花材料</div>`;
   el.innerHTML = h; el.style.display = 'block';
   $('shopX').onclick = e => { e.stopPropagation(); el.style.display = 'none'; };
   el.querySelectorAll('.btnP[data-id]').forEach(b => b.onclick = e => { e.stopPropagation(); buySouv(b.dataset.id); });
@@ -11786,7 +11799,7 @@ function renderSouv() {   /* 🎒 背包: only what you own and can wear or hold
   el.querySelectorAll('.souv').forEach(c => c.onclick = e => { e.stopPropagation(); svToggle(c.dataset.id); });
 }
 function dailyDot() { const pend = DAILY.reqs.some(q => !q.got && reqProgress(q)[0]); $('dayBtn').classList.toggle('dot', !DAILY.seen || pend); }   // a new day not yet looked at, or a thank-you waiting
-function showToday() {
+function showToday() { if (DAILY && !DAILY.greeted) { DAILY.greeted = true; saveDaily(); }   /* already looked at today: no 早上好 card later (Dot D5) */
   if ($('today').style.display === 'block') { $('today').style.display = 'none'; return; }
   for (const id of CARDS.concat(['friends', 'shop', 'dayCard'])) { const e = $(id); if (e) e.style.display = 'none'; }
   renderDay(); $('today').style.display = 'block'; if (!DAILY.seen) { DAILY.seen = true; saveDaily(); } dailyDot();
@@ -11822,7 +11835,7 @@ function dailyTick() {
   else if (!DAILY.reqs.length && friendPool().length) { DAILY.reqs = makeReqs(k); saveDaily(); }   // made your first friend today: today's little requests start now
   for (const q of DAILY.reqs) if (!q.done && !q.got && q.k !== 'bring' && reqProgress(q)[0]) { q.done = true; saveDaily(); toast(`✅ ${q.n}的请求完成了！去「📅 今日」领谢礼`, 3200); }
   placeMerchant(); dailyDot(); if ($('today').style.display === 'block') { const sig = DAILY.reqs.map(q => q.got + ':' + reqProgress(q).join(',')).join('|') + showerLine(); if (sig !== MERCH.sig) { MERCH.sig = sig; renderDay(); } }   // redraw only when something changed (a redraw under your finger would eat the tap)
-  if (!DAILY.greeted && gameReady() && !state.under) showGreeting();
+  if (!DAILY.greeted && gameReady() && !state.under && getComputedStyle($('tip')).display === 'none') showGreeting();   // not over a friend you're talking to
 }
 // ---- the welcome-back screen: today's specials, each one a tap away (the 开始 · 选择星球 button stays below) ----
 function evPlanet(k) { const t = EVENTS[k](EV[k]); for (const id in PLANETS) if (t.includes(PLANETS[id].name)) return id; return null; }
@@ -13451,6 +13464,11 @@ function occTick() {
   OCC.ray.set(_occA, dir); OCC.ray.far = L - 0.35;
   const hit = new Set();
   for (const h of OCC.ray.intersectObjects(near, true)) { let o = h.object; while (o && !near.includes(o)) o = o.parent; if (o) hit.add(o); }
+  /* the camera can sit inside a canopy, where the ray only meets back faces and misses: also fade a tree whose round crown the
+     camera→you line passes through (Dot D5 #022) */
+  for (const ob of near) { let sp = ob.userData.occS; if (!sp) { const bb = new THREE.Box3().setFromObject(ob); if (bb.isEmpty()) continue; sp = ob.userData.occS = bb.getBoundingSphere(new THREE.Sphere()); }
+    const t = Math.max(0, Math.min(1, sp.center.clone().sub(_occA).dot(dir) / L)), cp = _occA.clone().addScaledVector(dir, t * L);
+    if (t < 0.97 && cp.distanceTo(sp.center) < sp.radius * 0.7) hit.add(ob); }
   for (const r of OCC.on) if (!hit.has(r)) { occFade(r, false); OCC.on.delete(r); }
   for (const r of hit) if (!OCC.on.has(r)) { occFade(r, true); OCC.on.add(r); }
 }
