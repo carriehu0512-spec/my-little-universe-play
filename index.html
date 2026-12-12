@@ -790,6 +790,8 @@ body.building #views button[data-v="galaxy"] { display: none; }
   #introPol small { display: block; font-size: 9.5px; color: var(--ink2); line-height: 1.3; margin-top: 2px; }
   #tutB .tbNews { display: flex; align-items: center; gap: 8px; margin: -4px -4px 10px; padding: 6px 8px; background: #f4efff; border-radius: 12px; font-size: 12px; font-weight: 700; color: #5a4a8a; }
   #tutB .tbNews img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; flex: none; }
+  body.tutPlace #placeBar .pbNo { display: none !important; }   /* the tutorial's lamp: put it down, no 取消 */
+  body.tutPlace #placeBar .pbYes { flex: 1; }
 </style>
 </head>
 <body>
@@ -859,7 +861,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.21</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.22</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -13479,11 +13481,11 @@ const TUT_STEPS = [
     enter: s => { const n = tutNearNode(); s.m = n.mat; s.n0 = QST.st.mined; guideTo(() => n.alive ? n.d : null, MAT[n.mat].icon, MAT[n.mat].name + '矿点', { near: 2.5, secs: 600 }); },
     done: s => QST.st.mined > s.n0, leave: () => guideOff() },
   { mode: 'mask', target: () => tutFab('建造'), text: () => '🏗️ 有了材料就能建东西。点「建造」', done: () => !!buildMenu },
-  { mode: 'free', allow: ['placeBar'], target: () => document.querySelector('#placeBar .pbYes'),
+  { mode: 'free', allow: ['placeBar'], quiet: true, cls: 'tutPlace', target: () => document.querySelector('#placeBar .pbYes'),   /* no bubble: the bar above the lamp already says what to do, and the view stays clear */
     text: s => `${B[s.k].icon} 先放一盏${B[s.k].name}：点地面可以换位置，变成绿色后点「✓」放下`,
     enter: s => { s.k = tutLamp(); s.b0 = built.length; if (!s.k) return; buildMenu = B[s.k].cat || 'cats'; renderBuild(); selectTool(s.k); },
     skipIf: () => !Object.keys(B).some(k => B[k].deco && avail(k)),
-    done: s => built.length > s.b0,
+    done: s => { if (built.length > s.b0) return true; if (s.k && !buildMenu && !state.tool && tutNow() - TUT.t0 > 1) { buildMenu = B[s.k].cat || 'cats'; renderBuild(); selectTool(s.k); } return false; },   /* closed the tray some other way: put the lamp back in hand */
     leave: () => { setTimeout(() => { const x = tutFab('收起'); if (x) x.click(); }, 900); } },
   { mode: 'free', allow: ['tip'], skipIf: () => !tutNearFolk(),
     text: s => `👋 那边有${s.nm}。走过去点一下 TA，再点「👋 打招呼」`,
@@ -13539,12 +13541,12 @@ function tutEnter() {
   TUT.st = {}; TUT.t0 = tutNow(); TUT.lost = 0; if (s.enter) s.enter(TUT.st);
   const b = $('tutB'); b.dataset.k = '';
   document.body.classList.toggle('tutFree', s.mode === 'free' && !s.all); document.body.classList.add('tutOn');
-  document.body.dataset.tutAllow = (s.allow || []).join(' ');
+  document.body.dataset.tutAllow = (s.allow || []).join(' '); document.body.classList.toggle('tutPlace', s.cls === 'tutPlace');
 }
 function tutNext() { const s = TUT_STEPS[TUT.i]; if (s && s.leave) s.leave(TUT.st); TUT.i++; tutEnter(); }
 function tutEnd(skipped) {
   const s = TUT_STEPS[TUT.i]; if (s && s.leave) s.leave(TUT.st);
-  TUT.on = false; document.body.classList.remove('tutOn', 'tutFree');
+  TUT.on = false; document.body.classList.remove('tutOn', 'tutFree', 'tutPlace');
   for (const id of ['tutM0', 'tutM1', 'tutM2', 'tutM3', 'tutH', 'tutRing', 'tutB']) { const e = $(id); if (e) e.style.display = 'none'; }
   try { localStorage.setItem('xj-tut', '1'); } catch (e) {} if (typeof goalDone === 'function' && !skipped) goalDone();
   if (skipped) toast('好的，随时点「📔 手帐」看看可以做什么', 3200);
@@ -13564,7 +13566,7 @@ function tutDraw() {
     if (s.mode === 'look' && r && !wait) Object.assign(H5.style, { display: 'block', background: 'transparent', left: r.left - P8 + 'px', top: r.top - P8 + 'px', width: r.width + P8 * 2 + 'px', height: r.height + P8 * 2 + 'px' }); else H5.style.display = 'none'; }
   const ring = $('tutRing');
   if (r && !wait) { ring.style.display = 'block'; Object.assign(ring.style, { left: r.left - P8 + 'px', top: r.top - P8 + 'px', width: r.width + P8 * 2 + 'px', height: r.height + P8 * 2 + 'px' }); } else ring.style.display = 'none';
-  if (wait) { b.style.display = 'none'; return; }
+  if (wait || s.quiet) { b.style.display = 'none'; return; }
   const nw = TUT.news && tutNow() - TUT.news.t < 7 ? TUT.news : null, txt = s.text(TUT.st), key = TUT.i + '|' + txt + '|' + (nw ? nw.t : ''); b.style.display = 'block';
   if (b.dataset.k !== key) { b.dataset.k = key;
     b.innerHTML = (nw ? `<div class="tbNews">${nw.img ? `<img src="${nw.img}" alt="">` : ''}<span>${nw.txt}</span></div>` : '') + `<div class="tbT">${txt.replace(/\n/g, '<br>')}</div><div class="tbR"><button class="tbSkip">跳过教程</button>${s.btn ? `<button class="tbGo">${s.btn}</button>` : `<span class="tbN">${TUT.i}/${TUT_STEPS.length - 1}</span>`}</div>`;
