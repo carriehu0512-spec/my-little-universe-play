@@ -871,7 +871,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.38</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.39</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -13445,6 +13445,18 @@ if (new URLSearchParams(location.search).has('save')) {
     location.reload();
   };
 }
+// ?load=<name>: load a prepared test save published next to the game (saves/<name>.json) — for AI playtesters who can't pick a file (v5.39)
+{ const nm = new URLSearchParams(location.search).get('load');
+  if (nm && /^[a-z0-9-]+$/.test(nm)) setTimeout(async () => {
+    let data; try { data = await (await fetch(`saves/${nm}.json`, { cache: 'no-store' })).json(); } catch (e) { toast('⚠️ 没找到这份测试存档'); return; }
+    if (!data || data.game !== 'my-little-universe' || !data.ls) { toast('⚠️ 这份测试存档读不出来'); return; }
+    const u = new URL(location.href); u.searchParams.delete('load');
+    if (!confirm(`载入测试存档「${data.ver || nm}」？\n现在这个浏览器里的进度会被替换掉（建议用无痕窗口）。`)) { history.replaceState(null, '', u); return; }
+    RESETTING = true; for (const k of Object.keys(localStorage)) if (k.startsWith('xj-')) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(data.ls)) try { localStorage.setItem(k, v); } catch (e) {}
+    location.replace(u.toString());   // and without ?load, so a reload doesn't load it again
+  }, 600); }
+
 // ---------- 📔 a nudge toward the journal for a new player (playtest #14: "落地后没有目标") ----------
 // The journal already lays out small things to do and tick off, so instead of goals of its own this only points there:
 // a chip under the top buttons until the player has opened the journal once. Tapping it opens the journal.
