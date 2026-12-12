@@ -790,8 +790,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
   #introPol small { display: block; font-size: 9.5px; color: var(--ink2); line-height: 1.3; margin-top: 2px; }
   #tutB .tbNews { display: flex; align-items: center; gap: 8px; margin: -4px -4px 10px; padding: 6px 8px; background: #f4efff; border-radius: 12px; font-size: 12px; font-weight: 700; color: #5a4a8a; }
   #tutB .tbNews img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; flex: none; }
-  body.tutPlace #placeBar .pbNo { display: none !important; }   /* the tutorial's lamp: put it down, no 取消 */
-  body.tutPlace #placeBar .pbYes { flex: 1; }
+  body.tutPlace #placeBar .pbNo { pointer-events: none !important; opacity: .4; filter: grayscale(1); }   /* the tutorial's lamp: 取消 stays in place but locked */
 </style>
 </head>
 <body>
@@ -861,7 +860,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.22</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.23</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
