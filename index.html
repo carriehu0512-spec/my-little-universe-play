@@ -871,7 +871,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.40</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.41</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -13855,7 +13855,7 @@ function frame(now) {
   }
   if (ACT.cur && ACT.cur.walking) { P.moving = true; P.walkT += dt * 5.5; }   // walked along a path (in and out of doors)
   P.facing.sub(tmp.copy(P.pos).multiplyScalar(P.facing.dot(P.pos))).normalize();
-  P.surf += (R + (PL.liquid === 'ice' ? Math.max(standH(P.pos, P), 0.02) : PL.liquid === 'water' && !state.under ? Math.max(standH(P.pos, P), PL.id === 'blue' ? -0.05 : -0.11) : standH(P.pos, P)) - P.surf) * (1 - Math.exp(-dt * 40));   // wading: the water comes up to your shins, never over your head   // follow the ground closely: a slow follow sank you into slopes going uphill (felt like wading) and floated you going down
+  P.surf += (R + (PL.liquid === 'ice' ? Math.max(standH(P.pos, P), 0.02) : PL.liquid === 'water' && !state.under ? Math.max(standH(P.pos, P), -0.11) : standH(P.pos, P)) - P.surf) * (1 - Math.exp(-dt * 40));   // wading: the water comes up to your shins, never over your head   // follow the ground closely: a slow follow sank you into slopes going uphill (felt like wading) and floated you going down
   if (P.jy > 0 || P.vy > 0) { P.vy -= 22 * gNow() * dt * (ME.hold === 's_balloon' && P.vy < 0 ? 0.22 : 1);   /* holding a balloon you drift down */ P.jy += P.vy * dt; if (P.jy <= 0) { P.jy = 0; P.vy = 0; } }
   player.position.copy(P.pos).multiplyScalar(P.surf + P.jy);
   const xAxis = new V3().crossVectors(P.pos, P.facing);
