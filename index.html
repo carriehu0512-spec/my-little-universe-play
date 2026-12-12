@@ -859,7 +859,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.19</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.20</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -10574,7 +10574,7 @@ function introPin(th, title, cap) {
     p.addEventListener('pointerdown', e => e.stopPropagation()); p.addEventListener('click', e => { e.stopPropagation(); p.style.display = 'none'; }); }
   p.innerHTML = `<i class="tape"></i><img src="${th}" alt=""><b>${title}</b><small>${cap}</small>`; p.style.display = 'block'; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on');
   const place = () => { if (getComputedStyle(it).display === 'none') { p.style.display = 'none'; clearInterval(p._t); return; }
-    const r = it.getBoundingClientRect(), w = p.offsetWidth; p.style.left = Math.min(r.right - w * 0.45, innerWidth - w - 6) + 'px'; p.style.top = (r.top + 66) + 'px'; };
+    const r = it.getBoundingClientRect(), w = p.offsetWidth; p.style.left = Math.min(r.right - w * 0.45, innerWidth - w - 6) + 'px'; p.style.top = (r.top + 150) + 'px';   /* beside the 环境 / 特产 rows, where the card's right side is empty */ };
   place(); clearInterval(p._t); p._t = setInterval(place, 200); return true; }
 function keepsake(q, tries) {
   if (q[3].mine) {   // a pick-up: the deposit is gone by now, so a snapshot would only show bare ground; the journal shows the thing itself
