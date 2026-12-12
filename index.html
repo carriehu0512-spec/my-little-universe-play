@@ -871,7 +871,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.35</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.36</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -9379,10 +9379,10 @@ function stationPick() {
   enterStation();
 }
 function stnLand() {   /* the same beam of light as landing on a world (18-travel), standing where you'll be, then the view sinks down inside */
-  const t0 = state.time, bm = beam.clone(); bm.material = beam.material.clone(); bm.visible = true; bm.material.opacity = 0; bm.scale.set(1.9, 0.7, 1.9); bm.frustumCulled = false; STN.scene.add(bm); let fired = false;
+  const t0 = state.time, bm = beam.clone(); bm.material = beam.material.clone(); bm.visible = true; bm.material.opacity = 0; bm.scale.set(0.8, 0.32, 0.8); bm.frustumCulled = false; STN.scene.add(bm); let fired = false;
   bm.onBeforeRender = () => { const t = state.time - t0, up = new V3(0, 1, 0).applyQuaternion(player.quaternion);
-    bm.position.copy(player.position).addScaledVector(up, 4.9); bm.quaternion.copy(player.quaternion);
-    if (!fired && t > 0.35) { fired = true; sfx('tap'); } bm.material.opacity = t < 0.35 ? 0 : Math.max(0, 0.75 * (1 - (t - 0.35) / 0.8));
+    bm.position.copy(player.position).addScaledVector(up, 2.25);   /* floor to just under the ceiling (corridor 6.4 high): it never pokes through the hull */ bm.quaternion.copy(player.quaternion);
+    if (!fired && t > 0.35) { fired = true; sfx('tap'); } bm.material.opacity = t < 0.35 ? 0 : Math.max(0, 0.8 * (1 - (t - 0.35) / 0.8)); { const w = 0.8 * (1 + Math.max(0, t - 0.35)); bm.scale.set(w, 0.32, w); }   // as thin as a world's beam, and it widens and fades the same way
     if (t > 1.2) { STN.scene.remove(bm); if (state.under && U.kind === 'station' && STN.all && !state.galaxy) stnSetView('ground'); } };
 }
 function enterStation() {
