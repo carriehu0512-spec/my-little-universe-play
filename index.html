@@ -769,6 +769,18 @@ body.building #views button[data-v="galaxy"] { display: none; }
   #fShut:active { transform: scale(.92); }
   body.framing .ui:not(#joy), body.framing #goal, body.framing #guide, body.framing #fab, body.framing #toolbar { visibility: hidden !important; }
   #photoAgain { display: block; width: 100%; margin-top: 6px; border: 0; background: none; color: #7a5fe0; font-weight: 800; font-size: 14px; padding: 6px 0 2px; font-family: inherit; }
+  /* 🎓 tutorial (29u) */
+  .tutM { position: fixed; z-index: 60; display: none; background: rgba(24,18,48,.58); pointer-events: auto; }
+  #tutRing { position: fixed; z-index: 61; display: none; border-radius: 18px; border: 3px solid #fff; box-shadow: 0 0 0 4px rgba(165,140,240,.75), 0 0 22px rgba(165,140,240,.9); pointer-events: none; animation: tutPulse 1.2s ease-in-out infinite; }
+  @keyframes tutPulse { 50% { transform: scale(1.06); box-shadow: 0 0 0 7px rgba(165,140,240,.45), 0 0 30px rgba(165,140,240,.9); } }
+  #tutB { position: fixed; z-index: 62; display: none; left: 50%; transform: translateX(-50%); width: min(330px, calc(100vw - 32px)); background: #fffdf8; border-radius: 20px; padding: 14px 16px 10px; box-shadow: 0 6px 0 rgba(60,50,120,.12), 0 12px 32px rgba(30,20,70,.3); pointer-events: auto; }
+  #tutB .tbT { font-size: 15px; font-weight: 800; line-height: 1.5; color: var(--ink); }
+  #tutB .tbR { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  #tutB .tbSkip { border: 0; background: none; color: var(--ink2); opacity: .7; font-size: 12.5px; font-weight: 700; padding: 4px 0; font-family: inherit; }
+  #tutB .tbGo { border: 0; border-radius: 999px; background: var(--pri); color: #fff; font-weight: 800; font-size: 14.5px; padding: 9px 22px; box-shadow: 0 3px 0 rgba(60,40,140,.25); font-family: inherit; }
+  #tutB .tbN { font-size: 12px; font-weight: 800; color: #8a6fe0; }
+  body.tutFree #top, body.tutFree #views, body.tutFree #fab, body.tutFree #toolbar, body.tutFree #planetTag, body.tutFree #galaxyBtn, body.tutFree #modeBtn, body.tutFree #camBtn, body.tutFree #upBtn { pointer-events: none !important; opacity: .45; }
+  body.tutOn #goal, body.tutOn #dayCard, body.tutOn #memo { display: none !important; }
 </style>
 </head>
 <body>
@@ -838,7 +850,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.13</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.14</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -938,7 +950,7 @@ const sunLight = new THREE.DirectionalLight(0xfff1dc, 0.66);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
 Object.assign(sunLight.shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, near: 1, far: 280 });
-sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.02;
+sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.035;   /* grazing light on far snow slopes drew thin dark acne lines on phones (#35) */
 const giantLight = new THREE.DirectionalLight(0xa9b6ff, 0);
 scene.add(hemi, sunLight, sunLight.target, giantLight, giantLight.target);
 const SKY_DAY = new THREE.Color(0x8fd8ff), SKY_NIGHT = new THREE.Color(0x16194a), SKY_DUSK = new THREE.Color(0xffa77a), SPACE = new THREE.Color(0x0b1030);
@@ -4164,7 +4176,7 @@ function makeRoseBud() {
 // 棉云星: a pastel rainbow arching over a soft cloud at each foot
 function makeRainbow() {
   const g = new THREE.Group(), s = 0.9 + rng() * 0.4, cols = [0xffb3c8, 0xffd8a8, 0xfff2a8, 0xc8f0c0, 0xb8dcff, 0xd8c4ff];
-  cols.forEach((c, i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(2.0 - i * 0.14, 0.075, 8, 48, Math.PI), softMat(c, { emissive: new THREE.Color(c).multiplyScalar(0.25) })); t.scale.z = 0.6; g.add(t); });
+  cols.forEach((c, i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(2.0 - i * 0.14, 0.075, 8, 48, Math.PI), softMat(c, { emissive: new THREE.Color(c).multiplyScalar(0.25) })); t.scale.z = 3.2; g.add(t);   /* #44: a chunky arch with some depth, not a paper-thin ribbon from the side */ });
   for (const x of [-1.65, 1.65]) { cloudPuff(g, x, 0.12, 0, 0.62, 0xffffff, 0.75); cloudPuff(g, x + 0.4, 0.06, 0.1, 0.32, 0xffffff, 0.75); }
   g.scale.setScalar(s); return g;
 }
@@ -10341,6 +10353,7 @@ function onbFinish(id) {
   const first = !onbDone; ONB.pick = false; document.body.classList.remove('onbPick'); try { localStorage.setItem('xj-onb', '1'); } catch (e) {} onbDone = true;
   if (id === PL.id) { setView('ground'); setTimeout(() => showIntro(id), 1800); }
   else travel(id);
+  if (first && typeof TUT !== 'undefined') { TUT.pending = true; return; }   /* the guided first steps (29u) teach walking and picking up */
   if (first) setTimeout(() => toast(FINE_PTR ? '🕹️ 点地面走过去，或用 WASD / 方向键 · 点发光的矿点采集材料' : '🕹️ 点地面走过去，或按住左下方拖动 · 点发光的矿点采集材料', 5000), 3800);
 }
 
@@ -11760,6 +11773,7 @@ $('top').insertBefore($('dayBtn'), $('frBtn').nextSibling); $('top').insertBefor
 
 // ---- the greeting card, once a day ----
 function gameReady() {
+  if (typeof TUT !== 'undefined' && (TUT.on || TUT.pending)) return false;   // the tutorial has the screen
   if (state.galaxy || traveling || document.body.classList.contains('onbPick')) return false;
   if (getComputedStyle($('help')).display !== 'none') return false;
   if (state.time - (state.landT || -99) < 8) return false;   // just landed: let the view sink in (and the world's intro come and go) before the day's card   // the how-to cards are still up (their fade-in starts at opacity 0, which used to let the greeting slip in on top)
@@ -13335,48 +13349,27 @@ if (new URLSearchParams(location.search).has('save')) {
     location.reload();
   };
 }
-// ---------- 🎯 the first small goals for a brand-new player (playtest #14: "落地后没有目标") ----------
-// Two gentle steps, shown as a chip under the top buttons only until they're done: build yourself a home here,
-// then make a first friend. Tapping the chip helps with the next bit (opens the build menu, or points the way to an
-// ore node / a neighbour). Players who already have a home and a friend never see it.
-var GOAL = { done: (() => { try { return localStorage.getItem('xj-goal1') === '1'; } catch (e) { return false; } })(), shown: false, key: '', act: null };
-const HOME_KINDS = ['house', 'igloo', 'gelhut'];
-function goalHome() { for (const k of HOME_KINDS) if (B[k] && (B[k].where || []).includes(PL.id)) return k; return null; }
-function goalNearNode(m) { let best = null, bd = 1e9; for (const n of nodes) { if (!n.alive || n.mat !== m) continue; const d = surfDist(n.d, P.pos); if (d < bd) { bd = d; best = n; } } return best; }
-function goalNearFolk() { let best = null, bd = 1e9; for (const c of critters) { if (!c.g || !c.g.visible || (c.fid && FRIENDS[c.fid])) continue; const d = surfDist(c.d, P.pos); if (d < bd) { bd = d; best = c; } } return best; }
-function goalStep() {
-  if (!HOME_KINDS.some(k => builtBy(k) > 0)) {
-    const k = goalHome(); if (!k) return null;
-    const lack = lacking(k);
-    if (lack.length) { const [m, n] = lack[0], nd = goalNearNode(m);
-      return [MAT[m].icon, `小目标：建一个家 · 先采一些${MAT[m].name}（还差 ${n}）`, () => { if (nd) guideTo(() => nd.alive ? nd.d : null, MAT[m].icon, MAT[m].name + '矿点', { near: 3 }); else toast(`${MAT[m].icon} 找找地上发光的${MAT[m].name}矿点，走近点一下就能采`, 3800); }]; }
-    return [B[k].icon, `小目标：给自己建一个${B[k].name}`, () => { buildMenu = B[k].cat || 'cats'; renderBuild(); if (avail(k)) selectTool(k); }];
-  }
-  if (!Object.keys(FRIENDS).length) {
-    const c = goalNearFolk();
-    return ['👋', '小目标：认识一位新朋友（走近点一下 TA，打个招呼）', () => { if (c) guideTo(() => c.g.visible ? c.d : null, '👋', c.name || '新朋友', { near: 4 }); else toast('👋 附近转转，遇到居民或小生物就走近点一下', 3800); }];
-  }
-  return null;
-}
+// ---------- 📔 a nudge toward the journal for a new player (playtest #14: "落地后没有目标") ----------
+// The journal already lays out small things to do and tick off, so instead of goals of its own this only points there:
+// a chip under the top buttons until the player has opened the journal once. Tapping it opens the journal.
+var GOAL = { done: (() => { try { return localStorage.getItem('xj-jhint') === '1'; } catch (e) { return false; } })() };
+function goalDone() { if (GOAL.done) return; GOAL.done = true; try { localStorage.setItem('xj-jhint', '1'); } catch (e) {} const el = $('goal'); if (el) el.style.display = 'none'; }
 function goalEl() {
   let el = $('goal'); if (el) return el;
   el = document.createElement('div'); el.id = 'goal'; document.body.appendChild(el);
   el.addEventListener('pointerdown', e => e.stopPropagation());
-  el.addEventListener('click', e => { e.stopPropagation(); if (GOAL.act) GOAL.act(); });
+  el.addEventListener('click', e => { e.stopPropagation(); goalDone(); showDex(); });
+  el.innerHTML = '<span class="gA">📔</span><span class="gT">手帐里有可以打卡的小事，点这里看看</span><span class="gGo">›</span>';
   return el;
 }
+$('dexBtn').addEventListener('click', () => goalDone());   // opened the journal on their own: no need to point any more
 function goalTick() {
   if (GOAL.done) return;
-  const st = goalStep(), el = goalEl();
-  if (!st) { GOAL.done = true; el.style.display = 'none'; try { localStorage.setItem('xj-goal1', '1'); } catch (e) {}
-    if (GOAL.shown) setTimeout(() => toast('🎉 两个小目标都完成啦！接下来去哪儿、做什么都随你——📔 手帐里有更多小建议', 4500), 2500); return; }
-  const g = $('guide'), guiding = g && g.style.display === 'flex';
-  const busy = ['dayCard', 'shop', 'letters', 'tip'].some(id => { const e = $(id); return e && getComputedStyle(e).display !== 'none'; });
+  if (QST.done.length >= 3) { goalDone(); return; }   // already ticking things off: they've found it
+  const el = goalEl(), g = $('guide'), guiding = g && g.style.display === 'flex';
+  const busy = ['dayCard', 'shop', 'tip', 'dex'].some(id => { const e = $(id); return e && getComputedStyle(e).display !== 'none'; });
   const show = !busy && gameReady() && !guiding && !buildMenu && !state.tool && !state.under && state.mode === 'walk' && !document.body.classList.contains('editOn');
-  if (!show) { el.style.display = 'none'; return; }
-  GOAL.shown = true; GOAL.act = st[2]; el.style.display = 'flex';
-  const key = st[0] + st[1]; if (el.dataset.k === key) return; el.dataset.k = key;
-  el.innerHTML = `<span class="gA">${st[0]}</span><span class="gT">${st[1]}</span><span class="gGo">›</span>`;
+  el.style.display = show ? 'flex' : 'none';
 }
 setInterval(() => { try { goalTick(); } catch (e) {} }, 700);
 // ---------- 📷 framing before the shutter, and 再拍一张 (playtest #22: "一点就拍完，没取景和重拍，成片偏暗") ----------
@@ -13413,6 +13406,134 @@ function brighten(src) {
   const b = document.createElement('button'); b.id = 'photoAgain'; b.className = 'btnS'; b.textContent = '📷 再拍一张'; s.insertAdjacentElement('afterend', b);
   b.addEventListener('click', e => { e.stopPropagation(); $('photo').style.display = 'none'; frameOn(); });
 })();
+// ---------- 🌳 trees and clouds between the camera and you turn see-through (playtests: "云团/树冠挡住小人") ----------
+// Every tenth of a second a ray from the camera to the player's middle checks the scenery close by; whatever it passes
+// through fades to a soft see-through version until it's out of the way again — as in Animal Crossing.
+const OCC = { on: new Set(), t: 0, ray: new THREE.Raycaster(), cache: new Map() };
+function occFade(root, on) {
+  root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.material || Array.isArray(o.material)) return;
+    if (on) { if (o.userData.occM) return; const m = o.material; let f = OCC.cache.get(m);
+      if (!f) { f = m.clone(); f.transparent = true; f.opacity = Math.min(m.opacity, 0.16); f.depthWrite = false; f.onBeforeCompile = m.onBeforeCompile; if (m.customProgramCacheKey) f.customProgramCacheKey = m.customProgramCacheKey; OCC.cache.set(m, f); }
+      o.userData.occM = m; o.material = f; }
+    else if (o.userData.occM) { o.material = o.userData.occM; o.userData.occM = null; } });
+}
+function occClear() { for (const r of OCC.on) occFade(r, false); OCC.on.clear(); }
+const _occA = new V3(), _occB = new V3();
+function occTick() {
+  if (state.mode !== 'walk' || state.under || state.galaxy || traveling) { if (OCC.on.size) occClear(); return; }
+  player.getWorldPosition(_occB); _occB.addScaledVector(_occB.clone().normalize(), 0.55);   // aim at the middle of you
+  camera.getWorldPosition(_occA); const dir = _occB.clone().sub(_occA), L = dir.length(); if (L < 0.5) return; dir.divideScalar(L);
+  const near = trees.filter(t => t.obj && t.obj.visible && t.obj.parent && surfDist(t.d, P.pos) < 11).map(t => t.obj);
+  OCC.ray.set(_occA, dir); OCC.ray.far = L - 0.35;
+  const hit = new Set();
+  for (const h of OCC.ray.intersectObjects(near, true)) { let o = h.object; while (o && !near.includes(o)) o = o.parent; if (o) hit.add(o); }
+  for (const r of OCC.on) if (!hit.has(r)) { occFade(r, false); OCC.on.delete(r); }
+  for (const r of hit) if (!OCC.on.has(r)) { occFade(r, true); OCC.on.add(r); }
+}
+setInterval(() => { try { occTick(); } catch (e) {} }, 100);
+// ---------- 🎓 first-game tutorial (user request, v5.14) ----------
+// Right after a new player picks a starting world: a few short guided steps, each with the screen locked to the one thing
+// to press (a dark mask with a hole round it), or — for walking about in the world — the buttons greyed out so only
+// the world and the stick respond. Walk → pick up a material → build a lamp → say hello → take a photo → open the
+// journal. Then the screen unlocks and the journal takes over. Works on whichever world they start on; can be skipped.
+var TUT = { on: false, pending: false, i: 0, base: null, t0: 0 };
+const tutFab = name => [...document.querySelectorAll('#fab .fabB')].find(b => b.textContent.includes(name)) || null;
+const tutFriends = () => Object.values(FRIENDS).reduce((s, f) => s + (f.greet || 0), 0);
+function tutNearFolk() { let best = null, bd = 1e9; for (const c of critters) { if (!c.g || !c.g.parent) continue; const d = surfDist(c.d, P.pos) * (isHuman(c) ? 1 : 1.6); if (d < bd && d < 40) { bd = d; best = c; } } return best; }
+function tutNearNode() { let best = null, bd = 1e9; for (const n of nodes) { if (!n.alive) continue; const d = surfDist(n.d, P.pos); if (d < bd) { bd = d; best = n; } } return best; }
+function tutLamp() {   /* a lamp (or else any small decoration) that can stand here; the tutorial tops up what it costs */
+  const ok = k => B[k] && B[k].deco && B[k].cost && avail(k);
+  const k = Object.keys(LAMPS).find(ok) || Object.keys(B).find(ok); if (!k) return null;
+  for (const [m, n] of lacking(k)) state.mat[m] = (state.mat[m] || 0) + n; return k;
+}
+const TUT_STEPS = [
+  { mode: 'card', text: () => `欢迎来到${PL.icon} ${PL.name}！\n跟着做几件小事，一分钟就会玩了`, btn: '开始' },
+  { mode: 'free', target: () => FINE_PTR ? null : $('joy'),
+    text: () => FINE_PTR ? '🚶 用 WASD / 方向键走几步，或者直接点一下地面' : '🚶 按住左下角拖动，或者直接点一下地面，走几步试试',
+    enter: s => { s.p0 = P.pos.clone(); }, done: s => surfDist(s.p0, P.pos) > 3 },
+  { mode: 'free', skipIf: () => !tutNearNode(),
+    text: s => `⛏️ 地上发光的是${MAT[s.m].icon}${MAT[s.m].name}矿点，走过去点一下就能采集`,
+    enter: s => { const n = tutNearNode(); s.m = n.mat; s.n0 = QST.st.mined; guideTo(() => n.alive ? n.d : null, MAT[n.mat].icon, MAT[n.mat].name + '矿点', { near: 2.5, secs: 600 }); },
+    done: s => QST.st.mined > s.n0, leave: () => guideOff() },
+  { mode: 'mask', target: () => tutFab('建造'), text: () => '🏗️ 有了材料就能建东西。点「建造」', done: () => !!buildMenu },
+  { mode: 'free', allow: ['placeBar'], target: () => document.querySelector('#placeBar .pbYes'),
+    text: s => `${B[s.k].icon} 先放一盏${B[s.k].name}：点地面可以换位置，变成绿色后点「✓」放下`,
+    enter: s => { s.k = tutLamp(); s.b0 = built.length; if (!s.k) return; buildMenu = B[s.k].cat || 'cats'; renderBuild(); selectTool(s.k); },
+    skipIf: () => !Object.keys(B).some(k => B[k].deco && avail(k)),
+    done: s => built.length > s.b0,
+    leave: () => { setTimeout(() => { const x = tutFab('收起'); if (x) x.click(); }, 900); } },
+  { mode: 'free', allow: ['tip'], skipIf: () => !tutNearFolk(),
+    text: s => `👋 那边有${s.nm}。走过去点一下 TA，再点「👋 打招呼」`,
+    enter: s => { const c = tutNearFolk(); s.nm = c.name || '一位居民'; s.f0 = tutFriends(); guideTo(() => c.g.parent ? c.d : null, '👋', s.nm, { near: 3.5, secs: 600 }); },
+    done: s => tutFriends() > s.f0, leave: () => guideOff() },
+  { mode: 'mask', delay: 1.2, target: () => tutFab('拍照'), text: () => '📷 看到喜欢的就拍下来。点「拍照」', done: () => document.body.classList.contains('framing'), enter: s => { s.p0 = QST.st.photos; } },
+  { mode: 'mask', target: () => $('fShut'), text: () => '取好景就按快门', done: () => QST.st.photos > (TUT.photo0 || 0) || $('photo').style.display === 'block', enter: () => { TUT.photo0 = QST.st.photos; } },
+  { mode: 'mask', target: () => $('photo').style.display === 'block' ? $('photoX') : null, text: () => '📔 照片会自动收进手帐。点「✕」关掉', done: () => $('photo').style.display !== 'block' && QST.st.photos > (TUT.photo0 || 0) },
+  { mode: 'mask', target: () => $('dexBtn'), text: () => '📔 点「手帐」看看', done: () => $('dex').style.display === 'block' },
+  { mode: 'card', below: true, delay: 0.6, text: () => '这里有很多可以打卡的小事，做完会自动打勾，还会送小礼物。\n想照着做、还是随便逛，都随你 ✨', btn: '开始玩' },
+];
+function tutEls() {
+  if ($('tutB')) return;
+  const mk = (id, cls) => { const e = document.createElement('div'); e.id = id; if (cls) e.className = cls; document.body.appendChild(e); e.addEventListener('pointerdown', ev => ev.stopPropagation()); e.addEventListener('click', ev => ev.stopPropagation()); return e; };
+  for (let i = 0; i < 4; i++) mk('tutM' + i, 'tutM'); mk('tutRing'); mk('tutB');
+}
+function tutStart() {
+  TUT.pending = false; TUT.on = true; TUT.i = 0; tutEls();
+  ['intro', 'dayCard', 'today', 'goal', 'tip'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; });
+  tutEnter();
+}
+function tutEnter() {
+  const s = TUT_STEPS[TUT.i]; if (!s) { tutEnd(); return; }
+  if (s.skipIf && s.skipIf()) { TUT.i++; tutEnter(); return; }
+  TUT.st = {}; TUT.t0 = state.time; if (s.enter) s.enter(TUT.st);
+  const b = $('tutB'); b.dataset.k = '';
+  document.body.classList.toggle('tutFree', s.mode === 'free'); document.body.classList.add('tutOn');
+  document.body.dataset.tutAllow = (s.allow || []).join(' ');
+}
+function tutNext() { const s = TUT_STEPS[TUT.i]; if (s && s.leave) s.leave(TUT.st); TUT.i++; tutEnter(); }
+function tutEnd(skipped) {
+  const s = TUT_STEPS[TUT.i]; if (s && s.leave) s.leave(TUT.st);
+  TUT.on = false; document.body.classList.remove('tutOn', 'tutFree');
+  for (const id of ['tutM0', 'tutM1', 'tutM2', 'tutM3', 'tutRing', 'tutB']) { const e = $(id); if (e) e.style.display = 'none'; }
+  try { localStorage.setItem('xj-tut', '1'); } catch (e) {} if (typeof goalDone === 'function' && !skipped) goalDone();
+  if (skipped) toast('好的，随时点「📔 手帐」看看可以做什么', 3200);
+}
+function tutDraw() {
+  const s = TUT_STEPS[TUT.i]; if (!s) return;
+  const wait = s.delay && state.time - TUT.t0 < s.delay, tgt = !wait && s.target ? s.target() : null, b = $('tutB');
+  let r = tgt && tgt.offsetParent !== null ? tgt.getBoundingClientRect() : null; if (r && (r.width < 2 || r.height < 2)) r = null;
+  const W = innerWidth, H = innerHeight, P8 = 8, M = [0, 1, 2, 3].map(i => $('tutM' + i));
+  const masked = s.mode === 'card' || (s.mode === 'mask' && !wait);
+  if (masked) {
+    const hole = s.mode === 'mask' && r ? [r.left - P8, r.top - P8, r.right + P8, r.bottom + P8] : [W / 2, H / 2, W / 2, H / 2];
+    const set = (e, x, y, w, h) => { e.style.display = 'block'; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = Math.max(0, w) + 'px'; e.style.height = Math.max(0, h) + 'px'; };
+    set(M[0], 0, 0, W, hole[1]); set(M[1], 0, hole[3], W, H - hole[3]); set(M[2], 0, hole[1], hole[0], hole[3] - hole[1]); set(M[3], hole[2], hole[1], W - hole[2], hole[3] - hole[1]);
+  } else M.forEach(e => e.style.display = 'none');
+  const ring = $('tutRing');
+  if (r && !wait) { ring.style.display = 'block'; Object.assign(ring.style, { left: r.left - P8 + 'px', top: r.top - P8 + 'px', width: r.width + P8 * 2 + 'px', height: r.height + P8 * 2 + 'px' }); } else ring.style.display = 'none';
+  if (wait) { b.style.display = 'none'; return; }
+  const txt = s.text(TUT.st), key = TUT.i + '|' + txt; b.style.display = 'block';
+  if (b.dataset.k !== key) { b.dataset.k = key;
+    b.innerHTML = `<div class="tbT">${txt.replace(/\n/g, '<br>')}</div><div class="tbR"><button class="tbSkip">跳过教程</button>${s.btn ? `<button class="tbGo">${s.btn}</button>` : `<span class="tbN">${TUT.i}/${TUT_STEPS.length - 1}</span>`}</div>`;
+    b.querySelector('.tbSkip').onclick = e => { e.stopPropagation(); tutEnd(true); };
+    const g = b.querySelector('.tbGo'); if (g) g.onclick = e => { e.stopPropagation(); if (TUT.i === TUT_STEPS.length - 1) { $('dex').style.display = 'none'; tutEnd(); toast('✨ 祝你玩得开心！', 2600); } else tutNext(); }; }
+  /* where the bubble goes: cards in the middle (or low, over a panel), free steps near the top, masked steps beside the hole */
+  let top;
+  if (s.mode === 'card') top = s.below ? H - b.offsetHeight - 30 : H / 2 - b.offsetHeight / 2;
+  else if (!r || (s.mode === 'free' && s.target && s.target() === $('joy'))) top = Math.min(150, H * 0.18);
+  else top = r.top > H / 2 ? r.top - P8 - 16 - b.offsetHeight : r.bottom + P8 + 16;
+  b.style.top = Math.max(12, Math.min(H - b.offsetHeight - 12, top)) + 'px';
+}
+function tutTick() {
+  if (TUT.pending && !TUT.on) {   /* begin once they've landed and the world's intro card is closed */
+    if (!traveling && !state.galaxy && state.mode === 'walk' && !document.body.classList.contains('onbPick') && state.time - (state.landT || -99) > 2.5 && getComputedStyle($('intro')).display === 'none') tutStart();
+    return; }
+  if (!TUT.on) return;
+  const s = TUT_STEPS[TUT.i]; if (!s) { tutEnd(); return; }
+  if (s.done && !(s.delay && state.time - TUT.t0 < s.delay) && s.done(TUT.st)) { tutNext(); return; }
+  tutDraw();
+}
+setInterval(() => { try { tutTick(); } catch (e) { console.warn(e); } }, 120);
 // ---------- 👤 look studio: you on a tiny planet floating among the stars ----------
 const ST = { scene: null, yaw: 0, yawV: 0 };
 function buildStudio() {
