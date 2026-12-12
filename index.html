@@ -850,7 +850,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.14</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.15</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8370,7 +8370,7 @@ async function showDex(tab) {
         const txt = f.mine ? `在${pn}捡到了${MAT[f.mine].name}，小心地收进了背包。` : f.bk && f.vis ? `在${B[f.bk].name}旁边待了一会儿：${q[5]}。` : f.go ? `第一次来到${pn}。${PLANETS[questPl(q)] ? PLANETS[questPl(q)].tag + '。' : ''}` : `${q[5]}。`;
         body = `<div class="jcT">${q[0]} ${q[5]}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${txt}</p><div class="jcFoot">奖励：${giftStr(q[4])}</div>`; }
       else { const [have, need] = f(); body = `<div class="jcT">${q[0]} ${q[1]}${need > 1 ? ` <em>${Math.min(have, need)}/${need}</em>` : ''}</div><p class="jcHow">${q[2]}</p><div class="jcFoot">完成后留下一页日记 · 奖励：${giftStr(q[4])}${goBtn(stepAct(q, questPl(q), null))}</div>`; }
-      return wrap(q[5] + i, done, isNow, pic, body); };
+      return wrap(q[5] + i, done, isNow, pic, body, `data-q="${i}"`); };
     // something to find or build: lit by a photo of it (or by the step that asks for it)
     const entryCard = e => { const sv = dexSaved[e[1]], qs = qFor[e[1]], isNow = nextQ && qs && nextQ[1] === qs[1], bld = e[6] === 'build'; let pic, body;
       if (sv) { let ph = qs ? PHOTOS.find(p => p.memo === qs[0][5] && !used.has(p.id)) : null;
@@ -8383,7 +8383,7 @@ async function showDex(tab) {
         let how = howLong(e), btn = ''; if (qs) { const [q] = qs, [have, need] = q[3](); how = q[2] + (need > 1 ? `（${Math.min(have, need)}/${need}）` : ''); btn = goBtn(stepAct(q, questPl(q), questTarget(q))); }
         else if (PLANETS[g] && g !== here && !state.under) btn = goBtn(['前往 ›', () => { $('dex').style.display = 'none'; travel(g); }]);
         body = `<div class="jcT">${e[5] ? '⭐ ' : `${e[2]} `}${e[3]}${subTag(e[0])}</div><p class="jcHow">${how}</p><div class="jcFoot">${qs ? `完成奖励：${giftStr(qs[0][4])}` : e[5] ? '稀有：只在特定的日子出现' : bld ? '建好就能点亮' : '拍到就能点亮'}${btn}</div>`; }
-      return wrap(e[1], !!sv, isNow, pic, body, sv ? `data-id="${e[1]}"` : ''); };
+      return wrap(e[1], !!sv, isNow, pic, body, (sv ? `data-id="${e[1]}" ` : '') + (qs ? `data-q="${qs[1]}"` : '')); };
     // 💞 a moment with someone: lit by doing it together (29n); the picture is that friend's portrait
     const relCard = e => { const t = REL_T[e[1]], who = t ? relWho(e) : null, ph = t ? (REL_PH[e[1]] && PHOTOS.find(p => p.id === REL_PH[e[1]])) || PHOTOS.find(p => !used.has(p.id) && (p.rel === e[1] || (!p.rel && (p.memo === e[3] || (REL_OLD[e[1]] || []).includes(p.memo))))) : null;   /* by id first; older photos by their words (incl. the names before v4.70) */
       const AV = { human: '🧑', folk: '🧑', snail: '🐌', deer: '🦌', whale: '🐋', jelly: '🪼', sjelly: '🪼', longneck: '🦕', robot: '🤖' };
@@ -13436,6 +13436,7 @@ setInterval(() => { try { occTick(); } catch (e) {} }, 100);
 // to press (a dark mask with a hole round it), or — for walking about in the world — the buttons greyed out so only
 // the world and the stick respond. Walk → pick up a material → build a lamp → say hello → take a photo → open the
 // journal. Then the screen unlocks and the journal takes over. Works on whichever world they start on; can be skipped.
+const tutNow = () => performance.now() / 1000;   /* real seconds: the game clock pauses while the journal is open */
 var TUT = { on: false, pending: false, i: 0, base: null, t0: 0 };
 const tutFab = name => [...document.querySelectorAll('#fab .fabB')].find(b => b.textContent.includes(name)) || null;
 const tutFriends = () => Object.values(FRIENDS).reduce((s, f) => s + (f.greet || 0), 0);
@@ -13470,24 +13471,41 @@ const TUT_STEPS = [
   { mode: 'mask', target: () => $('fShut'), text: () => '取好景就按快门', done: () => QST.st.photos > (TUT.photo0 || 0) || $('photo').style.display === 'block', enter: () => { TUT.photo0 = QST.st.photos; } },
   { mode: 'mask', target: () => $('photo').style.display === 'block' ? $('photoX') : null, text: () => '📔 照片会自动收进手帐。点「✕」关掉', done: () => $('photo').style.display !== 'block' && QST.st.photos > (TUT.photo0 || 0) },
   { mode: 'mask', target: () => $('dexBtn'), text: () => '📔 点「手帐」看看', done: () => $('dex').style.display === 'block' },
-  { mode: 'card', below: true, delay: 0.6, text: () => '这里有很多可以打卡的小事，做完会自动打勾，还会送小礼物。\n想照着做、还是随便逛，都随你 ✨', btn: '开始玩' },
+  // the journal, step by step: what a page is, what the glowing card means, and how its button takes you to it (v5.15)
+  { mode: 'look', delay: 0.9, target: () => tutIn('.dexCh .jPgT'), btn: '下一步',
+    text: () => `📔 这是你在${PL.name}的手帐页。\n后面的数字是这颗星球一共有多少件小事、你已经点亮了几件` },
+  { mode: 'look', target: () => tutIn('.dexCh .jHint'), skipIf: () => !tutIn('.dexCh .jHint'), btn: '下一步',
+    text: () => '✨ 点亮一整排卡片会解锁新东西；整本都点亮，星球上还会长出新的地貌' },
+  { mode: 'look', target: () => tutIn('.jCard.now'), skipIf: () => !tutIn('.jCard.now'), btn: '下一步', enter: () => tutScroll('.jCard.now'),
+    text: () => '💡 带黄色边框的这张，就是现在最推荐做的事：\n写着要做什么、怎么做、做完有什么奖励。左右滑还能看到更多' },
+  { mode: 'mask', target: () => tutIn('.jCard.now .dxGo'), skipIf: () => !tutIn('.jCard.now .dxGo'), enter: s => { tutScroll('.jCard.now'); TUT.q0 = QST.done.length; },
+    text: () => '👉 不知道下一步做什么时，点卡片上的按钮，它会带你去做', done: () => $('dex').style.display !== 'block' },
+  { mode: 'free', all: true, btn: '先不做', skipIf: () => TUT.q0 == null,
+    text: () => '跟着提示把这件事做完吧，做完会自动打勾 ✓', done: () => { if (QST.done.length > TUT.q0) { TUT.qd = QST.done[QST.done.length - 1]; return true; } return false; } },
+  { mode: 'mask', delay: 2.2, target: () => $('dexBtn'), skipIf: () => TUT.q0 == null || QST.done.length <= TUT.q0,
+    text: () => '📔 完成了！再打开手帐看看', done: () => $('dex').style.display === 'block' },
+  { mode: 'look', delay: 0.9, target: () => TUT.q0 != null && QST.done.length > TUT.q0 ? tutDoneCard() : null, enter: () => setTimeout(() => { const e = tutDoneCard(); if (e) try { e.scrollIntoView({ block: 'center', inline: 'center' }); } catch (x) {} }, 500), btn: '开始玩',
+    text: () => TUT.q0 != null && QST.done.length > TUT.q0 ? '✅ 做完的卡片变成了一页日记，还贴上了那一刻的照片。\n以后不知道做什么，就来手帐看看下一张黄色边框的卡片 ✨' : '以后不知道做什么，就打开手帐，看看下一张黄色边框的卡片。\n想照着做、还是随便逛，都随你 ✨' },
 ];
+const tutDoneCard = () => (TUT.qd != null && tutIn(`.jCard.done[data-q="${TUT.qd}"]`)) || tutIn('.jCard.done');   /* the card they just finished */
+const tutIn = sel => { const d = $('dex'); return d && d.style.display === 'block' ? d.querySelector(sel) : null; };
+function tutScroll(sel) { const e = tutIn(sel); if (!e) return; try { e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); } catch (x) { e.scrollIntoView(); } }
 function tutEls() {
   if ($('tutB')) return;
   const mk = (id, cls) => { const e = document.createElement('div'); e.id = id; if (cls) e.className = cls; document.body.appendChild(e); e.addEventListener('pointerdown', ev => ev.stopPropagation()); e.addEventListener('click', ev => ev.stopPropagation()); return e; };
   for (let i = 0; i < 4; i++) mk('tutM' + i, 'tutM'); mk('tutRing'); mk('tutB');
 }
 function tutStart() {
-  TUT.pending = false; TUT.on = true; TUT.i = 0; tutEls();
+  TUT.pending = false; TUT.on = true; TUT.i = 0; TUT.q0 = null; TUT.qd = null; tutEls();
   ['intro', 'dayCard', 'today', 'goal', 'tip'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; });
   tutEnter();
 }
 function tutEnter() {
   const s = TUT_STEPS[TUT.i]; if (!s) { tutEnd(); return; }
   if (s.skipIf && s.skipIf()) { TUT.i++; tutEnter(); return; }
-  TUT.st = {}; TUT.t0 = state.time; if (s.enter) s.enter(TUT.st);
+  TUT.st = {}; TUT.t0 = tutNow(); if (s.enter) s.enter(TUT.st);
   const b = $('tutB'); b.dataset.k = '';
-  document.body.classList.toggle('tutFree', s.mode === 'free'); document.body.classList.add('tutOn');
+  document.body.classList.toggle('tutFree', s.mode === 'free' && !s.all); document.body.classList.add('tutOn');
   document.body.dataset.tutAllow = (s.allow || []).join(' ');
 }
 function tutNext() { const s = TUT_STEPS[TUT.i]; if (s && s.leave) s.leave(TUT.st); TUT.i++; tutEnter(); }
@@ -13500,12 +13518,12 @@ function tutEnd(skipped) {
 }
 function tutDraw() {
   const s = TUT_STEPS[TUT.i]; if (!s) return;
-  const wait = s.delay && state.time - TUT.t0 < s.delay, tgt = !wait && s.target ? s.target() : null, b = $('tutB');
+  const wait = s.delay && tutNow() - TUT.t0 < s.delay, tgt = !wait && s.target ? s.target() : null, b = $('tutB');
   let r = tgt && tgt.offsetParent !== null ? tgt.getBoundingClientRect() : null; if (r && (r.width < 2 || r.height < 2)) r = null;
   const W = innerWidth, H = innerHeight, P8 = 8, M = [0, 1, 2, 3].map(i => $('tutM' + i));
-  const masked = s.mode === 'card' || (s.mode === 'mask' && !wait);
+  const masked = s.mode === 'card' || ((s.mode === 'mask' || s.mode === 'look') && !wait);
   if (masked) {
-    const hole = s.mode === 'mask' && r ? [r.left - P8, r.top - P8, r.right + P8, r.bottom + P8] : [W / 2, H / 2, W / 2, H / 2];
+    const hole = s.mode !== 'card' && r ? [r.left - P8, r.top - P8, r.right + P8, r.bottom + P8] : [W / 2, H / 2, W / 2, H / 2];
     const set = (e, x, y, w, h) => { e.style.display = 'block'; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = Math.max(0, w) + 'px'; e.style.height = Math.max(0, h) + 'px'; };
     set(M[0], 0, 0, W, hole[1]); set(M[1], 0, hole[3], W, H - hole[3]); set(M[2], 0, hole[1], hole[0], hole[3] - hole[1]); set(M[3], hole[2], hole[1], W - hole[2], hole[3] - hole[1]);
   } else M.forEach(e => e.style.display = 'none');
@@ -13516,10 +13534,11 @@ function tutDraw() {
   if (b.dataset.k !== key) { b.dataset.k = key;
     b.innerHTML = `<div class="tbT">${txt.replace(/\n/g, '<br>')}</div><div class="tbR"><button class="tbSkip">跳过教程</button>${s.btn ? `<button class="tbGo">${s.btn}</button>` : `<span class="tbN">${TUT.i}/${TUT_STEPS.length - 1}</span>`}</div>`;
     b.querySelector('.tbSkip').onclick = e => { e.stopPropagation(); tutEnd(true); };
-    const g = b.querySelector('.tbGo'); if (g) g.onclick = e => { e.stopPropagation(); if (TUT.i === TUT_STEPS.length - 1) { $('dex').style.display = 'none'; tutEnd(); toast('✨ 祝你玩得开心！', 2600); } else tutNext(); }; }
+    const g = b.querySelector('.tbGo'); if (g) g.onclick = e => { e.stopPropagation(); if (TUT.i === TUT_STEPS.length - 1) { tutEnd(); toast('✨ 祝你玩得开心！', 2600); } else tutNext(); }; }
   /* where the bubble goes: cards in the middle (or low, over a panel), free steps near the top, masked steps beside the hole */
   let top;
-  if (s.mode === 'card') top = s.below ? H - b.offsetHeight - 30 : H / 2 - b.offsetHeight / 2;
+  if (s.all) top = H - b.offsetHeight - 260;   /* out of the way of whatever the journal's button opened */
+  else if (s.mode === 'card') top = s.below ? H - b.offsetHeight - 30 : H / 2 - b.offsetHeight / 2;
   else if (!r || (s.mode === 'free' && s.target && s.target() === $('joy'))) top = Math.min(150, H * 0.18);
   else top = r.top > H / 2 ? r.top - P8 - 16 - b.offsetHeight : r.bottom + P8 + 16;
   b.style.top = Math.max(12, Math.min(H - b.offsetHeight - 12, top)) + 'px';
@@ -13530,7 +13549,7 @@ function tutTick() {
     return; }
   if (!TUT.on) return;
   const s = TUT_STEPS[TUT.i]; if (!s) { tutEnd(); return; }
-  if (s.done && !(s.delay && state.time - TUT.t0 < s.delay) && s.done(TUT.st)) { tutNext(); return; }
+  if (s.done && !(s.delay && tutNow() - TUT.t0 < s.delay) && s.done(TUT.st)) { tutNext(); return; }
   tutDraw();
 }
 setInterval(() => { try { tutTick(); } catch (e) { console.warn(e); } }, 120);
