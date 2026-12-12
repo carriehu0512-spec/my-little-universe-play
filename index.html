@@ -871,7 +871,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.39</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.40</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8144,7 +8144,7 @@ const INTRO = {
 // tips that hold on every world (shown after each world's own)
 const INTRO_ALL = [['🌍', '全球视角里点地面，瞬间传送过去'], ['🌌', '星系视角里点行星，就能飞过去']];
 function introHTML(I, chipL, mats) {
-  const allTips = I.tips.concat(I.sub ? [] : INTRO_ALL.filter(([e]) => !I.tips.some(([e2]) => e2 === e)));
+  const allTips = I.tips.concat(I.sub ? [] : INTRO_ALL.map(([e, t]) => [e, PL.id === 'giant' && !state.under ? t.replace('点地面', '点云带') : t]).filter(([e]) => !I.tips.some(([e2]) => e2 === e)));
   const chips = chipL.map(t => `<span class="inChip">${t}</span>`).join('');
   const matH = mats && mats.length ? `<div class="inSec">⛏️ 特产 <small>点击发光的矿点即可收集</small></div><div class="inRow">${mats.map(k => `<span class="inChip mat">${matIco(k)} ${MAT[k].name}</span>`).join('')}</div>` : '';
   const tips = allTips.length ? `<div class="inSec">💡 小贴士</div><ul class="inTips">${allTips.map(([e, t]) => `<li><i>${e}</i><span>${t}</span></li>`).join('')}</ul>` : '';
@@ -9430,13 +9430,18 @@ function updateStation(dt) {
   if (moving && !seated) { const c2 = [Math.cos(ps), Math.sin(ps)], r2 = [Math.sin(ps), -Math.cos(ps)], m2 = [c2[0] * inp.y + r2[0] * inp.x, c2[1] * inp.y + r2[1] * inp.x], ml = Math.hypot(m2[0], m2[1]) || 1;
     const sp = 5 * inp.l * dt; p.th += m2[0] / ml * sp / Rr; p.x = clamp(p.x + m2[1] / ml * sp, -W2() + 0.55, W2() - 1.15);
     p.h[0] += (m2[0] / ml - p.h[0]) * Math.min(1, dt * 10); p.h[1] += (m2[1] / ml - p.h[1]) * Math.min(1, dt * 10); p.walkT += dt * 9 * inp.l; }
+  if (moving || STN.view || STN.all) STN.goto = null;   // any stick / key input takes over
+  let autoW = false;
+  if (STN.goto && !seated) { let dth = ((STN.goto.th - p.th + Math.PI * 3) % (Math.PI * 2)) - Math.PI; const a = dth * Rr, b = STN.goto.x - p.x, L = Math.hypot(a, b);
+    if (L < 0.2) STN.goto = null; else { const sp = Math.min(L, 4.2 * dt), ux = a / L, uy = b / L; p.th += ux * sp / Rr; p.x = clamp(p.x + uy * sp, -W2() + 0.55, W2() - 1.15);
+      p.h[0] += (ux - p.h[0]) * Math.min(1, dt * 10); p.h[1] += (uy - p.h[1]) * Math.min(1, dt * 10); p.walkT += dt * 9; autoW = true; } }
   if (p.jy > 0 || p.vy > 0) { p.vy -= 13 * dt; p.jy += p.vy * dt; if (p.jy <= 0) { p.jy = 0; p.vy = 0; } }
   const up = stnU(p.th, _su), tg = stnT(p.th, _st), fw = _sf.copy(tg).multiplyScalar(p.h[0]).addScaledVector(_sx, p.h[1]).normalize();
   player.position.copy(stnF(p.th, p.x)).addScaledVector(up, p.jy); player.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3().crossVectors(up, fw), up, fw));
   if (outfitCasual !== true) setOutfit(true);   // there's air on board
-  rig.position.y = ((moving && !seated) || seated === 'walk') && p.jy === 0 ? Math.abs(Math.sin(p.walkT)) * 0.1 * HK : 0;
-  pm.lf.position.z = 0.04 + (moving ? Math.sin(p.walkT) * 0.22 : 0); pm.rf.position.z = 0.04 - (moving ? Math.sin(p.walkT) * 0.22 : 0);
-  pm.la.position.y = 0.8 + (p.jy > 0 ? 0.35 : 0); pm.ra.position.y = pm.la.position.y; poseMe(p.walkT, (moving && !seated) || seated === 'walk', p.jy > 0.05); subAfterPose(dt); stnSitPose();
+  rig.position.y = (((moving || autoW) && !seated) || seated === 'walk') && p.jy === 0 ? Math.abs(Math.sin(p.walkT)) * 0.1 * HK : 0;
+  pm.lf.position.z = 0.04 + ((moving || autoW) ? Math.sin(p.walkT) * 0.22 : 0); pm.rf.position.z = 0.04 - ((moving || autoW) ? Math.sin(p.walkT) * 0.22 : 0);
+  pm.la.position.y = 0.8 + (p.jy > 0 ? 0.35 : 0); pm.ra.position.y = pm.la.position.y; poseMe(p.walkT, ((moving || autoW) && !seated) || seated === 'walk', p.jy > 0.05); subAfterPose(dt); stnSitPose();
   // people strolling, lamps
   for (const f of STN.folk) { const hold = subPre(f, dt); f.t -= dt; if (!hold && f.t < 0) { f.t = 2 + Math.random() * 4; f.mv = Math.random() < 0.65; f.a += (Math.random() - 0.5) * 1.6; }
     if (f.mv && !hold) { f.th += Math.cos(f.a) * dt * 0.9 / Rr; const nx = f.x + Math.sin(f.a) * dt * 0.9; if (Math.abs(nx) > W2() - 1.3 && Math.abs(nx) > Math.abs(f.x)) { f.a = (f.x > 0 ? -1 : 1) * Math.PI / 2 + (Math.random() - 0.5) * 1.2; } else f.x = nx; }   /* turn back only when heading further out: already past the line, flipping every frame shook them on the spot */
@@ -9571,7 +9576,8 @@ function tapStation(x, y) {
   if (tool) { const bay = p.b ? p.b.bay : nearestBay(p.th); if (stnBuilt().some(b => b.bay === bay)) { toast('⚠️ 这个舱位已经有舱段了，换一个空舱位'); return; }
     const miss = lacking(tool); if (miss.length) { toast('还差 ' + miss.map(([m, n]) => MAT[m].icon + n).join(' ')); return; } if (atCap(tool)) { toast(capMsg(tool)); return; }
     addStation(tool, bay, false); selectTool(null); sfx('build'); qEv('build', tool); toast(`${B[tool].icon} ${B[tool].name}建好了！点它就能使用`, 2200); refreshTools(); return; }
-  if (p.b) useModule(p.b);
+  if (p.b) { useModule(p.b); return; }
+  if (!STN.all && !STN.view) { STN.goto = { th: p.th, x: clamp(p.x, -W2() + 0.55, W2() - 1.15) }; STN.sit = null; sfx('tap'); }   /* tap the floor to walk there, like on a world (Dot tour S-B02) */
 }
 function useModule(b) {
   const k = b.type, n = stnNext();
@@ -9807,7 +9813,9 @@ function updateGhost() {
   ghost.visible = true;
 }
 function hover(x, y) { hoverXY = { x, y }; }
+let lastTapT = -99;
 function tap(x, y) {
+  lastTapT = state.time;
   if (state.galaxy) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, GX.cam);
     if (GX.station && ray.intersectObject(GX.station, true).length) { stationPick(); return; }   // the little donut itself is tappable too
     const hit = ray.intersectObjects(GX.items.filter(it => it.id).map(it => it.mesh), true)[0];
@@ -10612,7 +10620,13 @@ function introPin(th, title, cap) {
     p.addEventListener('pointerdown', e => e.stopPropagation()); p.addEventListener('click', e => { e.stopPropagation(); p.style.display = 'none'; }); }
   p.innerHTML = `<i class="tape"></i><img src="${th}" alt=""><b>${title}</b><small>${cap}</small>`; p.style.display = 'block'; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on');
   const place = () => { if (getComputedStyle(it).display === 'none') { p.style.display = 'none'; clearInterval(p._t); return; }
-    const r = it.getBoundingClientRect(), w = p.offsetWidth; p.style.left = Math.min(r.right - w * 0.45, innerWidth - w - 6) + 'px'; p.style.top = (r.top + 150) + 'px';   /* beside the 环境 / 特产 rows, where the card's right side is empty */ };
+    /* never over the card's words (Dot tour: it hid tips like 「看窗外」): beside the card if there's room, else under it, else above it; only the card's rounded border may be overlapped */
+    const r = it.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight; let L, T;
+    if (innerWidth - r.right >= w * 0.8) { L = Math.min(r.right - w * 0.12, innerWidth - w - 6); T = r.top + 40; }
+    else if (innerHeight - r.bottom >= h * 0.9) { L = r.left + 18; T = Math.min(r.bottom - 12, innerHeight - h - 8); }
+    else if (r.top >= h * 0.9) { L = r.right - w - 18; T = Math.max(6, r.top - h + 12); }
+    else { L = Math.min(r.right - w * 0.45, innerWidth - w - 6); T = r.top + 150; }
+    p.style.left = L + 'px'; p.style.top = T + 'px'; };
   place(); clearInterval(p._t); p._t = setInterval(place, 200); return true; }
 function keepsake(q, tries) {
   if (q[3].mine) {   // a pick-up: the deposit is gone by now, so a snapshot would only show bare ground; the journal shows the thing itself
@@ -11227,8 +11241,13 @@ function tapCritter(x, y) {
   if (state.mode !== 'walk' || state.under || state.tool || buildMenu) return false;
   const list = critters.concat(floaters).filter(c => c.fid && c.g.visible); if (!list.length) return false;
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(list.map(c => c.g), true)[0]; if (!hit) return false;
-  let o = hit.object; const c = list.find(c => { let p = o; while (p) { if (p === c.g) return true; p = p.parent; } return false; }); if (!c) return false;
+  const hit = ray.intersectObjects(list.map(c => c.g), true)[0];
+  let c = null; if (hit) { const o = hit.object; c = list.find(c => { let p = o; while (p) { if (p === c.g) return true; p = p.parent; } return false; }); }
+  if (!c) {   /* small or moving folk (the lava snail, Dot tour L-B02): a tap close to them on screen counts too */
+    let bd = 1e9; const v = new V3();
+    for (const k of list) { k.g.getWorldPosition(v); const dc = v.distanceTo(camera.position); if (dc > 40) continue; v.project(camera); if (v.z > 1) continue;
+      const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight, d = Math.hypot(sx - x, sy - y); if (d < 46 && d < bd) { bd = d; c = k; } } }
+  if (!c) return false;
   showCritterCard(c); return true;
 }
 function showCritterCard(c) {
@@ -11872,6 +11891,7 @@ function gameReady() {
   if (typeof TUT !== 'undefined' && (TUT.on || TUT.pending)) return false;   // the tutorial has the screen
   if (state.galaxy || traveling || document.body.classList.contains('onbPick')) return false;
   if (getComputedStyle($('help')).display !== 'none') return false;
+  if (state.time - lastTapT < 6 || WALK.d) return false;   /* the player is busy walking / tapping: don't pop the day's card over where they're going (Dot tour O-B01) */
   if (state.time - (state.landT || -99) < 8) return false;   // just landed: let the view sink in (and the world's intro come and go) before the day's card   // the how-to cards are still up (their fade-in starts at opacity 0, which used to let the greeting slip in on top)
   return !['onb0', 'onb1', 'onb2', 'custom', 'dex', 'friends', 'shop', 'photo', 'album', 'today', 'intro'].some(id => { const e = $(id); if (!e) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05; });   // fixed panels have no offsetParent: read their style instead
 }
@@ -13519,9 +13539,10 @@ function brighten(src) {
 // through fades to a soft see-through version until it's out of the way again — as in Animal Crossing.
 const OCC = { on: new Set(), t: 0, ray: new THREE.Raycaster(), cache: new Map() };
 function occFade(root, on) {
+  const op = root.userData.occOp || 0.16;
   root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.material || Array.isArray(o.material)) return;
-    if (on) { if (o.userData.occM) return; const m = o.material; let f = OCC.cache.get(m);
-      if (!f) { f = m.clone(); f.transparent = true; f.opacity = Math.min(m.opacity, 0.16); f.depthWrite = false; f.onBeforeCompile = m.onBeforeCompile; if (m.customProgramCacheKey) f.customProgramCacheKey = m.customProgramCacheKey; OCC.cache.set(m, f); }
+    if (on) { if (o.userData.occM) return; const m = o.material; let f = OCC.cache.get(m)?.[op];
+      if (!f) { f = m.clone(); f.transparent = true; f.opacity = Math.min(m.opacity, op); f.depthWrite = false; f.onBeforeCompile = m.onBeforeCompile; if (m.customProgramCacheKey) f.customProgramCacheKey = m.customProgramCacheKey; { const e = OCC.cache.get(m) || {}; e[op] = f; OCC.cache.set(m, e); } }
       o.userData.occM = m; o.material = f; }
     else if (o.userData.occM) { o.material = o.userData.occM; o.userData.occM = null; } });
 }
@@ -13541,7 +13562,10 @@ function occTick() {
     const t = Math.max(0, Math.min(1, sp.center.clone().sub(_occA).dot(dir) / L)), cp = _occA.clone().addScaledVector(dir, t * L);
     if (t < 0.97 && cp.distanceTo(sp.center) < sp.radius * 0.7) hit.add(ob); }
   for (const r of OCC.on) if (!hit.has(r)) { occFade(r, false); OCC.on.delete(r); }
-  for (const r of hit) if (!OCC.on.has(r)) { occFade(r, true); OCC.on.add(r); }
+  for (const r of hit) if (!OCC.on.has(r)) {
+    /* low, wide things (a crater rim, a vent, crystals) only half-fade, so the ground's shape stays readable (Dot tour L-V02); tall crowns fade most */
+    if (r.userData.occOp === undefined) { const bb = new THREE.Box3().setFromObject(r), c = bb.getCenter(new V3()), n = r.position.clone().normalize(); r.userData.occOp = c.sub(r.getWorldPosition(new V3())).dot(n) > 0.9 ? 0.16 : 0.42; }
+    occFade(r, true); OCC.on.add(r); }
 }
 setInterval(() => { try { occTick(); } catch (e) {} }, 100);
 // ---------- 🎓 first-game tutorial (user request, v5.14) ----------
@@ -13831,7 +13855,7 @@ function frame(now) {
   }
   if (ACT.cur && ACT.cur.walking) { P.moving = true; P.walkT += dt * 5.5; }   // walked along a path (in and out of doors)
   P.facing.sub(tmp.copy(P.pos).multiplyScalar(P.facing.dot(P.pos))).normalize();
-  P.surf += (R + (PL.liquid === 'ice' ? Math.max(standH(P.pos, P), 0.02) : PL.liquid === 'water' && !state.under ? Math.max(standH(P.pos, P), -0.11) : standH(P.pos, P)) - P.surf) * (1 - Math.exp(-dt * 40));   // wading: the water comes up to your shins, never over your head   // follow the ground closely: a slow follow sank you into slopes going uphill (felt like wading) and floated you going down
+  P.surf += (R + (PL.liquid === 'ice' ? Math.max(standH(P.pos, P), 0.02) : PL.liquid === 'water' && !state.under ? Math.max(standH(P.pos, P), PL.id === 'blue' ? -0.05 : -0.11) : standH(P.pos, P)) - P.surf) * (1 - Math.exp(-dt * 40));   // wading: the water comes up to your shins, never over your head   // follow the ground closely: a slow follow sank you into slopes going uphill (felt like wading) and floated you going down
   if (P.jy > 0 || P.vy > 0) { P.vy -= 22 * gNow() * dt * (ME.hold === 's_balloon' && P.vy < 0 ? 0.22 : 1);   /* holding a balloon you drift down */ P.jy += P.vy * dt; if (P.jy <= 0) { P.jy = 0; P.vy = 0; } }
   player.position.copy(P.pos).multiplyScalar(P.surf + P.jy);
   const xAxis = new V3().crossVectors(P.pos, P.facing);
@@ -13937,6 +13961,7 @@ function frame(now) {
   economy(dt);
   uiT += dt; if (uiT > 0.15) { uiT = 0; updateUI(local); }
 
+  { const gb = document.querySelector('#views button[data-v="ground"]'), want = PL.id === 'giant' && !state.under ? '🛸 云顶' : '🚶 地面'; if (gb && gb.textContent !== want) gb.textContent = want; }   /* the gas giant has no ground (Dot tour N-B02) */
   // planet labels
   for (const w of WORLDS) {
     if (!w.obj.visible) { w.el.style.display = 'none'; continue; }
@@ -13952,8 +13977,12 @@ function frame(now) {
     // on the ground: hide a label when a house, tree or hill stands in front of its planet (checked a few times a second)
     if (!hidden && state.mode === 'walk') { if (!w.occT || state.time - w.occT > 0.3) { w.occT = state.time; ray.set(camera.position, toT); ray.far = dist;
       w.occ = ray.intersectObjects([terrain, buildingRoots, decor], true).length > 0; ray.far = Infinity; } if (w.occ) hidden = true; }
-    w.el.style.display = hidden ? 'none' : 'block';
-    if (!hidden) { w.el.style.left = ((pr.x + 1) / 2 * innerWidth) + 'px'; w.el.style.top = ((1 - pr.y) / 2 * innerHeight - (w.obj.userData.dotted ? 30 : 8)) + 'px'; }
+    /* a world that fills a big piece of the sky (the giant seen from its moons): the tag sits under its rim and stays faint, so it never covers the view (Dot tour I-V02 / B-V02) */
+    let rpx = 0; if (!hidden && !w.obj.userData.dotted) { const g = w.obj.geometry; if (g) { if (!g.boundingSphere) g.computeBoundingSphere(); rpx = g.boundingSphere.radius * w.obj.scale.x / dist / Math.tan(camera.fov * Math.PI / 360) * innerHeight / 2; } }
+    const big = rpx > 70, ly = (1 - pr.y) / 2 * innerHeight + (big ? rpx + 10 : 0);
+    if (big && (ly < 150 || ly > innerHeight - 200)) hidden = true;
+    w.el.style.display = hidden ? 'none' : 'block'; w.el.style.opacity = big ? 0.62 : '';
+    if (!hidden) { const hw = (w.el.offsetWidth || 120) / 2 + 6; w.el.style.left = clamp((pr.x + 1) / 2 * innerWidth, hw, innerWidth - hw) + 'px';   /* whole tag on screen (O-V01, I-V05, B-V06) */ w.el.style.top = (ly - (w.obj.userData.dotted ? 30 : 8)) + 'px'; }
   }
 
   renderer.render(scene, camera);
