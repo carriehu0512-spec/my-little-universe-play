@@ -850,7 +850,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.15</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.16</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -13470,6 +13470,15 @@ const TUT_STEPS = [
   { mode: 'mask', delay: 1.2, target: () => tutFab('拍照'), text: () => '📷 看到喜欢的就拍下来。点「拍照」', done: () => document.body.classList.contains('framing'), enter: s => { s.p0 = QST.st.photos; } },
   { mode: 'mask', target: () => $('fShut'), text: () => '取好景就按快门', done: () => QST.st.photos > (TUT.photo0 || 0) || $('photo').style.display === 'block', enter: () => { TUT.photo0 = QST.st.photos; } },
   { mode: 'mask', target: () => $('photo').style.display === 'block' ? $('photoX') : null, text: () => '📔 照片会自动收进手帐。点「✕」关掉', done: () => $('photo').style.display !== 'block' && QST.st.photos > (TUT.photo0 || 0) },
+  // the three views, and the day's specials (v5.16)
+  { mode: 'mask', target: () => tutView('globe'), text: () => '🌍 点「全球」，看看整颗星球', done: () => state.mode !== 'walk' && !state.galaxy },
+  { mode: 'card', delay: 1.4, below: true, text: () => '这是全球视角：拖动转星球，点哪里就能瞬间传送过去。\n建筑、矿点都能从这里一眼看到', btn: '下一步' },
+  { mode: 'mask', target: () => tutView('galaxy'), text: () => '🌌 再点「星系」', done: () => state.galaxy },
+  { mode: 'card', delay: 1.6, below: true, text: () => '这是星系：点别的星球就能飞过去，每颗星球的风景、生物和特产都不一样。\n现在先回到地面', btn: '下一步' },
+  { mode: 'mask', target: () => tutView('ground'), text: () => '🚶 点「地面」回到星球上', done: () => state.mode === 'walk' && !state.galaxy && !traveling },
+  { mode: 'mask', delay: 1.6, target: () => $('dayBtn'), text: () => '📅 每天都有不一样的特别活动：稀有生物、旅行商人、晚上的大流星雨……点「今日」看看', done: () => $('today').style.display === 'block' },
+  { mode: 'look', delay: 0.6, target: () => $('today').style.display === 'block' ? ($('today').querySelector('.odR.tap') || $('today')) : null, btn: '下一步',
+    text: () => '今天的特别活动都列在这里，点右边的「前往 ›」就能直接过去。\n下面还有朋友们的小请求，每天都会换新', leave: () => { $('today').style.display = 'none'; } },
   { mode: 'mask', target: () => $('dexBtn'), text: () => '📔 点「手帐」看看', done: () => $('dex').style.display === 'block' },
   // the journal, step by step: what a page is, what the glowing card means, and how its button takes you to it (v5.15)
   { mode: 'look', delay: 0.9, target: () => tutIn('.dexCh .jPgT'), btn: '下一步',
@@ -13488,6 +13497,7 @@ const TUT_STEPS = [
     text: () => TUT.q0 != null && QST.done.length > TUT.q0 ? '✅ 做完的卡片变成了一页日记，还贴上了那一刻的照片。\n以后不知道做什么，就来手帐看看下一张黄色边框的卡片 ✨' : '以后不知道做什么，就打开手帐，看看下一张黄色边框的卡片。\n想照着做、还是随便逛，都随你 ✨' },
 ];
 const tutDoneCard = () => (TUT.qd != null && tutIn(`.jCard.done[data-q="${TUT.qd}"]`)) || tutIn('.jCard.done');   /* the card they just finished */
+const tutView = v => document.querySelector(`#views button[data-v="${v}"]`);
 const tutIn = sel => { const d = $('dex'); return d && d.style.display === 'block' ? d.querySelector(sel) : null; };
 function tutScroll(sel) { const e = tutIn(sel); if (!e) return; try { e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); } catch (x) { e.scrollIntoView(); } }
 function tutEls() {
