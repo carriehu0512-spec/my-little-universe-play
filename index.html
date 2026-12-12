@@ -795,14 +795,13 @@ body.building #views button[data-v="galaxy"] { display: none; }
   #tutB .tbDir { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 10px 6px 6px; background: #f4efff; border-radius: 999px; font-size: 13px; font-weight: 800; color: var(--ink); }
   #tutB .tbDir .gA { width: 26px; height: 26px; border-radius: 50%; background: var(--pri); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; flex: none; transition: transform .3s; }
   #shop .shopK { display: block; font-size: 11px; color: #7a5fe0; font-weight: 700; margin-top: 2px; }
-  /* build categories: two rows of four, nothing to scroll (Dot B01) */
-  #toolbar.catsV { height: 128px; }
-  #toolbar.catsV .tbS { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 52px; gap: 6px; overflow: visible; align-content: center; }
-  #toolbar.catsV .tbS .tool { height: 52px; min-width: 0; width: auto; padding: 0 2px; }
-  #toolbar.catsV .tbS .tool .i { font-size: 21px; }
+  /* build categories: one row, compact, nothing to scroll (Dot B01; user: keep one row) */
+  #toolbar.catsV .tbS { gap: 4px; overflow: visible; padding: 0; }
+  #toolbar.catsV .tbS .tool { flex: 1 1 0; min-width: 0; width: auto; padding: 0; height: 60px; border-radius: 16px; }
+  #toolbar.catsV .tbS .tool .i { font-size: 20px; }
+  #toolbar.catsV .tbS .tool .n { font-size: 10.5px; letter-spacing: -.4px; }
   #toolbar.catsV .tbArr { display: none !important; }
   #toolbar.catsV .tbWrap.canR .tbS { -webkit-mask-image: none; mask-image: none; }
-  body:has(#toolbar.catsV) #buildTag { bottom: 146px !important; }
 </style>
 </head>
 <body>
@@ -872,7 +871,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.29</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.31</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -10065,7 +10064,7 @@ function renderBuild() { recalcCosts(); recalcCosts();
     btn('↩️', '撤销', PATHT.sess ? '' : 'off', () => pathUndo());
     requestAnimationFrame(tbHints); return; }
   if (buildMenu === 'cats') {
-    for (const [c, i, n] of CATS) if (c !== 'tool' && Object.keys(B).some(k => B[k].cat === c && avail(k))) btn(i, n, '', () => { buildMenu = c; renderBuild(); });
+    for (const [c, i, n] of CATS) if (c !== 'tool' && Object.keys(B).some(k => B[k].cat === c && avail(k))) btn(i, { souv: '纪念' }[c] || n, '', () => { buildMenu = c; renderBuild(); });   /* short labels: all categories fit in one row */
     if (pathOK()) btn('🛤️', '小路', '', () => { buildMenu = 'path'; PATHT.erase = false; PATHT.sess = 0; selectTool('path'); renderBuild(); });
     requestAnimationFrame(tbHints); return;
   }
@@ -10373,7 +10372,7 @@ function galaxyNow() {
 }
 function onbFinish(id) {
   const first = !onbDone; ONB.pick = false; document.body.classList.remove('onbPick'); try { localStorage.setItem('xj-onb', '1'); } catch (e) {} onbDone = true;
-  if (id === PL.id) { setView('ground'); setTimeout(() => showIntro(id), 1800); }
+  if (id === PL.id) { setView('ground'); state.landT = state.time; qEv('world', id); setTimeout(() => showIntro(id), 1800); }   /* starting right here (起源星) is a first visit too: its photo, like landing anywhere else */
   else travel(id);
   if (first && typeof TUT !== 'undefined') { TUT.pending = true; return; }   /* the guided first steps (29u) teach walking and picking up */
   if (first) setTimeout(() => toast(FINE_PTR ? '🕹️ 点地面走过去，或用 WASD / 方向键 · 点发光的矿点采集材料' : '🕹️ 点地面走过去，或按住左下方拖动 · 点发光的矿点采集材料', 5000), 3800);
@@ -10549,6 +10548,7 @@ const QUESTS = [
   ['🌀', '试着建一座虫洞门', '建造 → 旅行 → 虫洞门', qB('wormhole'), { he3: 10, deut: 10 }, '虫洞打开了'],
   ['⚛️', '点亮一座聚变电站', '建造 → 能源 → 聚变电站', qB('fusion'), { wood: 30, quartz: 30, food: 30 }, '小太阳亮起来了'],
   ['🛤️', '画一条小路', '建造 → 🛤️ 小路，手指在地上画一笔', qTag(() => [Object.values(PATHS).some(l => (l || []).some(s => !s.e && s.p && s.p.length > 2)) ? 1 : 0, 1], { pl: 'origin', row: 'bld' }), { wood: 10 }, '我画的小路'],
+  ['🌍', '在起源星落脚', '你的旅行从这里开始', qW('origin'), { food: 10 }, '起源星的第一天'],   // v5.31: starting on 起源星 gets its first-visit photo too (appended: saved progress keeps indices)
 ];
 function qEv(k, v) {   // called from the rest of the game when something happens
   const s = QST.st;
@@ -10567,6 +10567,7 @@ function autoBuildSnap(type) { const id = `b:${AREA()}:${type}`; if (!DEXMAP[id]
   setTimeout(() => { if (dexSaved[id] || AREA() !== pl) return;   /* a suggestion step already lit it (with its own photo) */
     dexSaved[id] = { t: Date.now(), img: null, by: 'build' }; saveDex(); updateDexDot();
     keepsake(['🏗️', '', '', Object.assign(() => [1, 1], { bk: type, pl }), {}, `${B[type].name}落成`]); }, 2600); }
+{ const iO = QUESTS.findIndex(q => q[5] === '起源星的第一天'); if (iO >= 0 && QST.st.worlds.origin && !QST.done.includes(iO)) QST.done.push(iO); }
 function questSave() { if (RESETTING) return; try { localStorage.setItem('xj-quest', JSON.stringify({ v: 2, done: QST.done, st: QST.st })); } catch (e) {} }
 const giftStr = r => Object.entries(r).map(([m, n]) => `${MAT[m].icon}+${n}`).join(' ');
 function questCheck(delay) {
@@ -13595,7 +13596,7 @@ function tutDraw() {
 }
 function tutTick() {
   if (TUT.pending && !TUT.on) {   /* begin once they've landed and the world's intro card is closed */
-    if (!traveling && !state.galaxy && state.mode === 'walk' && !document.body.classList.contains('onbPick') && state.time - (state.landT || -99) > 2.5 && getComputedStyle($('intro')).display === 'none') tutStart();
+    if (!traveling && !state.galaxy && state.mode === 'walk' && !document.body.classList.contains('onbPick') && state.time - (state.landT || -99) > 6 && getComputedStyle($('intro')).display === 'none' && !$('memo').classList.contains('on') && !($('introPol') && $('introPol').style.display === 'block')) tutStart();   /* only once the world's card and its first photo are both gone */
     return; }
   if (!TUT.on) return;
   const s = TUT_STEPS[TUT.i]; if (!s) { tutEnd(); return; }
