@@ -859,7 +859,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.20</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.21</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -13509,10 +13509,10 @@ const TUT_STEPS = [
     text: () => '✨ 点亮一整排卡片会解锁新东西；整本都点亮，星球上还会长出新的地貌' },
   { mode: 'look', target: () => tutIn('.jCard.now'), skipIf: () => !tutIn('.jCard.now'), btn: '下一步', enter: () => tutScroll('.jCard.now'),
     text: () => '💡 带黄色边框的这张，就是现在最推荐做的事：\n写着要做什么、怎么做、做完有什么奖励。左右滑还能看到更多' },
-  { mode: 'mask', target: () => tutIn('.jCard.now .dxGo'), skipIf: () => !tutIn('.jCard.now .dxGo'), enter: s => { tutScroll('.jCard.now'); TUT.q0 = QST.done.length; },
+  { mode: 'mask', target: () => tutIn('.jCard.now .dxGo'), skipIf: () => !tutIn('.jCard.now .dxGo'), enter: s => { tutScroll('.jCard.now'); TUT.q0 = QST.done.length; const c = tutIn('.jCard.now'); TUT.task = c ? [(c.querySelector('.jcT') || {}).textContent || '', (c.querySelector('.jcHow') || {}).textContent || ''] : null; },
     text: () => '👉 不知道下一步做什么时，点卡片上的按钮，它会带你去做', done: () => $('dex').style.display !== 'block' },
   { mode: 'free', all: true, btn: '先不做', skipIf: () => TUT.q0 == null,
-    text: () => '跟着提示把这件事做完吧，做完会自动打勾 ✓', done: () => { if (QST.done.length > TUT.q0) { TUT.qd = QST.done[QST.done.length - 1]; return true; } return false; } },
+    text: () => TUT.task && TUT.task[0] ? `现在去做：${TUT.task[0].trim()}\n${TUT.task[1] ? '怎么做：' + TUT.task[1].trim() + '\n' : ''}做完会自动打勾 ✓` : '跟着提示把这件事做完吧，做完会自动打勾 ✓', done: () => { if (QST.done.length > TUT.q0) { TUT.qd = QST.done[QST.done.length - 1]; return true; } return false; } },
   { mode: 'mask', delay: 2.2, target: () => $('dexBtn'), skipIf: () => TUT.q0 == null || QST.done.length <= TUT.q0,
     text: () => '📔 完成了！再打开手帐看看', done: () => $('dex').style.display === 'block' },
   { mode: 'look', delay: 0.9, target: () => TUT.q0 != null && QST.done.length > TUT.q0 ? tutDoneCard() : null, enter: () => setTimeout(() => { const e = tutDoneCard(); if (e) try { e.scrollIntoView({ block: 'center', inline: 'center' }); } catch (x) {} }, 500), btn: '开始玩',
@@ -13526,7 +13526,7 @@ function tutScroll(sel) { const e = tutIn(sel); if (!e) return; try { e.scrollIn
 function tutEls() {
   if ($('tutB')) return;
   const mk = (id, cls) => { const e = document.createElement('div'); e.id = id; if (cls) e.className = cls; document.body.appendChild(e); e.addEventListener('pointerdown', ev => ev.stopPropagation()); e.addEventListener('click', ev => ev.stopPropagation()); return e; };
-  for (let i = 0; i < 4; i++) mk('tutM' + i, 'tutM'); mk('tutRing'); mk('tutB');
+  for (let i = 0; i < 4; i++) mk('tutM' + i, 'tutM'); mk('tutH', 'tutM'); mk('tutRing'); mk('tutB');
 }
 function tutStart() {
   TUT.pending = false; TUT.on = true; TUT.i = 0; TUT.q0 = null; TUT.qd = null; TUT.news = null; tutEls();
@@ -13536,7 +13536,7 @@ function tutStart() {
 function tutEnter() {
   const s = TUT_STEPS[TUT.i]; if (!s) { tutEnd(); return; }
   if (s.skipIf && s.skipIf()) { TUT.i++; tutEnter(); return; }
-  TUT.st = {}; TUT.t0 = tutNow(); if (s.enter) s.enter(TUT.st);
+  TUT.st = {}; TUT.t0 = tutNow(); TUT.lost = 0; if (s.enter) s.enter(TUT.st);
   const b = $('tutB'); b.dataset.k = '';
   document.body.classList.toggle('tutFree', s.mode === 'free' && !s.all); document.body.classList.add('tutOn');
   document.body.dataset.tutAllow = (s.allow || []).join(' ');
@@ -13545,7 +13545,7 @@ function tutNext() { const s = TUT_STEPS[TUT.i]; if (s && s.leave) s.leave(TUT.s
 function tutEnd(skipped) {
   const s = TUT_STEPS[TUT.i]; if (s && s.leave) s.leave(TUT.st);
   TUT.on = false; document.body.classList.remove('tutOn', 'tutFree');
-  for (const id of ['tutM0', 'tutM1', 'tutM2', 'tutM3', 'tutRing', 'tutB']) { const e = $(id); if (e) e.style.display = 'none'; }
+  for (const id of ['tutM0', 'tutM1', 'tutM2', 'tutM3', 'tutH', 'tutRing', 'tutB']) { const e = $(id); if (e) e.style.display = 'none'; }
   try { localStorage.setItem('xj-tut', '1'); } catch (e) {} if (typeof goalDone === 'function' && !skipped) goalDone();
   if (skipped) toast('好的，随时点「📔 手帐」看看可以做什么', 3200);
 }
@@ -13560,6 +13560,8 @@ function tutDraw() {
     const set = (e, x, y, w, h) => { e.style.display = 'block'; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = Math.max(0, w) + 'px'; e.style.height = Math.max(0, h) + 'px'; };
     set(M[0], 0, 0, W, hole[1]); set(M[1], 0, hole[3], W, H - hole[3]); set(M[2], 0, hole[1], hole[0], hole[3] - hole[1]); set(M[3], hole[2], hole[1], W - hole[2], hole[3] - hole[1]);
   } else M.forEach(e => e.style.display = 'none');
+  { const H5 = $('tutH');   /* a 'look' step only shows the thing: its hole can't be pressed (tapping a 前往 › there used to run off and leave the mask up) */
+    if (s.mode === 'look' && r && !wait) Object.assign(H5.style, { display: 'block', background: 'transparent', left: r.left - P8 + 'px', top: r.top - P8 + 'px', width: r.width + P8 * 2 + 'px', height: r.height + P8 * 2 + 'px' }); else H5.style.display = 'none'; }
   const ring = $('tutRing');
   if (r && !wait) { ring.style.display = 'block'; Object.assign(ring.style, { left: r.left - P8 + 'px', top: r.top - P8 + 'px', width: r.width + P8 * 2 + 'px', height: r.height + P8 * 2 + 'px' }); } else ring.style.display = 'none';
   if (wait) { b.style.display = 'none'; return; }
@@ -13584,9 +13586,29 @@ function tutTick() {
   if (!TUT.on) return;
   const s = TUT_STEPS[TUT.i]; if (!s) { tutEnd(); return; }
   if (s.done && !(s.delay && tutNow() - TUT.t0 < s.delay) && s.done(TUT.st)) { tutNext(); return; }
+  if ((s.mode === 'look' || s.mode === 'mask') && s.target && !(s.delay && tutNow() - TUT.t0 < s.delay + 1.5) && tutNow() - TUT.t0 > 2.5) {
+    if (s.target()) TUT.lost = 0; else if (!TUT.lost) TUT.lost = tutNow(); else if (tutNow() - TUT.lost > 2) { TUT.lost = 0; tutNext(); return; } }
   tutDraw();
 }
 setInterval(() => { try { tutTick(); } catch (e) { console.warn(e); } }, 120);
+// ---------- 🌊 wading: your legs go into the water, with soft rings round them (user: "在水里走好像水上漂") ----------
+// The stand height in shallow water now sinks to about the knees (30-studio); here a pale ring sits on the water round
+// you and spreads a little while you move, so it reads as standing in water, not walking on it.
+const WADE = (() => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 30, 64, 64, 62); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(255,255,255,.85)'); g.addColorStop(0.75, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  const m = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const mk = () => { const r = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m.clone()); r.frustumCulled = false; r.renderOrder = 3; r.raycast = () => {}; scene.add(r); return r; };
+  return { rings: [mk(), mk()], t: 0, last: null };
+})();
+WADE.rings[0].onBeforeRender = () => {
+  const inW = PL.liquid === 'water' && !state.under && state.mode === 'walk' && !state.galaxy && standH(P.pos, P) < -0.03, now = performance.now() / 1000;
+  const d = P.pos.clone().normalize(), moving = WADE.last ? WADE.last.distanceTo(d) * R > 0.004 : false; WADE.last = d.clone();
+  WADE.rings.forEach((r, i) => { const ph = (now * (moving ? 0.9 : 0.45) + i * 0.5) % 1, s = 0.42 + ph * (moving ? 0.75 : 0.4);
+    r.position.copy(d).multiplyScalar(R + 0.03); r.quaternion.setFromUnitVectors(new V3(0, 0, 1), d); r.scale.set(s, s, 1);
+    r.material.opacity += ((inW ? 0.55 * (1 - ph) : 0) - r.material.opacity) * 0.25; });
+};
 // ---------- 👤 look studio: you on a tiny planet floating among the stars ----------
 const ST = { scene: null, yaw: 0, yawV: 0 };
 function buildStudio() {
@@ -13724,7 +13746,7 @@ function frame(now) {
   }
   if (ACT.cur && ACT.cur.walking) { P.moving = true; P.walkT += dt * 5.5; }   // walked along a path (in and out of doors)
   P.facing.sub(tmp.copy(P.pos).multiplyScalar(P.facing.dot(P.pos))).normalize();
-  P.surf += (R + (PL.liquid === 'ice' ? Math.max(standH(P.pos, P), 0.02) : PL.liquid === 'water' && !state.under ? Math.max(standH(P.pos, P), -0.05) : standH(P.pos, P)) - P.surf) * (1 - Math.exp(-dt * 40));   // wading: the water comes up to your shins, never over your head   // follow the ground closely: a slow follow sank you into slopes going uphill (felt like wading) and floated you going down
+  P.surf += (R + (PL.liquid === 'ice' ? Math.max(standH(P.pos, P), 0.02) : PL.liquid === 'water' && !state.under ? Math.max(standH(P.pos, P), -0.11) : standH(P.pos, P)) - P.surf) * (1 - Math.exp(-dt * 40));   // wading: the water comes up to your shins, never over your head   // follow the ground closely: a slow follow sank you into slopes going uphill (felt like wading) and floated you going down
   if (P.jy > 0 || P.vy > 0) { P.vy -= 22 * gNow() * dt * (ME.hold === 's_balloon' && P.vy < 0 ? 0.22 : 1);   /* holding a balloon you drift down */ P.jy += P.vy * dt; if (P.jy <= 0) { P.jy = 0; P.vy = 0; } }
   player.position.copy(P.pos).multiplyScalar(P.surf + P.jy);
   const xAxis = new V3().crossVectors(P.pos, P.facing);
