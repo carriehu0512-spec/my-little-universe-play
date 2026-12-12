@@ -838,7 +838,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.12</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.13</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -1317,11 +1317,11 @@ float gTri(vec3 p, vec3 wt, float sc) {   // crack value projected from the domi
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.08, 0.93, 1.0), smoothstep(0.55, 0.8, hz) * moss * 0.8);
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.9, 0.95, 1.1), smoothstep(0.55, 0.8, hz2) * moss * 0.7);
       if (nearV > 0.0) { vec2 pp3 = wt2.y > 0.5 ? vGW.xz : wt2.x > wt2.z ? vGW.yz : vGW.xy; vec2 c3 = floor(pp3 * 24.0), f3 = fract(pp3 * 24.0) - 0.5;   // fine fuzz, and a scatter of tiny pale moss-flowers
-        diffuseColor.rgb *= 1.0 + (gH(c3) - 0.5) * 0.07 * nearV * moss;
+        diffuseColor.rgb *= 1.0 + (gN3(vGW * 24.0) - 0.5) * 0.11 * nearV * moss;
         float fl = step(0.985, gH(c3 + 7.7)) * (1.0 - smoothstep(0.12, 0.3, length(f3))) * nearV * moss;
         diffuseColor.rgb = mix(diffuseColor.rgb, gH(c3 + 1.3) > 0.5 ? vec3(1.0, 0.92, 0.98) : vec3(1.0, 0.75, 0.9), fl * 0.85); }
     } else if (uSurf > 1.5 && uSurf < 2.5) {   // 熔岩星 / 蓝泪星: soft volcanic sand — fine light and dark grains, gentle wind ripples
-      float grit = (gH3(floor(vGW * 26.0)) - 0.5) * 0.09 + (gH3(floor(vGW * 11.0) + 3.0) - 0.5) * 0.05;
+      float grit = (gN3(vGW * 26.0) - 0.5) * 0.14 + (gN3(vGW * 11.0 + 3.0) - 0.5) * 0.08;
       float rip = sin(dot(vGW.xz + vGW.y * 0.7, vec2(0.6, 0.8)) * 5.0 + gN3(vGW * 0.3) * 6.0) * 0.5 + 0.5;
       diffuseColor.rgb *= 1.0 + grit * nearV + (rip - 0.5) * 0.05 * nearV + (drift2 - 0.5) * 0.2;
       if (uMask.x < 0.5) { for (int L = 0; L < 2; L++) { float sz = L == 0 ? 6.0 : 13.0; vec3 sc = floor(vGW * sz); float hh = gH3(sc + float(L) * 7.0);   /* 熔岩星: scattered round flecks — dark scoria and pale ash */
@@ -1340,7 +1340,7 @@ float gTri(vec3 p, vec3 wt, float sc) {   // crack value projected from the domi
       float pf = 0.0; { vec2 pp = wt2.y > 0.5 ? vGW.xz : wt2.x > wt2.z ? vGW.yz : vGW.xy; vec2 i = floor(pp * 0.7), f = fract(pp * 0.7); float d1 = 8.0;
         for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = vec2(gH(i + g), gH(i + g + 3.7)) * 0.8 + 0.1; d1 = min(d1, length(g + o - f)); }
         pf = 1.0 - smoothstep(0.0, 0.75, d1); }
-      float fuzz = (gH3(floor(vGW * 18.0)) - 0.5) * 0.04 * nearV;
+      float fuzz = (gN3(vGW * 18.0) - 0.5) * 0.065 * nearV;   /* #31: soft grain, not hard little squares */
       diffuseColor.rgb *= 0.98 + pf * 0.035 + fuzz + (drift2 - 0.5) * 0.07;
     }
     if (green > 0.0) {
@@ -2514,7 +2514,7 @@ function makeDecoPetalBench() {   // a bench whose seat and back are two big cur
 // ===== 棉云星: pastel candy =====
 function makeDecoLolliLamp() {   // a striped candy stick holding a glowing swirl lollipop
   const g = new THREE.Group(), white = SM(0xfff8fb), pink = SM(0xff9ec8), glow = litMat(0xffe0f0, 0xffa8d8); g.userData.lit = glow;
-  g.add(mesh(G.cyl, white, 0.05, 1.0, 0.05, 0, 0.5, 0), dball(SM(0xb8e8d0), 0.13, 0.05, 0.13, 0, 0.02, 0));
+  g.add(mesh(G.cyl, white, 0.05, 1.0, 0.05, 0, 0.5, 0), dball(SM(0xb8e8d0), 0.15, 0.09, 0.15, 0, 0.0, 0));
   for (let k = 0; k < 6; k++) { const s = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.012, 6, 16), pink); s.rotation.x = Math.PI / 2 + 0.35; s.position.y = 0.1 + k * 0.15; g.add(s); }
   const disc = mesh(G.cyl, glow, 0.24, 0.07, 0.24, 0, 1.18, 0); disc.rotation.x = Math.PI / 2; disc.castShadow = false; g.add(disc);
   const sw = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.025, 6, 30, Math.PI * 1.6), pink); sw.position.set(0, 1.18, 0.04); g.add(sw);
@@ -3208,14 +3208,17 @@ function schemeTint(root, s, dry) {
     e.area += ar; e.meshes.push(o); });
   let painted = 0, n = 0; for (const e of info.values()) if (e.kind === 'paint' || e.kind === 'wash') painted += e.area;
   const swap = (o, m, tag, fn) => { n++; if (dry) return; const k = s + ':' + tag + ':' + m.uuid; o.material = schCache[k] || (schCache[k] = (() => { const c = m.clone(); fn(c); c.onBeforeCompile = m.onBeforeCompile; return c; })()); };
-  const hue = (n2, e) => { n2.color.setHSL(th.h, Math.min(1, e.s * 0.55 + th.s * 0.45), e.l); if (n2.emissive && n2.emissive.getHex()) { const eh = {}; n2.emissive.getHSL(eh); n2.emissive.setHSL(th.h, eh.s, eh.l); } };
+  const hue = (n2, e) => { n2.color.setHSL(th.h, Math.min(1, e.s * 0.55 + th.s * 0.45), e.l); if (n2.emissive && n2.emissive.getHex()) { const eh = {}; n2.emissive.getHSL(eh); n2.emissive.setHSL(th.h, e.es != null ? Math.max(eh.s, e.es) : eh.s, e.el != null ? Math.min(eh.l, e.el) : eh.l); } };
   let washed = 0;
   for (const [m, e] of info) {
     if (e.kind === 'wash') e.meshes.forEach(o => swap(o, m, 'w', c => c.color.lerp(pale, 0.6)));   // rendered walls take a pale wash of the scheme
     else if (e.kind === 'paint') e.meshes.forEach(o => swap(o, m, 'p', c => hue(c, e)));
     else if (e.kind === 'light' && painted < total * 0.3 && e.area > total * 0.1) { washed += e.area; e.meshes.forEach(o => swap(o, m, 'l', c => c.color.lerp(pale, 0.45))); }   // a mostly-white building: its main body takes a soft wash
   }
-  if (painted + washed < total * 0.05) for (const [m, ge] of glows) { const gh = {}; m.color.getHSL(gh); ge.meshes.forEach(o => swap(o, m, 'g', c => hue(c, { s: gh.s, l: gh.l }))); }   // nothing else to paint (a crystal lamp): the light itself takes the colour
+  if (painted + washed < total * 0.05 || root.userData.lamp) for (const [m, ge] of glows) { const gh = {}; m.color.getHSL(gh); ge.meshes.forEach(o => swap(o, m, 'g', c => hue(c, root.userData.lamp ? { s: Math.max(gh.s, 0.8), l: Math.min(gh.l, 0.72), es: 0.85, el: 0.42 } : { s: gh.s, l: gh.l }))); }   // nothing else to paint (a crystal lamp): the light itself takes the colour
+  if (root.userData.lamp) root.traverse(o => { const L = o.userData && o.userData.lit; if (!L || !L.userData || !L.color) return; if (!L.userData.dn) L.userData.dn = [LIT_DAY.clone(), LIT_NIGHT.clone()];   /* lamps on the shared warm light get their own pair, so they can be repainted */ n++; if (dry || L.userData.tinted === s) return;   /* a lamp's own day/night light (the pearl, the bulb) takes the colour too, #36 */
+    if (!L.userData.dn0) L.userData.dn0 = L.userData.dn.map(c => c.clone());
+    L.userData.dn = L.userData.dn0.map(c => { const h = {}; c.getHSL(h); return new THREE.Color().setHSL(th.h, Math.min(0.8, Math.max(h.s, 0.55)), Math.max(h.l, 0.72)); });   /* pastel light, like a paper lantern */ L.userData.tinted = s; L.color.copy(L.userData.dn[0]); });   /* the day/night updater takes it from here */
   return n;
 }
 const _q4 = new THREE.Quaternion();
@@ -3255,7 +3258,8 @@ function addBuilding(type, d, free, opt) {
     root.position.addScaledVector(d, -0.06); obj.position.y = 0; root.add(obj);
     if (!deco && lo < -0.16 && SOLID()) { const w = bb.max.x - bb.min.x - 0.04, dd = bb.max.z - bb.min.z - 0.04, h = -lo + 0.3;   // the ground falls away under part of it: a matte stone footing runs down to meet the slope
       const sk = RB(w, h, dd, 0.06, softMat(FOOT_COL[PL.id] || 0xd8d2c8), (bb.min.x + bb.max.x) / 2, 0.06 - h / 2, (bb.min.z + bb.max.z) / 2); sk.userData.footing = true; obj.add(sk); } }   // the building's own base is its foundation: it simply sits a little into the levelled ground
-  root.userData.dex = 'b:' + PL.id + ':' + type; root.userData.washOnly = deco; paletteTint(root, obj, PL.id); schemeTint(root, scheme);
+  root.userData.dex = 'b:' + PL.id + ':' + type; root.userData.washOnly = deco; root.userData.lamp = !!LAMPS[type]; paletteTint(root, obj, PL.id); schemeTint(root, scheme);
+  if (deco && B[type].fp <= 0.5) decoShade(root, B[type].fp); if (root.userData.lamp) lampPool(root, obj);
   if (PL.id === 'giant' && !obj.userData.native && !deco) {   // only buildings not designed for the giant need a glass bubble to float in
     const h = new THREE.Box3().setFromObject(obj).getSize(new V3()).y;
     const bub = new THREE.Mesh(HEMI_GEO, BUBBLE_M); bub.scale.set(fp * 1.3, h + 1.0, fp * 1.3); bub.renderOrder = 4; bub.castShadow = false; root.add(bub);
@@ -3273,6 +3277,35 @@ function addBuilding(type, d, free, opt) {
   return entry;
 }
 // edit a building in place (rotate / move / recolour): take it down quietly and put it back with the changes, keeping the same entry
+// #36: a lamp lights the ground round its foot at night — a soft pool of its own colour, laid exactly on the terrain
+// (sampled point by point, so it never sinks into a slope or floats over a dip) and faded in and out with the night
+let POOL_TEX = null;
+function poolTex() { if (POOL_TEX) return POOL_TEX; const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.55)'); gr.addColorStop(0.7, 'rgba(255,255,255,.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  POOL_TEX = new THREE.CanvasTexture(cv); return POOL_TEX; }
+// a disc laid exactly on the terrain round a building's foot (sampled point by point: never sinks into a slope or floats over a dip)
+function groundDisc(root, RAD, mat) {
+  root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), RINGS = 6, SEG = 28, pos = [], uv = [], idx = [], q = new V3();
+  for (let r = 0; r <= RINGS; r++) for (let k = 0; k < SEG; k++) { const rr = RAD * r / RINGS, a = k / SEG * Math.PI * 2, lx = Math.cos(a) * rr, lz = Math.sin(a) * rr;
+    q.set(lx, 0, lz).applyMatrix4(root.matrixWorld).normalize(); const gm = SOLID() ? groundMeshAt(q) : null; q.multiplyScalar(R + Math.max(elevation(q), gm == null ? -9 : gm) + 0.025).applyMatrix4(inv);
+    pos.push(q.x, q.y, q.z); uv.push(0.5 + lx / RAD / 2, 0.5 + lz / RAD / 2); if (r === 0) break; }   /* ring 0 is the single centre point */
+  for (let k = 0; k < SEG; k++) idx.push(0, 1 + (k + 1) % SEG, 1 + k);
+  for (let r = 1; r < RINGS; r++) { const a0 = 1 + (r - 1) * SEG, a1 = 1 + r * SEG; for (let k = 0; k < SEG; k++) { const k1 = (k + 1) % SEG; idx.push(a0 + k, a0 + k1, a1 + k, a0 + k1, a1 + k1, a1 + k); } }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeBoundingSphere();
+  mat.userData.keep = true; const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = false; m.renderOrder = 2; m.raycast = () => {}; root.add(m); return m;   /* light or shade on the ground is not something you tap */
+}
+function lampPool(root, obj) {
+  let col = null, best = -1; const hh = {}; root.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const m = o.material;   /* the most colourful of its lights */
+    const c = (m === obj.userData.lit || (m.userData.dn && m.isMeshBasicMaterial)) ? (m.userData.dn ? m.userData.dn[1] : LIT_NIGHT) : m.userData.glow ? m.color : null; if (!c) return; c.getHSL(hh); if (hh.s * (1 - Math.abs(hh.l - 0.55)) > best) { best = hh.s * (1 - Math.abs(hh.l - 0.55)); col = c.clone(); } });
+  if (!col) return; { const h = {}; col.getHSL(h); col.setHSL(h.h, Math.min(0.75, h.s * 0.85 + 0.15), 0.62); }
+  const mat = new THREE.MeshBasicMaterial({ color: col, map: poolTex(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const pool = groundDisc(root, 1.35, mat); pool.userData.pool = true;
+  pool.onBeforeRender = () => { const b = root.userData.b, on = b && !b.lampOff && typeof isNightAt === 'function' && isNightAt(b.d), t = on ? 0.5 : 0; mat.opacity += (t - mat.opacity) * 0.06; };
+}
+// #33: small decorations sit in a soft contact shade, so a lamp's foot reads as standing on the ground, not stuck on like a coin
+let SHADE_M = null;
+function decoShade(root, fp) { if (!SHADE_M) SHADE_M = new THREE.MeshBasicMaterial({ color: 0x241c3a, map: poolTex(), transparent: true, opacity: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  groundDisc(root, Math.min(0.75, fp * 1.15 + 0.12), SHADE_M).userData.shade = true; }
 function rebuildBuilding(b, ch) {
   buildingRoots.remove(b.obj); built.splice(built.indexOf(b), 1);
   if (b.pad) { setPads(padsFromBuilt()); { const r1 = padWide(b.pad, b.fp).r1; refreshTerrainNear(b.d, r1 + 0.3); reseatDecorNear(b.d, r1 + 3.5); } }
@@ -6381,7 +6414,7 @@ function faceMats(style) {
       x.fillStyle=blush; x.fillRect(-1,-1,2,2); x.restore();
     }
     const t = new THREE.CanvasTexture(cv); t.anisotropy = 4;
-    return new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 }); };
+    return charNight(new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 })); };
   return faceCache[style] = { open: paint(false), closed: paint(true) };
 }
 function blink(g, t) { const f = g.userData.face; if (!f) return; const c = ((t + f.seed) % 4.3) < 0.14; const m = c ? f.F.closed : f.F.open; if (f.m.material !== m) f.m.material = m; }
@@ -6430,7 +6463,12 @@ const LOCK_GEO = (() => { const pts = []; for (let i = 0; i <= 14; i++) { const 
   const g = new THREE.LatheGeometry(pts.reverse(), 16); g.translate(0, -0.7, 0); return g; })();
 const hairCache = {};
 // people use matte materials (no rim glow, no specular): soft and powdery like a toy figure
-const matte = (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 1, metalness: 0 }, o || {}));
+// #32: at night people and creatures get a soft moonlit fill and rim, so faces in helmets and figures on dark sand still read
+// (like Animal Crossing's night: darker, bluer, but you always see your villager). CHAR_U is driven by the sky update (30).
+var CHAR_U = { value: 0 };
+const CHAR_GLSL = '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * uCharFill + vec3(0.62, 0.68, 1.0) * pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0) * uCharFill * 1.1;';
+function charNight(m) { m.onBeforeCompile = sh => { sh.uniforms.uCharFill = CHAR_U; sh.fragmentShader = 'uniform float uCharFill;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', CHAR_GLSL); }; m.customProgramCacheKey = () => 'charN'; return m; }
+const matte = (color, o) => charNight(new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 1, metalness: 0 }, o || {})));
 const matteCache = {}, MM = c => matteCache[c] || (matteCache[c] = matte(c));
 const shade = (c, k) => new THREE.Color(c).lerp(new THREE.Color(k > 0 ? 0xffffff : 0x000000), Math.abs(k)).getHex();
 function hairMaterial(col) {
@@ -7069,13 +7107,15 @@ void main(){
   float edge = 0.12 + 0.07 * sin(x * 5.0 + uTime * 0.15) + 0.04 * sin(x * 11.0 - uTime * 0.11);
   float rays = 0.93 + 0.07 * sin(x * 60.0 + uTime * 0.2);
   float y = vUv.y;
-  float a = smoothstep(edge - 0.04, edge + 0.06, y) * pow(1.0 - smoothstep(edge, 1.0, y), 1.6) * sheet * rays * uAmp;
+  float a = smoothstep(edge - 0.07, edge + 0.17, y) * pow(1.0 - smoothstep(edge, 1.0, y), 1.6) * sheet * rays * uAmp;
   // seen from orbit: curtains hanging in front of the moon's disc fade away, leaving a glowing crown at the rim
   vec3 rd = vW - cameraPosition; float L = length(rd); rd /= L;
   float tc = -dot(cameraPosition, rd), d2 = dot(cameraPosition, cameraPosition) - tc * tc;
   float th = tc - sqrt(max(uR * uR - d2, 0.0));
   float front = (1.0 - smoothstep(uR * uR * 0.55, uR * uR * 1.0, d2)) * step(L, th);
   a *= 1.0 - uOrbit * front * 0.9;
+  vec3 nrm = normalize(cross(dFdx(vW), dFdy(vW)));   // #35: a curtain seen edge-on fades out instead of showing as a hard straight line
+  a *= mix(1.0, 0.45 + 0.55 * smoothstep(0.03, 0.3, abs(dot(nrm, rd))), 1.0 - uOrbit);
   vec3 col = mix(uC1, uC2, smoothstep(edge + 0.1, 0.8, y));
   gl_FragColor = vec4(col * a * 1.8, a);
 }` });
@@ -8492,7 +8532,7 @@ function checkUnder(type, x, z, ignore) {
 function addUnder(type, x, z, free, opt) {
   opt = opt || {}; const seed = opt.seed || (1 + Math.floor(Math.random() * 1e9)), yaw = opt.yaw != null ? opt.yaw : Math.round(Math.atan2(U.p.x - x, U.p.z - z) / (Math.PI / 2)) * Math.PI / 2   /* front toward you */, scheme = opt.scheme != null ? opt.scheme : pickScheme(seed);
   const root = new THREE.Group(); root.position.set(x, floorH(x, z) - (B[type].deco ? 0.04 : 0.15), z); root.userData.washOnly = !!B[type].deco; root.rotation.y = yaw;
-  const obj = withSeed(seed, () => B[type].make()); root.add(obj); root.traverse(o => { if (o.isMesh) o.receiveShadow = false; }); paletteTint(root, obj, 'under'); schemeTint(root, scheme);
+  const obj = withSeed(seed, () => B[type].make()); root.add(obj); root.traverse(o => { if (o.isMesh) o.receiveShadow = false; }); paletteTint(root, obj, 'under'); root.userData.lamp = !!LAMPS[type]; schemeTint(root, scheme);
   const entry = { type, d: new V3(x, root.position.y, z), fp: B[type].fp, obj: root, ud: obj.userData, born: state.time, pl: 'under', seed, yaw, scheme };
   root.userData.b = entry; root.userData.dex = 'b:under:' + type; root.scale.setScalar(0.01); U.group.add(root); built.push(entry); clearUnderScenery(x, z, entry.fp);
   if (!free) pay(type, -1);
@@ -9049,7 +9089,7 @@ function addCore(type, d, free, opt) {
   opt = opt || {}; d = d.clone().normalize(); const seed = opt.seed || (1 + Math.floor(Math.random() * 1e9)), yaw = opt.yaw != null ? opt.yaw : (() => { const up = d.clone().negate(), q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), up); return yawToward(up, new V3(0, 0, 1).applyQuaternion(q), CORE.p.d.clone().sub(d)); })()   /* front toward you */, scheme = opt.scheme != null ? opt.scheme : pickScheme(seed), fp = B[type].fp;
   const [u, w] = basis(d); let rad = coreR(d), low = rad; for (let k = 0; k < 8; k++) { const r = coreR(offsetDir(d, u, w, fp * 0.8 / RCORE, k * 0.785)); rad = Math.min(rad, r); low = Math.max(low, r); }   // sit on the high side (nothing buried in the slope); a stone skirt runs down to the low side
   const root = new THREE.Group(); root.position.copy(d).multiplyScalar(rad + 0.04); root.quaternion.setFromUnitVectors(Y, _cv.copy(d).negate()); root.rotateY(yaw);
-  const obj = withSeed(seed, () => B[type].make()); root.add(obj); root.userData.washOnly = !!B[type].deco; schemeTint(root, scheme);
+  const obj = withSeed(seed, () => B[type].make()); root.add(obj); root.userData.washOnly = !!B[type].deco; root.userData.lamp = !!LAMPS[type]; schemeTint(root, scheme);
   if (low - rad > 0.05 && !B[type].deco) { let br = 0; obj.updateMatrixWorld(true); obj.traverse(o => { if (!o.isMesh || !o.geometry) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if (bb.min.y < 0.25) br = Math.max(br, -bb.min.x, bb.max.x, -bb.min.z, bb.max.z); });
     if (br > 0.2) { const h = low - rad + 0.35, sk = mesh(new THREE.CylinderGeometry(br * 0.97, br * 1.05, h, 28), softMat(KB.stone2), 1, 1, 1, 0, 0.1 - h / 2, 0); obj.add(sk); } }
   if (obj.userData.lit) { const dn = obj.userData.lit.userData.dn; obj.userData.lit.color.copy(dn ? dn[0] : LIT_DAY).lerp(dn ? dn[1] : LIT_NIGHT, 0.6); }   // the little sun never sets: lamps stay softly lit
@@ -10882,7 +10922,7 @@ function bldBox(b) {   // the building's real footprint (plinth, deck, steps) as
   const key = wKey(M, true);   /* the renderer keeps matrices current; no need to recompute on every check */
   if (b._bx && b._bxO === b.obj && b._bxS === (b.steps ? 1 : 0) && b._bxK === key) return b._bx; b._bxK = key; b.obj.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(M.matrixWorld).invert(), bb = new THREE.Box3(); let r = 0;
-  b.obj.traverse(o => { if (!o.isMesh || !o.geometry || o === b.bub || o.isSprite) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const g = o.geometry.boundingBox, m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+  b.obj.traverse(o => { if (!o.isMesh || !o.geometry || o === b.bub || o.isSprite || o.userData.pool || o.userData.shade) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const g = o.geometry.boundingBox, m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
     for (let k = 0; k < 8; k++) { const v = new V3(k & 1 ? g.max.x : g.min.x, k & 2 ? g.max.y : g.min.y, k & 4 ? g.max.z : g.min.z).applyMatrix4(m); if (v.y > 2.2) continue; bb.expandByPoint(v); } });   // only what's near the ground
   if (bb.isEmpty()) return null; const s = M.matrixWorld.getMaxScaleOnAxis(); r = Math.hypot(Math.max(-bb.min.x, bb.max.x), Math.max(-bb.min.z, bb.max.z)) * s + 0.5;
   b._bxO = b.obj; b._bxS = b.steps ? 1 : 0; return b._bx = { inv, mw: M.matrixWorld.clone(), x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z, s, r }; }
@@ -13588,6 +13628,7 @@ function frame(now) {
   const nightK = 1 - day * (1 - state.modeT) - state.modeT * 0.5;
   hemi.color.copy(HEMI_SKY_DAY).lerp(HEMI_SKY_NIGHT, clamp(nightK, 0, 1)); hemi.groundColor.copy(HEMI_GND_DAY).lerp(HEMI_GND_NIGHT, clamp(nightK, 0, 1));
   hemi.intensity = PL.hemiInt - 0.1 * clamp(nightK, 0, 1);
+  CHAR_U.value = state.under ? 0 : clamp(nightK, 0, 1) * 0.2;   // people's moonlit fill (08, #32)
   starMat.opacity = Math.max(1 - day, spF, PL.starMin) * 0.95;
   sunGlow.material.opacity = 0.6 + day * 0.4;
 
