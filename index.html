@@ -871,7 +871,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.36</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.37</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -11479,10 +11479,11 @@ function stnTourists() {
     const c = { tour: 1, line, g, th: 0.5 + Math.random() * 5, x: (Math.random() - 0.5) * 3, a: Math.random() * 6.28, t: Math.random() * 3, mv: true, ph: Math.random() * 10 };
     subTag(c, 'station:t-' + grp, 'sfolk', grp, grp === 'snail' ? '蜗牛' : '灯笼鹿'); STN.folk.push(c); }   /* they can become friends, like the passengers (29k) */
 }
+const STN_CREATURES = false;   // archived (user, v5.37): riding and other creature actions don't work aboard yet — creature tourists and creature friends stay off the station for now; flip to bring them back
 function stnVisitors() {
-  stnTourists();
+  if (STN_CREATURES) stnTourists(); else { for (const f of STN.folk.filter(f => f.tour)) STN.scene.remove(f.g); STN.folk = STN.folk.filter(f => !f.tour); }
   for (const f of STN.folk.filter(f => f.vis)) STN.scene.remove(f.g); STN.folk = STN.folk.filter(f => !f.vis);   /* only friends visiting: the passengers stay */
-  const pool = Object.entries(FRIENDS).filter(([, f]) => f.greet > 0 && f.n && VISIT_MAKE[f.g || (f.h ? 'human' : '')]);
+  const pool = Object.entries(FRIENDS).filter(([, f]) => f.greet > 0 && f.n && VISIT_MAKE[f.g || (f.h ? 'human' : '')] && (STN_CREATURES || (f.g || (f.h ? 'human' : '')) === 'human'));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const who = pool.slice(0, 3);
   for (const [fid, f] of who) { const grp = f.g || 'human', g = withSeed(fidHash(fid), VISIT_MAKE[grp]); if (grp !== 'human') g.scale.multiplyScalar(grp === 'snail' ? 1.6 : 0.8);
