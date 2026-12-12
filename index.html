@@ -871,7 +871,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.31</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.32</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -7842,10 +7842,23 @@ function travel(id) {
     if (A0[id] === undefined || !PL.locked) setMorning(id, state.time);
     buildingRoots = bGroups[id]; scene.add(buildingRoots); materialize(id);
     placePlayer(landingFor(id)); state.landT = state.time; qEv('world', id); setTimeout(ambSetup, 50); cam.eyeR = 0; sawNight = false; refreshToolbar();
+    /* arrive from orbit (user): the whole globe first, a little star drops onto your landing spot, then the view sinks down to the ground */
+    if (!state.under && state.mode === 'walk') { toggleMode(); state.modeT = 1; cam.orbitDir.copy(P.pos).normalize(); cam.orbitUp.copy(P.camF).addScaledVector(cam.orbitDir, -P.camF.dot(cam.orbitDir)).normalize(); landMark(P.pos.clone().normalize(), id); }   /* your landing spot in the middle of the globe */
     f.style.opacity = 0; f.style.pointerEvents = 'none'; traveling = false;
     hideIntro(); clearTimeout(introTimer);
-    if (!visited.has(id)) { visited.add(id); introTimer = setTimeout(() => { if (PL.id === id && !state.galaxy) showIntro(id); }, 1800); }   // let the view sink in first
+    if (!visited.has(id)) { visited.add(id); introTimer = setTimeout(() => { if (PL.id === id && !state.galaxy) showIntro(id); }, 3300); }   // after the drop from orbit has settled   // let the view sink in first
   }, 650);
+}
+function landMark(d, id) {   /* timed on the game clock, so a slow first frame after the rebuild can't eat the moment */
+  const up = d.clone().normalize(), R0 = R + Math.max(0, elevation(up)) + 0.15, t0 = state.time, g = new THREE.Group(); scene.add(g);
+  const k0 = R / 22, star = new THREE.Mesh(new THREE.SphereGeometry(0.6 * k0, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff1a6 }));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(1.3 * k0, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.35, depthWrite: false }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.9 * k0, 1.25 * k0, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+  ring.quaternion.setFromUnitVectors(new V3(0, 0, 1), up); ring.frustumCulled = false; [star, halo, ring].forEach(m => { m.raycast = () => {}; m.renderOrder = 5; }); g.add(star, halo, ring);
+  let down = false;
+  ring.onBeforeRender = () => { const t = state.time - t0; if (!down && t > 1.7) { down = true; if (PL.id === id && state.mode === 'build' && !state.galaxy && !traveling) toggleMode(); } const k = Math.min(1, t / 0.75), e = 1 - (1 - k) * (1 - k);
+    star.position.copy(up).multiplyScalar(R0 + 12 * k0 * (1 - e)); halo.position.copy(star.position); star.visible = halo.visible = k < 1;
+    ring.position.copy(up).multiplyScalar(R0); if (k >= 1) { const u = Math.min(1, (t - 0.75) / 1.1); ring.scale.setScalar(0.5 + u * 3.5); ring.material.opacity = 0.95 * (1 - u); if (u >= 1 && down) scene.remove(g); } };
 }
 function openGalaxy() {
   const g = $('galaxy'); g.innerHTML = '<b class="gt">🚀 星系航线</b>';
