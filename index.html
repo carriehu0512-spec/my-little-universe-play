@@ -871,7 +871,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.34</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.35</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -7853,7 +7853,7 @@ function landMark(d, id) {   /* the same light beam as beaming somewhere in the 
   const up = d.clone().normalize(), t0 = state.time, host = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
   host.frustumCulled = false; host.raycast = () => {}; scene.add(host); let beamed = false;
   host.onBeforeRender = () => { const t = state.time - t0;
-    if (!beamed && t > 0.35) { beamed = true; beam.userData.s = Math.max(1.6, R / 12); beam.position.copy(up).multiplyScalar(R + Math.max(0, elevation(up)) + 7 * beam.userData.s);   /* sized to the globe, so it reads from orbit */ beam.quaternion.setFromUnitVectors(Y, up); beam.visible = true; beamT = 0.8; sfx('tap'); }
+    if (!beamed && t > 0.35) { beamed = true; beam.userData.s = Math.max(1.6, R / 12); beam.userData.r = Math.max(0.8, R / 40); beam.position.copy(up).multiplyScalar(R + Math.max(0, elevation(up)) + 7 * beam.userData.s);   /* sized to the globe, so it reads from orbit */ beam.quaternion.setFromUnitVectors(Y, up); beam.visible = true; beamT = 0.8; sfx('tap'); }
     if (t > 1.5) { scene.remove(host); if (PL.id === id && state.mode === 'build' && !state.galaxy && !traveling) toggleMode(); } };
 }
 function openGalaxy() {
@@ -9379,9 +9379,9 @@ function stationPick() {
   enterStation();
 }
 function stnLand() {   /* the same beam of light as landing on a world (18-travel), standing where you'll be, then the view sinks down inside */
-  const t0 = state.time, bm = beam.clone(); bm.material = beam.material.clone(); bm.visible = true; bm.material.opacity = 0; bm.scale.setScalar(0.25); bm.frustumCulled = false; STN.scene.add(bm); let fired = false;
+  const t0 = state.time, bm = beam.clone(); bm.material = beam.material.clone(); bm.visible = true; bm.material.opacity = 0; bm.scale.set(1.9, 0.7, 1.9); bm.frustumCulled = false; STN.scene.add(bm); let fired = false;
   bm.onBeforeRender = () => { const t = state.time - t0, up = new V3(0, 1, 0).applyQuaternion(player.quaternion);
-    bm.position.copy(player.position).addScaledVector(up, 1.75); bm.quaternion.copy(player.quaternion);
+    bm.position.copy(player.position).addScaledVector(up, 4.9); bm.quaternion.copy(player.quaternion);
     if (!fired && t > 0.35) { fired = true; sfx('tap'); } bm.material.opacity = t < 0.35 ? 0 : Math.max(0, 0.75 * (1 - (t - 0.35) / 0.8));
     if (t > 1.2) { STN.scene.remove(bm); if (state.under && U.kind === 'station' && STN.all && !state.galaxy) stnSetView('ground'); } };
 }
@@ -9851,7 +9851,7 @@ function teleport(d) {
   if (!walkable(d)) { toast('⚠️ 这里过不去，换个地方试试'); return; }
   const q = _q.setFromUnitVectors(P.pos, d); P.camF.applyQuaternion(q); P.facing.applyQuaternion(q);
   P.pos.copy(d); P.vy = 0; P.jy = 0;
-  beam.userData.s = Math.max(1.6, R / 12); beam.position.copy(d).multiplyScalar(R + Math.max(0, elevation(d)) + 7 * beam.userData.s);   /* sized to the globe, so it reads from orbit */ beam.quaternion.setFromUnitVectors(Y, d); beam.visible = true; beamT = 0.8;
+  beam.userData.s = Math.max(1.6, R / 12); beam.userData.r = Math.max(0.8, R / 40); beam.position.copy(d).multiplyScalar(R + Math.max(0, elevation(d)) + 7 * beam.userData.s);   /* sized to the globe, so it reads from orbit */ beam.quaternion.setFromUnitVectors(Y, d); beam.visible = true; beamT = 0.8;
   if (state.mode === 'build' && !state.tool) setTimeout(() => { if (state.mode === 'build' && !state.tool && !traveling) toggleMode(); }, 450);   // then zoom down into the ground view, where you landed
 }
 function jump() { if (state.under) { if (U.p.jy <= 0.001) U.p.vy = 5.5; return; } if (state.mode === 'walk' && P.jy <= 0.001) P.vy = 9.5 * Math.pow(gNow(), 0.25); }
@@ -11487,8 +11487,8 @@ function stnVisitors() {
   const who = pool.slice(0, 3);
   for (const [fid, f] of who) { const grp = f.g || 'human', g = withSeed(fidHash(fid), VISIT_MAKE[grp]); if (grp !== 'human') g.scale.multiplyScalar(grp === 'snail' ? 1.6 : 0.8);
     if (grp !== 'human') glassDome(g);   // friends from the worlds wear one too
-    const tag = nameTag(f.n); tag.position.y = grp === 'human' ? 2.35 : 1.6 * (grp === 'snail' ? 1.3 : 1.5); g.add(tag); STN.scene.add(g);
-    STN.folk.push({ vis: 1, g, fid, th: 0.5 + Math.random() * 5, x: (Math.random() - 0.5) * 3, a: Math.random() * 6.28, t: Math.random() * 3, mv: true, ph: Math.random() * 10 }); }
+    STN.scene.add(g);   /* no name tag over their head (user): like everyone else, the card says who they are */
+    STN.folk.push({ vis: 1, g, fid, sub: 'sfolk', grp, sp: f.sp || { snail: '蜗牛', deer: '灯笼鹿' }[grp] || '居民', name: f.n, th: 0.5 + Math.random() * 5, x: (Math.random() - 0.5) * 3, a: Math.random() * 6.28, t: Math.random() * 3, mv: true, ph: Math.random() * 10 }); }   // sub: tapping opens the same friend card as anywhere (user: 跳跳不能互动)
   if (who.length) setTimeout(() => toast(`🛰️ ${who.map(([, f]) => f.n).join('、')}也在空间站里逛呢`, 3200), 4800);
 }
 var STN_TALK = ['🚀 刚从冰卫星回来，那边的极光真好看', '☕ 咖啡舱的星光拿铁一定要试试', '🔭 我在等霓环星转到窗口这边', '🌍 从这里看起源星，像一颗小小的弹珠', '🧳 下一站去棉云星，听说那里的云是粉色的', '✨ 每晚 21:00 流星雨最多，记得来许愿', '🌱 温室里的苹果是我种的哦', '😴 在太空站睡觉，总觉得在慢慢转圈', '📷 窗边是拍照最好的位置', '🪐 你知道吗？这个环每转一圈，就是一天'];
@@ -13772,7 +13772,7 @@ function frame(now) {
   else clouds.rotateOnAxis(cloudAxis, dt * 0.02);
   auroraU.uTime.value = state.time; auroraU.uAmp.value = 1 - 0.3 * state.modeT; auroraU.uOrbit.value = state.modeT;
   updateCritters(dt); updatePlankton(dt); updateSkyFX(dt); updateNodes(dt); updateFruit(dt); updateDecorAnim(state.time); updateDoors(dt); updateBuildSticks(dt); updateAmbience(dt, state.time);
-  if (beamT > 0) { beamT -= dt; beam.material.opacity = Math.max(0, beamT / 0.8) * 0.8; { const k = beam.userData.s || 1; beam.scale.set(k * (1 + (0.8 - beamT)), k, k * (1 + (0.8 - beamT))); } if (beamT <= 0) beam.visible = false; }
+  if (beamT > 0) { beamT -= dt; beam.material.opacity = Math.max(0, beamT / 0.8) * 0.8; { const k = beam.userData.s || 1, kr = beam.userData.r || k; beam.scale.set(kr * (1 + (0.8 - beamT)), k, kr * (1 + (0.8 - beamT))); }   /* tall enough to read from orbit, not too wide */ if (beamT <= 0) beam.visible = false; }
   if (PL.id === 'blue') for (const f of flames) for (const t of f) { const k = Math.sin(state.time * 9 + t.ph) * 0.5 + Math.sin(state.time * 23 + t.ph * 2) * 0.25;
     t.sp.scale.set(t.s0 * (0.8 + k * 0.15), t.s0 * (1.3 + k * 0.35), 1); t.sp.position.y = t.y0 + k * 0.08; t.sp.material.opacity = 0.75 + k * 0.25; }
   for (const f of floaters) { const k = Math.sin(state.time * f.sp + f.ph); f.g.position.copy(f.d).multiplyScalar(R + f.h0 + (k * 0.5 + 0.5) * f.amp); f.m.scale.set(f.bx * (1 - k * 0.12), f.by * (1 + k * 0.15), f.bx * (1 - k * 0.12)); }
