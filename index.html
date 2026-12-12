@@ -871,7 +871,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.32</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.33</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -7849,16 +7849,12 @@ function travel(id) {
     if (!visited.has(id)) { visited.add(id); introTimer = setTimeout(() => { if (PL.id === id && !state.galaxy) showIntro(id); }, 3300); }   // after the drop from orbit has settled   // let the view sink in first
   }, 650);
 }
-function landMark(d, id) {   /* timed on the game clock, so a slow first frame after the rebuild can't eat the moment */
-  const up = d.clone().normalize(), R0 = R + Math.max(0, elevation(up)) + 0.15, t0 = state.time, g = new THREE.Group(); scene.add(g);
-  const k0 = R / 22, star = new THREE.Mesh(new THREE.SphereGeometry(0.6 * k0, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff1a6 }));
-  const halo = new THREE.Mesh(new THREE.SphereGeometry(1.3 * k0, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.35, depthWrite: false }));
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.9 * k0, 1.25 * k0, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
-  ring.quaternion.setFromUnitVectors(new V3(0, 0, 1), up); ring.frustumCulled = false; [star, halo, ring].forEach(m => { m.raycast = () => {}; m.renderOrder = 5; }); g.add(star, halo, ring);
-  let down = false;
-  ring.onBeforeRender = () => { const t = state.time - t0; if (!down && t > 1.7) { down = true; if (PL.id === id && state.mode === 'build' && !state.galaxy && !traveling) toggleMode(); } const k = Math.min(1, t / 0.75), e = 1 - (1 - k) * (1 - k);
-    star.position.copy(up).multiplyScalar(R0 + 12 * k0 * (1 - e)); halo.position.copy(star.position); star.visible = halo.visible = k < 1;
-    ring.position.copy(up).multiplyScalar(R0); if (k >= 1) { const u = Math.min(1, (t - 0.75) / 1.1); ring.scale.setScalar(0.5 + u * 3.5); ring.material.opacity = 0.95 * (1 - u); if (u >= 1 && down) scene.remove(g); } };
+function landMark(d, id) {   /* the same light beam as beaming somewhere in the globe view (23-input), then down to the ground; timed on the game clock, so a slow first frame after the rebuild can't eat the moment */
+  const up = d.clone().normalize(), t0 = state.time, host = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  host.frustumCulled = false; host.raycast = () => {}; scene.add(host); let beamed = false;
+  host.onBeforeRender = () => { const t = state.time - t0;
+    if (!beamed && t > 0.35) { beamed = true; beam.position.copy(up).multiplyScalar(R + Math.max(0, elevation(up)) + 7); beam.quaternion.setFromUnitVectors(Y, up); beam.visible = true; beamT = 0.8; sfx('tap'); }
+    if (t > 1.2) { scene.remove(host); if (PL.id === id && state.mode === 'build' && !state.galaxy && !traveling) toggleMode(); } };
 }
 function openGalaxy() {
   const g = $('galaxy'); g.innerHTML = '<b class="gt">🚀 星系航线</b>';
@@ -8074,8 +8070,9 @@ function updateGalaxy(dt) {
   for (const it of GX.items) {
     if (!it.id) continue;
     const p = it.mesh.position;
-    if (it.id === PL.id) GX.marker.visible = !ONB.pick && !traveling && !(state.under && U.kind === 'station');
-    if (it.id === PL.id) { GX.marker.position.copy(p).setZ(it.size * 1.2); GX.marker.scale.setScalar(it.size * (it.id === 'giant' ? 1.25 : 1.45) * (1 + 0.06 * Math.sin(t * 4))); }
+    const aboard = state.under && U.kind === 'station';   // aboard, the yellow ring goes round the station (22e)
+    if (it.id === PL.id && !aboard) GX.marker.visible = !ONB.pick && !traveling;
+    if (it.id === PL.id && !aboard) { GX.marker.position.copy(p).setZ(it.size * 1.2); GX.marker.scale.setScalar(it.size * (it.id === 'giant' ? 1.25 : 1.45) * (1 + 0.06 * Math.sin(t * 4))); }
     const el = GX.labels[it.id], c = PLANETS[it.id], n = built.filter(b => b.pl === it.id).length, below = (it.id === 'ice' || it.id === 'blue') && p.y < GX.items.find(x => x.id === 'giant').mesh.position.y;
     const hw = (el.offsetWidth || 120) / 2; el.style.left = clamp(p.x, hw + 6, W - hw - 6) + 'px'; el.style.top = (H - p.y + (below ? it.size * 1.3 : -(it.id === 'giant' ? it.size * 0.95 : it.size * 1.2))) + 'px';
     el.className = 'glabel' + (it.id === PL.id && !ONB.pick && !traveling && !(state.under && U.kind === 'station') ? ' me' : '') + (below ? ' below' : '');
@@ -8168,7 +8165,7 @@ const SUB_INTRO = {
   under: () => ['🌊 冰下海洋', { sub: 1, d: '冰卫星冰壳下约 20 公里的海洋。霓环星的潮汐把冰卫星内部揉热，热泉从海底喷出，发光水母在黑暗里慢慢漂。', tips: [['🛗', '坐冰下电梯回到冰面']] },
     ['🧑‍🚀 戴着头盔', '🧊 冰壳下约 20 公里', '♨️ 海底热泉']],
 };
-function showSubIntro(kind) { const f = SUB_INTRO[kind]; if (!f) return; const [t, I, chips] = f(); $('introT').textContent = t; $('introP').innerHTML = introHTML(I, chips); $('intro').style.display = 'block'; }
+function showSubIntro(kind) { const f = SUB_INTRO[kind]; if (!f) return; { const op = $('introPol'); if (op) op.style.display = 'none'; } const [t, I, chips] = f(); $('introT').textContent = t; $('introP').innerHTML = introHTML(I, chips); $('intro').style.display = 'block'; }
 function showBag() {
   $('introT').textContent = '⚡ 能源';
   $('introP').innerHTML = `<div class="bagE"><span>⚡ 电量 ${Math.floor(state.energy)} / ${state.cap}</span><small style="color:${rates.energy >= 0 ? 'var(--green)' : 'var(--red)'}">${rates.energy >= 0 ? '+' : ''}${rates.energy.toFixed(1)}/秒</small></div><div class="bagG">`
@@ -9363,13 +9360,15 @@ function stnMapSpot() {   // the clearest patch of the map: farthest from every 
 function stnMapUpdate() {
   if (!GX.scene) return;
   if (!GX.station) { const g = makeStnMapModel(); g.rotation.set(0.72, 0.3, 0); GX.root.add(g); GX.station = g;
-    const el = document.createElement('div'); el.className = 'glabel station'; el.innerHTML = '🛰️ 空间站'; $('glabels').appendChild(el); GX.stLabel = el;
+    const el = document.createElement('div'); el.className = 'glabel below'; el.innerHTML = '🛰️ 空间站'; $('glabels').appendChild(el); GX.stLabel = el;
     el.addEventListener('click', e => { e.stopPropagation(); stationPick(); }); }
   const sp = stnMapSpot(), t = state.time, m = Math.min(GX.W, GX.H), s = m * 0.034;
   GX.station.position.set(sp.x + Math.sin(t * 0.3) * 4, sp.y + Math.cos(t * 0.23) * 3, 60); GX.station.scale.setScalar(s); GX.station.userData.ring.rotation.z += 0.006;
   GX.station.userData.blink.forEach((b, i) => { b.material.opacity = (Math.sin(t * 3 + i * 3.1) > 0.6) ? 1 : 0.15; });
   const el = GX.stLabel, hw = (el.offsetWidth || 90) / 2; el.style.left = clamp(GX.station.position.x, hw + 6, GX.W - hw - 6) + 'px'; el.style.top = (GX.H - GX.station.position.y + s * 1.2 + 30) + 'px';
-  const on = !!(state.under && U.kind === 'station'); if (el.dataset.on !== String(on)) { el.dataset.on = on; el.innerHTML = on ? '🛰️ 空间站 · 你在这' : '🛰️ 空间站'; }
+  const on = !!(state.under && U.kind === 'station') && !traveling; el.className = 'glabel below' + (on ? ' me' : '');   /* like every world's label: plain, yellow while you're here */
+  if (el.dataset.on !== String(on)) { el.dataset.on = on; el.innerHTML = '🛰️ 空间站'; }
+  if (on) { GX.marker.visible = true; GX.marker.position.copy(GX.station.position).setZ(70); GX.marker.scale.setScalar(s * 1.6 * (1 + 0.06 * Math.sin(t * 4))); }   // and the same yellow ring round you
 }
 function stationPick() {
   if (traveling) return;
@@ -9378,6 +9377,13 @@ function stationPick() {
     ONB.pick = false; document.body.classList.remove('onbPick'); try { localStorage.setItem('xj-onb', '1'); } catch (e) {} onbDone = true;
     setTimeout(() => toast((FINE_PTR ? '🕹️ WASD / 方向键走路' : '🕹️ 按住左下方拖动走路') + ' · 离开空间站会回到' + PL.name, 4500), 2600); }
   enterStation();
+}
+function stnLand() {   /* the same beam of light as landing on a world (18-travel), standing where you'll be, then the view sinks down inside */
+  const t0 = state.time, bm = beam.clone(); bm.material = beam.material.clone(); bm.visible = true; bm.material.opacity = 0; bm.scale.setScalar(0.25); bm.frustumCulled = false; STN.scene.add(bm); let fired = false;
+  bm.onBeforeRender = () => { const t = state.time - t0, up = new V3(0, 1, 0).applyQuaternion(player.quaternion);
+    bm.position.copy(player.position).addScaledVector(up, 1.75); bm.quaternion.copy(player.quaternion);
+    if (!fired && t > 0.35) { fired = true; sfx('tap'); } bm.material.opacity = t < 0.35 ? 0 : Math.max(0, 0.75 * (1 - (t - 0.35) / 0.8));
+    if (t > 1.2) { STN.scene.remove(bm); if (state.under && U.kind === 'station' && STN.all && !state.galaxy) stnSetView('ground'); } };
 }
 function enterStation() {
   STN.all = false; STN.allK = 0;
@@ -9392,8 +9398,11 @@ function enterStation() {
     Object.assign(STN.p, { th: 0.12, x: 0.6, h: [1, 0], jy: 0, vy: 0, walkT: 0 }); STN.yaw = 0.62; STN.pitch = 0.16; STN.dist = 5.2; STN.view = false; STN.near = null;
     state.under = true; setUnderUI(true); refreshToolbar(); qEv('station');
     STN.scene.add(player);
-    f.style.opacity = 0; f.style.pointerEvents = 'none'; traveling = false;
-    const n = stnNext(); setTimeout(() => toast(`🛰️ 欢迎来到太空站！下一站：${PLANETS[n.nxt].icon} ${PLANETS[n.nxt].name}\n点「🪟 看窗外」看风景 · 想去别的星球，切到「星系」点它`, 4600), 400);
+    f.style.opacity = 0; f.style.pointerEvents = 'none'; traveling = false; state.landT = state.time;
+    STN.all = true; STN.allA = STN.p.th; STN.allZ = 1; STN.allE = 0.34; STN.allK = 1; syncViewUI(); stnViewUI(); stnLand();   /* arrive like on a world: the whole station first, then down inside */
+    const first = !visited.has('station'); visited.add('station');
+    if (first) { clearTimeout(introTimer); introTimer = setTimeout(() => { if (state.under && U.kind === 'station' && !state.galaxy) showSubIntro('station'); }, 3300); }
+    else { const n = stnNext(); setTimeout(() => toast(`🛰️ 下一站：${PLANETS[n.nxt].icon} ${PLANETS[n.nxt].name}`, 2600), 3000); }
   }, 900);
 }
 const W2 = () => STN.W / 2;
@@ -10562,6 +10571,7 @@ const QUESTS = [
   ['⚛️', '点亮一座聚变电站', '建造 → 能源 → 聚变电站', qB('fusion'), { wood: 30, quartz: 30, food: 30 }, '小太阳亮起来了'],
   ['🛤️', '画一条小路', '建造 → 🛤️ 小路，手指在地上画一笔', qTag(() => [Object.values(PATHS).some(l => (l || []).some(s => !s.e && s.p && s.p.length > 2)) ? 1 : 0, 1], { pl: 'origin', row: 'bld' }), { wood: 10 }, '我画的小路'],
   ['🌍', '在起源星落脚', '你的旅行从这里开始', qW('origin'), { food: 10 }, '起源星的第一天'],   // v5.31: starting on 起源星 gets its first-visit photo too (appended: saved progress keeps indices)
+  ['🛰️', '登上太空站', '星系视角里点太空站', qTag(() => [QST.st.worlds.station ? 1 : 0, 1], { pl: 'station', go: 1 }), { food: 10 }, '太空站的第一站'],   // v5.33: the station's own first-visit photo, like every world's
 ];
 function qEv(k, v) {   // called from the rest of the game when something happens
   const s = QST.st;
@@ -10580,7 +10590,7 @@ function autoBuildSnap(type) { const id = `b:${AREA()}:${type}`; if (!DEXMAP[id]
   setTimeout(() => { if (dexSaved[id] || AREA() !== pl) return;   /* a suggestion step already lit it (with its own photo) */
     dexSaved[id] = { t: Date.now(), img: null, by: 'build' }; saveDex(); updateDexDot();
     keepsake(['🏗️', '', '', Object.assign(() => [1, 1], { bk: type, pl }), {}, `${B[type].name}落成`]); }, 2600); }
-{ const iO = QUESTS.findIndex(q => q[5] === '起源星的第一天'); if (iO >= 0 && QST.st.worlds.origin && !QST.done.includes(iO)) QST.done.push(iO); }
+for (const [k, w] of [['起源星的第一天', 'origin'], ['太空站的第一站', 'station']]) { const iO = QUESTS.findIndex(q => q[5] === k); if (iO >= 0 && QST.st.worlds[w] && !QST.done.includes(iO)) QST.done.push(iO); }
 function questSave() { if (RESETTING) return; try { localStorage.setItem('xj-quest', JSON.stringify({ v: 2, done: QST.done, st: QST.st })); } catch (e) {} }
 const giftStr = r => Object.entries(r).map(([m, n]) => `${MAT[m].icon}+${n}`).join(' ');
 function questCheck(delay) {
@@ -10620,11 +10630,18 @@ function keepsake(q, tries) {
     let rare = null; { const c = q[3].relC, did = c && c.g && c.g.userData.dex; if (did && DEXMAP[did] && DEXMAP[did][5] && !dexSaved[did]) { dexSaved[did] = { t: pid, img: thumbOf(img, 240, 160), ph: pid }; saveDex(); rare = did; } }   // a photo with a special creature (星夜灯笼鹿, 白色灯笼鹿 …) also lights its own card
     { const tg = questTarget(q); if (tg && dexSaved[tg[1]] && !dexSaved[tg[1]].img) { dexSaved[tg[1]].img = th; saveDex(); } }
     { const tg = questTarget(q), cap = `${tg ? `🔖 点亮手帐卡片「${tg[3]}」` : rare ? `🔖 点亮手帐卡片「${dexName(rare)}」` : q[3].rel ? '💞 贴进手帐的「交友」' : '👣 贴进手帐的足迹'}${Object.keys(q[4]).length ? ` · 小礼物 ${giftStr(q[4])}` : ''}`;
-      if (q[3].go && introPin(th, `${q[0]} ${q[5]}`, cap)) { try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); return; }   /* first visit: the photo is pinned to the world's intro card instead of a second pop-up */
-    }
+      const memoShow = () => {
     const m = $('memo'); m.classList.remove('matMemo'); m.querySelector('img').src = th;
     { const tg = questTarget(q); m.querySelector('.mc').innerHTML = `${q[0]} ${q[5]}<small>${tg ? `🔖 点亮手帐卡片「${tg[3]}」` : rare ? `🔖 点亮手帐卡片「${dexName(rare)}」` : q[3].rel ? '💞 贴进手帐的「交友」' : '👣 贴进手帐的足迹'}${Object.keys(q[4]).length ? ` · 小礼物 ${giftStr(q[4])}` : ''}</small>`; }
     m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('on'), 4200);
+      };
+      if (q[3].go) {   /* first visit: the photo is pinned to the world's intro card instead of a second pop-up — waiting for that card if it hasn't come up yet (it now follows the drop from orbit) */
+        const pl = q[3].pl, tryPin = n => { if (introPin(th, `${q[0]} ${q[5]}`, cap)) { try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); return; }
+          if (n > 0 && (pl === 'station' ? state.under && U.kind === 'station' : PL.id === pl) && !state.galaxy) { setTimeout(() => tryPin(n - 1), 300); return; }
+          memoShow(); try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); };   // the card never came (or was closed at once): show it the usual way
+        tryPin(20); return; }
+      memoShow();
+    }
     try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot();
   };
   img.src = shot.url; }
@@ -11443,13 +11460,31 @@ function nameTag(text) {
   const t = new THREE.CanvasTexture(cv), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(w / 48 * 0.32, 0.32, 1); s.renderOrder = 10; s.userData.tag = 1; return s;   /* tag: hidden when the photographer takes a keepsake */
 }
 const VISIT_MAKE = { human: () => makeHuman(false), snail: () => makeSnail(), deer: () => makeLanternDeer() };
+// creatures from the worlds come aboard too, each in a glass dome (user: 太空站里也有别的星球的生物) — a soft see-through bubble and a lit collar
+function glassDome(g) {
+  g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g), sz = bb.getSize(new V3()), inv = 1 / g.scale.x;
+  const r = Math.max(sz.x, sz.y, sz.z) * 0.62 * inv, cy = (bb.min.y + sz.y * 0.5 - g.position.y) * inv;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 18), new THREE.MeshBasicMaterial({ color: 0xcfeaff, transparent: true, opacity: 0.16, depthWrite: false }));
+  dome.position.y = Math.max(r * 0.92, cy); dome.renderOrder = 4; dome.raycast = () => {};
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.78, r * 0.06, 8, 32), new THREE.MeshStandardMaterial({ color: 0xdfe6f2, roughness: 0.85, metalness: 0, emissive: 0x7fd8ff, emissiveIntensity: 0.25 }));
+  rim.rotation.x = Math.PI / 2; rim.position.y = r * 0.25; rim.raycast = () => {};
+  g.add(dome, rim); return g; }
+const STN_TOURIST = [['snail', () => makeSnail(), 1.6, '🐌 戴着玻璃罩的蜗牛贴着窗户，看外面的星星慢慢转'], ['deer', () => makeLanternDeer(), 0.8, '🦌 灯笼鹿在玻璃罩里轻轻点头，角上的灯一闪一闪']];
+function stnTourists() {
+  for (const f of STN.folk.filter(f => f.tour)) STN.scene.remove(f.g); STN.folk = STN.folk.filter(f => !f.tour);
+  const pick = STN_TOURIST.slice().sort(() => Math.random() - 0.5).slice(0, 1 + (Math.random() < 0.6 ? 1 : 0));
+  for (const [grp, mk, sc, line] of pick) { const g = withSeed(Math.floor(Math.random() * 1e6), mk); g.scale.multiplyScalar(sc); glassDome(g); STN.scene.add(g);
+    STN.folk.push({ tour: 1, line, g, th: 0.5 + Math.random() * 5, x: (Math.random() - 0.5) * 3, a: Math.random() * 6.28, t: Math.random() * 3, mv: true, ph: Math.random() * 10 }); }
+}
 function stnVisitors() {
+  stnTourists();
   for (const f of STN.folk.filter(f => f.vis)) STN.scene.remove(f.g); STN.folk = STN.folk.filter(f => !f.vis);   /* only friends visiting: the passengers stay */
   const pool = Object.entries(FRIENDS).filter(([, f]) => f.greet > 0 && f.n && VISIT_MAKE[f.g || (f.h ? 'human' : '')]);
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const who = pool.slice(0, 3);
   for (const [fid, f] of who) { const grp = f.g || 'human', g = withSeed(fidHash(fid), VISIT_MAKE[grp]); if (grp !== 'human') g.scale.multiplyScalar(grp === 'snail' ? 1.6 : 0.8);
-    const tag = nameTag(f.n); tag.position.y = grp === 'human' ? 2.35 : 1.6; g.add(tag); STN.scene.add(g);
+    if (grp !== 'human') glassDome(g);   // friends from the worlds wear one too
+    const tag = nameTag(f.n); tag.position.y = grp === 'human' ? 2.35 : 1.6 * (grp === 'snail' ? 1.3 : 1.5); g.add(tag); STN.scene.add(g);
     STN.folk.push({ vis: 1, g, fid, th: 0.5 + Math.random() * 5, x: (Math.random() - 0.5) * 3, a: Math.random() * 6.28, t: Math.random() * 3, mv: true, ph: Math.random() * 10 }); }
   if (who.length) setTimeout(() => toast(`🛰️ ${who.map(([, f]) => f.n).join('、')}也在空间站里逛呢`, 3200), 4800);
 }
@@ -11466,6 +11501,7 @@ function stnTapVisitor(x, y) {   /* every passer-by on the ring can be tapped: a
   if (best.sub) { showCritterCard(best); return true; }   /* a passenger: they can become friends too (29k) */
   best.t = 3.5; best.mv = false; sfx('click');
   { const da = (((STN.p.th - best.th) % 6.2832 + 9.4248) % 6.2832 - 3.1416) * (STN.Rr || 10); best.a = Math.atan2(STN.p.x - best.x, da); }   /* turn to face you */
+  if (best.tour) { toast(best.line, 3400); moodPop('✨'); return true; }   // a creature tourist in its glass dome
   if (!best.fid) { toast('💬 旅客：「' + STN_TALK[Math.floor(Math.random() * STN_TALK.length)] + '」', 3800); moodPop('😊'); return true; }
   const f = FRIENDS[best.fid], now = state.time, hum = (f.g || 'human') === 'human', L = hum ? CHAT_H : CHAT_A, line = L[Math.floor(Math.random() * L.length)];
   if (wallS() - (f.last.chat || -99) >= 45) { f.chat = (f.chat || 0) + 1; f.last.chat = wallS(); }
