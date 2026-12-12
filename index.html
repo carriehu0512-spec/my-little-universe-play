@@ -871,7 +871,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.33</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.34</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -7843,7 +7843,7 @@ function travel(id) {
     buildingRoots = bGroups[id]; scene.add(buildingRoots); materialize(id);
     placePlayer(landingFor(id)); state.landT = state.time; qEv('world', id); setTimeout(ambSetup, 50); cam.eyeR = 0; sawNight = false; refreshToolbar();
     /* arrive from orbit (user): the whole globe first, a little star drops onto your landing spot, then the view sinks down to the ground */
-    if (!state.under && state.mode === 'walk') { toggleMode(); state.modeT = 1; cam.orbitDir.copy(P.pos).normalize(); cam.orbitUp.copy(P.camF).addScaledVector(cam.orbitDir, -P.camF.dot(cam.orbitDir)).normalize(); landMark(P.pos.clone().normalize(), id); }   /* your landing spot in the middle of the globe */
+    if (!state.under && state.mode === 'walk') { toggleMode(); state.modeT = 1; cam.orbitDir.copy(P.pos).normalize().addScaledVector(P.camF, -0.3).normalize();   /* a little to the side, so the beam reads as a column of light (straight down it's only a ring) */ cam.orbitUp.copy(P.camF).addScaledVector(cam.orbitDir, -P.camF.dot(cam.orbitDir)).normalize(); landMark(P.pos.clone().normalize(), id); }   /* your landing spot in the middle of the globe */
     f.style.opacity = 0; f.style.pointerEvents = 'none'; traveling = false;
     hideIntro(); clearTimeout(introTimer);
     if (!visited.has(id)) { visited.add(id); introTimer = setTimeout(() => { if (PL.id === id && !state.galaxy) showIntro(id); }, 3300); }   // after the drop from orbit has settled   // let the view sink in first
@@ -7853,8 +7853,8 @@ function landMark(d, id) {   /* the same light beam as beaming somewhere in the 
   const up = d.clone().normalize(), t0 = state.time, host = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
   host.frustumCulled = false; host.raycast = () => {}; scene.add(host); let beamed = false;
   host.onBeforeRender = () => { const t = state.time - t0;
-    if (!beamed && t > 0.35) { beamed = true; beam.position.copy(up).multiplyScalar(R + Math.max(0, elevation(up)) + 7); beam.quaternion.setFromUnitVectors(Y, up); beam.visible = true; beamT = 0.8; sfx('tap'); }
-    if (t > 1.2) { scene.remove(host); if (PL.id === id && state.mode === 'build' && !state.galaxy && !traveling) toggleMode(); } };
+    if (!beamed && t > 0.35) { beamed = true; beam.userData.s = Math.max(1.6, R / 12); beam.position.copy(up).multiplyScalar(R + Math.max(0, elevation(up)) + 7 * beam.userData.s);   /* sized to the globe, so it reads from orbit */ beam.quaternion.setFromUnitVectors(Y, up); beam.visible = true; beamT = 0.8; sfx('tap'); }
+    if (t > 1.5) { scene.remove(host); if (PL.id === id && state.mode === 'build' && !state.galaxy && !traveling) toggleMode(); } };
 }
 function openGalaxy() {
   const g = $('galaxy'); g.innerHTML = '<b class="gt">🚀 星系航线</b>';
@@ -9439,12 +9439,14 @@ function updateStation(dt) {
   pm.la.position.y = 0.8 + (p.jy > 0 ? 0.35 : 0); pm.ra.position.y = pm.la.position.y; poseMe(p.walkT, (moving && !seated) || seated === 'walk', p.jy > 0.05); subAfterPose(dt); stnSitPose();
   // people strolling, lamps
   for (const f of STN.folk) { const hold = subPre(f, dt); f.t -= dt; if (!hold && f.t < 0) { f.t = 2 + Math.random() * 4; f.mv = Math.random() < 0.65; f.a += (Math.random() - 0.5) * 1.6; }
-    if (f.mv && !hold) { f.th += Math.cos(f.a) * dt * 0.9 / Rr; const nx = f.x + Math.sin(f.a) * dt * 0.9; if (Math.abs(nx) > W2() - 1.3) { f.a = Math.PI - f.a; } else f.x = nx; }
+    if (f.mv && !hold) { f.th += Math.cos(f.a) * dt * 0.9 / Rr; const nx = f.x + Math.sin(f.a) * dt * 0.9; if (Math.abs(nx) > W2() - 1.3 && Math.abs(nx) > Math.abs(f.x)) { f.a = (f.x > 0 ? -1 : 1) * Math.PI / 2 + (Math.random() - 0.5) * 1.2; } else f.x = nx; }   /* turn back only when heading further out: already past the line, flipping every frame shook them on the spot */
     const u2 = stnU(f.th), fv = stnT(f.th).multiplyScalar(Math.cos(f.a)).addScaledVector(_sx, Math.sin(f.a)).normalize();
     f.g.position.copy(stnF(f.th, f.x)); f.g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3().crossVectors(u2, fv), u2, fv)); f.g.userData.anim && f.g.userData.anim(t + f.ph, f.mv && !hold); subPost(f, dt); }
   for (const L of STN.lits || []) L.color.copy(L.userData.dn ? L.userData.dn[1] : LIT_NIGHT);
   if (!seated) stnSolid(p, 0.3);   // benches, planters and module counters are solid
-  for (const f of STN.folk) { stnSolid(f, 0.3); const da = (((f.th - p.th) % 6.2832 + 9.4248) % 6.2832 - 3.1416) * Rr, dx = f.x - p.x, dd = Math.hypot(da, dx); if (dd < 0.7 && dd > 1e-4) { f.th += da / dd * (0.7 - dd) * 0.5 / Rr; f.x = clamp(f.x + dx / dd * (0.7 - dd) * 0.5, -W2() + 0.55, W2() - 1.15); } }   // people make way for you
+  for (const f of STN.folk) { const th0 = f.th, x0 = f.x; stnSolid(f, 0.3);
+    if (Math.abs(f.th - th0) * Rr + Math.abs(f.x - x0) > 0.003 && !(f.sub && subHold && subHold(f))) { f.a = (f.x > 0 ? -1 : 1) * Math.PI / 2 + (Math.random() - 0.5) * 1.2; f.mv = true; f.t = 1 + Math.random(); }   /* walked into a bench or the wall: head back out into the aisle, instead of grinding (and shaking) against it */
+    const da = (((f.th - p.th) % 6.2832 + 9.4248) % 6.2832 - 3.1416) * Rr, dx = f.x - p.x, dd = Math.hypot(da, dx); if (dd < 0.7 && dd > 1e-4) { f.th += da / dd * (0.7 - dd) * 0.5 / Rr; f.x = clamp(f.x + dx / dd * (0.7 - dd) * 0.5, -W2() + 0.55, W2() - 1.15); } }   // people make way for you
   updateStationBuilt(dt);
   // camera: behind you along the ring — or, looking out of the window
   STN.viewK += ((STN.view ? 1 : 0) - STN.viewK) * (1 - Math.exp(-dt * 3));
@@ -9849,7 +9851,7 @@ function teleport(d) {
   if (!walkable(d)) { toast('⚠️ 这里过不去，换个地方试试'); return; }
   const q = _q.setFromUnitVectors(P.pos, d); P.camF.applyQuaternion(q); P.facing.applyQuaternion(q);
   P.pos.copy(d); P.vy = 0; P.jy = 0;
-  beam.position.copy(d).multiplyScalar(R + Math.max(0, elevation(d)) + 7); beam.quaternion.setFromUnitVectors(Y, d); beam.visible = true; beamT = 0.8;
+  beam.userData.s = Math.max(1.6, R / 12); beam.position.copy(d).multiplyScalar(R + Math.max(0, elevation(d)) + 7 * beam.userData.s);   /* sized to the globe, so it reads from orbit */ beam.quaternion.setFromUnitVectors(Y, d); beam.visible = true; beamT = 0.8;
   if (state.mode === 'build' && !state.tool) setTimeout(() => { if (state.mode === 'build' && !state.tool && !traveling) toggleMode(); }, 450);   // then zoom down into the ground view, where you landed
 }
 function jump() { if (state.under) { if (U.p.jy <= 0.001) U.p.vy = 5.5; return; } if (state.mode === 'walk' && P.jy <= 0.001) P.vy = 9.5 * Math.pow(gNow(), 0.25); }
@@ -11474,7 +11476,8 @@ function stnTourists() {
   for (const f of STN.folk.filter(f => f.tour)) STN.scene.remove(f.g); STN.folk = STN.folk.filter(f => !f.tour);
   const pick = STN_TOURIST.slice().sort(() => Math.random() - 0.5).slice(0, 1 + (Math.random() < 0.6 ? 1 : 0));
   for (const [grp, mk, sc, line] of pick) { const g = withSeed(Math.floor(Math.random() * 1e6), mk); g.scale.multiplyScalar(sc); glassDome(g); STN.scene.add(g);
-    STN.folk.push({ tour: 1, line, g, th: 0.5 + Math.random() * 5, x: (Math.random() - 0.5) * 3, a: Math.random() * 6.28, t: Math.random() * 3, mv: true, ph: Math.random() * 10 }); }
+    const c = { tour: 1, line, g, th: 0.5 + Math.random() * 5, x: (Math.random() - 0.5) * 3, a: Math.random() * 6.28, t: Math.random() * 3, mv: true, ph: Math.random() * 10 };
+    subTag(c, 'station:t-' + grp, 'sfolk', grp, grp === 'snail' ? '蜗牛' : '灯笼鹿'); STN.folk.push(c); }   /* they can become friends, like the passengers (29k) */
 }
 function stnVisitors() {
   stnTourists();
@@ -13769,7 +13772,7 @@ function frame(now) {
   else clouds.rotateOnAxis(cloudAxis, dt * 0.02);
   auroraU.uTime.value = state.time; auroraU.uAmp.value = 1 - 0.3 * state.modeT; auroraU.uOrbit.value = state.modeT;
   updateCritters(dt); updatePlankton(dt); updateSkyFX(dt); updateNodes(dt); updateFruit(dt); updateDecorAnim(state.time); updateDoors(dt); updateBuildSticks(dt); updateAmbience(dt, state.time);
-  if (beamT > 0) { beamT -= dt; beam.material.opacity = Math.max(0, beamT / 0.8) * 0.8; beam.scale.set(1 + (0.8 - beamT), 1, 1 + (0.8 - beamT)); if (beamT <= 0) beam.visible = false; }
+  if (beamT > 0) { beamT -= dt; beam.material.opacity = Math.max(0, beamT / 0.8) * 0.8; { const k = beam.userData.s || 1; beam.scale.set(k * (1 + (0.8 - beamT)), k, k * (1 + (0.8 - beamT))); } if (beamT <= 0) beam.visible = false; }
   if (PL.id === 'blue') for (const f of flames) for (const t of f) { const k = Math.sin(state.time * 9 + t.ph) * 0.5 + Math.sin(state.time * 23 + t.ph * 2) * 0.25;
     t.sp.scale.set(t.s0 * (0.8 + k * 0.15), t.s0 * (1.3 + k * 0.35), 1); t.sp.position.y = t.y0 + k * 0.08; t.sp.material.opacity = 0.75 + k * 0.25; }
   for (const f of floaters) { const k = Math.sin(state.time * f.sp + f.ph); f.g.position.copy(f.d).multiplyScalar(R + f.h0 + (k * 0.5 + 0.5) * f.amp); f.m.scale.set(f.bx * (1 - k * 0.12), f.by * (1 + k * 0.15), f.bx * (1 - k * 0.12)); }
