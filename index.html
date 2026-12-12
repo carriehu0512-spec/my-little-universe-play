@@ -871,7 +871,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.37</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.38</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -11264,7 +11264,7 @@ function doSocial(c, k) {
   if (busy) { const toC = c.d ? c.d.clone().sub(P.pos) : null; if (toC && !c.sub) { toC.addScaledVector(P.pos, -toC.dot(P.pos)); if (toC.lengthSq() > 1e-10) P.facing = toC.normalize(); } }   // they stay in their seat and wave from there; you turn to them
   else { faceEachOther(c); c.mv = false; c.goal = null; c.here = null; c.stay = 0; }
   c.greetT = 2.4; if (c.grp === 'sjelly') c.comeT = 10;   // a jelly drifts down to you while you're together
-  if (k === 'greet') { SOCIAL.waveT = 1.8; f.greet++; if (!f.pic || f.greet === 1) snapPortrait(c); f.n = c.name; f.sp = speciesOf(c); f.h = isHuman(c) ? 1 : 0; f.g = groupOf(c); bubble(c, f.greet > 6 ? '🥰' : '😊'); moodPop('👋'); sfx('click');
+  if (k === 'greet') { SOCIAL.waveT = 1.8; f.greet++; if (!f.pic || f.greet === 1) snapPortrait(c); f.n = c.name; f.sp = speciesOf(c); if (c.g && c.g.userData.dex) f.dx = c.g.userData.dex; f.h = isHuman(c) ? 1 : 0; f.g = groupOf(c); bubble(c, f.greet > 6 ? '🥰' : '😊'); moodPop('👋'); sfx('click');
     if (f.greet > 1) toast(`👋 和${c.name}打了招呼`); }   // the first hello makes a friend (the unlock message says so)
   else if (k === 'chat') { const wait = Math.ceil(45 - (wallS() - (f.last.chat || -99)));   // a chat counts once every 45 s, and says so
     if (wait > 0 && (f.chat || 0) < 4) { toast(`${c.name}${isHuman(c) ? '还在想刚才聊的话题' : '还在回味刚才的交流'}，${wait} 秒后再来吧`); return; }
@@ -11356,11 +11356,16 @@ function showFriends() {
     if (pl !== lastPl) { lastPl = pl; $('frList').insertAdjacentHTML('beforeend', `<div class="frPl">${PLANETS[pl] ? PLANETS[pl].icon + ' ' + PLANETS[pl].name : AREA_NAME[pl] || pl}${(pl === here && !state.under) || pl === subArea() ? ' · 你在这里' : ''}</div>`); }
     const row = document.createElement('div'); row.className = 'frRow';
     row.innerHTML = `<div class="frAv">${f.pic ? `<img src="${f.pic}" alt="">` : { human: '🧑', folk: '🧑', snail: '🐌', deer: '🦌', whale: '🐋', jelly: '🪼', sjelly: '🪼', longneck: '🦕', robot: '🤖' }[f.g] || (f.h ? '🧑' : '🐾')}</div><div class="frTx"><b>${f.n}</b><small>${f.sp || ''}</small><div class="frH">${heartsF(f)}</div>${(f.know || 0) > 0 ? `<small class="frP">${persOf({ fid, g: { userData: {} } }).slice(0, Math.min(2, f.know)).map(p => p.e + ' ' + p.v).join(' · ')}</small>` : ''}</div>`;   /* what you know of them (29p) */
-    const bt = document.createElement('button'); bt.className = 'btnP frGo'; bt.textContent = '去找 TA'; bt.onclick = e => { e.stopPropagation(); P0.style.display = 'none'; findFriend(fid); };
+    const ev = friendEvent(f), bt = document.createElement('button'); bt.className = 'btnP frGo';
+    if (ev && !EV[ev]) { bt.textContent = '今天不在'; bt.disabled = true; bt.title = '它难得出现，下次出现时「今日」里会告诉你'; }   /* a rare visitor (蜗牛王…) is only around on its day: no 去找 TA on the others */
+    else { bt.textContent = '去找 TA'; bt.onclick = e => { e.stopPropagation(); P0.style.display = 'none'; findFriend(fid); }; }
     row.appendChild(bt); $('frList').appendChild(row); }
   P0.style.display = 'block';
 }
+// which rare event a friend belongs to (蜗牛王 → snailking), if any: by the dex id saved at hello, or the species name for older friends
+function friendEvent(f) { if (!f) return null; let id = f.dx; if (!id && f.sp) { const e = DEX.find(e => e[3] === f.sp); id = e && e[1]; } return id && EVENTS[id] ? id : null; }
 function findFriend(fid) {
+  { const ev = friendEvent(FRIENDS[fid]); if (ev && !EV[ev]) { toast(`${FRIENDS[fid].n}今天不在，下次出来的时候「📅 今日」里会告诉你`, 3200); return; } }
   const pl = fid.split(':')[0]; if (AREA_NAME[pl]) { subFindFriend(fid, pl); return; }
   if (state.under) { toast('先坐电梯回到地面，再去找朋友吧'); return; }
   const meet = () => { const v = document.querySelector('#views button[data-v="ground"]'); if (state.mode !== 'walk' || state.galaxy) v && v.click();
