@@ -863,7 +863,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.26</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.27</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8053,7 +8053,7 @@ function updateGalaxy(dt) {
   for (const it of GX.items) {
     if (!it.id) continue;
     const p = it.mesh.position;
-    if (it.id === PL.id) GX.marker.visible = !ONB.pick && !(state.under && U.kind === 'station');
+    if (it.id === PL.id) GX.marker.visible = !ONB.pick && !traveling && !(state.under && U.kind === 'station');
     if (it.id === PL.id) { GX.marker.position.copy(p).setZ(it.size * 1.2); GX.marker.scale.setScalar(it.size * (it.id === 'giant' ? 1.25 : 1.45) * (1 + 0.06 * Math.sin(t * 4))); }
     const el = GX.labels[it.id], c = PLANETS[it.id], n = built.filter(b => b.pl === it.id).length, below = (it.id === 'ice' || it.id === 'blue') && p.y < GX.items.find(x => x.id === 'giant').mesh.position.y;
     const hw = (el.offsetWidth || 120) / 2; el.style.left = clamp(p.x, hw + 6, W - hw - 6) + 'px'; el.style.top = (H - p.y + (below ? it.size * 1.3 : -(it.id === 'giant' ? it.size * 0.95 : it.size * 1.2))) + 'px';
@@ -13490,8 +13490,8 @@ const TUT_STEPS = [
     done: s => { if (built.length > s.b0) return true; if (s.k && !buildMenu && !state.tool && tutNow() - TUT.t0 > 1) { buildMenu = B[s.k].cat || 'cats'; renderBuild(); selectTool(s.k); } return false; },   /* closed the tray some other way: put the lamp back in hand */
     leave: () => { setTimeout(() => { const x = tutFab('收起'); if (x) x.click(); }, 900); } },
   { mode: 'free', allow: ['tip'], skipIf: () => !tutNearFolk(),
-    text: s => `👋 那边有${s.nm}。走过去点一下 TA，再点「👋 打招呼」`,
-    enter: s => { const c = tutNearFolk(); s.nm = c.name || '一位居民'; s.f0 = tutFriends(); guideTo(() => c.g.parent ? c.d : null, '👋', s.nm, { near: 3.5, secs: 600 }); },
+    text: s => `👋 那边有${s.nm}，走过去点一下，再点「👋 打招呼」`,
+    enter: s => { const c = tutNearFolk(), dx = c.g && c.g.userData && DEXMAP[c.g.userData.dex]; s.nm = isHuman(c) ? '一位居民' : dx ? '一只' + dx[3] : '一只小生物'; s.ic = isHuman(c) ? '🧑' : dx ? dx[2] : '🐾'; s.f0 = tutFriends(); guideTo(() => c.g.parent ? c.d : null, s.ic, s.nm.replace(/^一(位|只)/, ''), { near: 3.5, secs: 600 }); },   /* the kind (居民 / 天空水母), not a name the player hasn't heard yet */
     done: s => tutFriends() > s.f0, leave: () => guideOff() },
   { mode: 'look', delay: 1.2, target: () => tutFab('拍照'), btn: '下一步',   /* just shown, not taken: keeps the tutorial short (user) */
     text: () => '📷 看到喜欢的风景或朋友，点「拍照」就能拍下来。\n拍到的照片会自动收进手帐' },
@@ -13502,24 +13502,11 @@ const TUT_STEPS = [
   { mode: 'card', delay: 1.6, below: true, text: () => '这是星系：点别的星球就能飞过去，每颗星球的风景、生物和特产都不一样。\n现在先回到地面', btn: '下一步' },
   { mode: 'mask', target: () => tutView('ground'), text: () => '🚶 点「地面」回到星球上', done: () => state.mode === 'walk' && !state.galaxy && !traveling },
   { mode: 'mask', delay: 1.6, target: () => $('dayBtn'), text: () => '📅 每天都有不一样的特别活动：稀有生物、旅行商人、晚上的大流星雨……点「今日」看看', done: () => $('today').style.display === 'block' },
-  { mode: 'look', delay: 0.6, target: () => $('today').style.display === 'block' ? ($('today').querySelector('.odR.tap') || $('today')) : null, btn: '下一步',
+  { mode: 'look', delay: 0.6, target: () => $('today').style.display === 'block' ? $('today') : null, btn: '下一步',
     text: () => '今天的特别活动都列在这里，点右边的「前往 ›」就能直接过去。\n下面还有朋友们的小请求，每天都会换新', leave: () => { $('today').style.display = 'none'; } },
   { mode: 'mask', target: () => $('dexBtn'), text: () => '📔 点「手帐」看看', done: () => $('dex').style.display === 'block' },
-  // the journal, step by step: what a page is, what the glowing card means, and how its button takes you to it (v5.15)
-  { mode: 'look', delay: 0.9, target: () => tutIn('.dexCh .jPgT'), btn: '下一步',
-    text: () => `📔 这是你在${PL.name}的手帐页。\n后面的数字是这颗星球一共有多少件小事、你已经点亮了几件` },
-  { mode: 'look', target: () => tutIn('.dexCh .jHint'), skipIf: () => !tutIn('.dexCh .jHint'), btn: '下一步',
-    text: () => '✨ 点亮一整排卡片会解锁新东西；整本都点亮，星球上还会长出新的地貌' },
-  { mode: 'look', target: () => tutIn('.jCard.now'), skipIf: () => !tutIn('.jCard.now'), btn: '下一步', enter: () => tutScroll('.jCard.now'),
-    text: () => '💡 带黄色边框的这张，就是现在最推荐做的事：\n写着要做什么、怎么做、做完有什么奖励。左右滑还能看到更多' },
-  { mode: 'mask', target: () => tutIn('.jCard.now .dxGo'), skipIf: () => !tutIn('.jCard.now .dxGo'), enter: s => { tutScroll('.jCard.now'); TUT.q0 = QST.done.length; const c = tutIn('.jCard.now'); TUT.task = c ? [(c.querySelector('.jcT') || {}).textContent || '', (c.querySelector('.jcHow') || {}).textContent || ''] : null; },
-    text: () => '👉 不知道下一步做什么时，点卡片上的按钮，它会带你去做', done: () => $('dex').style.display !== 'block' },
-  { mode: 'free', all: true, btn: '先不做', skipIf: () => TUT.q0 == null,
-    text: () => TUT.task && TUT.task[0] ? `现在去做：${TUT.task[0].trim()}\n${TUT.task[1] ? '怎么做：' + TUT.task[1].trim() + '\n' : ''}做完会自动打勾 ✓` : '跟着提示把这件事做完吧，做完会自动打勾 ✓', done: () => { if (QST.done.length > TUT.q0) { TUT.qd = QST.done[QST.done.length - 1]; return true; } return false; } },
-  { mode: 'mask', delay: 2.2, target: () => $('dexBtn'), skipIf: () => TUT.q0 == null || QST.done.length <= TUT.q0,
-    text: () => '📔 完成了！再打开手帐看看', done: () => $('dex').style.display === 'block' },
-  { mode: 'look', delay: 0.9, target: () => TUT.q0 != null && QST.done.length > TUT.q0 ? tutDoneCard() : null, enter: () => setTimeout(() => { const e = tutDoneCard(); if (e) try { e.scrollIntoView({ block: 'center', inline: 'center' }); } catch (x) {} }, 500), btn: '开始玩',
-    text: () => TUT.q0 != null && QST.done.length > TUT.q0 ? '✅ 做完的卡片变成了一页日记，还贴上了那一刻的照片。\n以后不知道做什么，就来手帐看看下一张黄色边框的卡片 ✨' : '以后不知道做什么，就打开手帐，看看下一张黄色边框的卡片。\n想照着做、还是随便逛，都随你 ✨' },
+  { mode: 'look', delay: 0.9, target: () => $('dex').style.display === 'block' ? $('dex') : null, btn: '开始玩',   /* kept simple (user): the journal is where to look for ideas */
+    text: () => '📔 手帐里记着每颗星球可以做、可以找的小事，做完会自动打勾。\n没有灵感的时候，就来翻翻手帐吧 ✨' },
 ];
 const tutDoneCard = () => (TUT.qd != null && tutIn(`.jCard.done[data-q="${TUT.qd}"]`)) || tutIn('.jCard.done');   /* the card they just finished */
 function tutNews(img, txt) { TUT.news = { img, txt: String(txt).replace(/\n/g, ' '), t: tutNow() }; }
@@ -13558,7 +13545,7 @@ function tutDraw() {
   const busy = $('memo').classList.contains('on') || +getComputedStyle($('toast')).opacity > 0.05 || ($('introPol') && $('introPol').style.display === 'block');
   if (busy) { TUT.calm = tutNow(); } const calming = tutNow() - (TUT.calm || 0) < 0.5;
   const wait = busy || calming || (s.delay && tutNow() - TUT.t0 < s.delay), tgt = !wait && s.target ? s.target() : null, b = $('tutB');
-  let r = tgt && tgt.offsetParent !== null ? tgt.getBoundingClientRect() : null; if (r && (r.width < 2 || r.height < 2)) r = null;
+  let r = tgt && tgt.getClientRects().length ? tgt.getBoundingClientRect() : null;   /* (offsetParent is null for fixed panels like 今日 / 手帐) */ if (r && (r.width < 2 || r.height < 2)) r = null;
   const W = innerWidth, H = innerHeight, P8 = 8, M = [0, 1, 2, 3].map(i => $('tutM' + i));
   const masked = !wait && (s.mode === 'card' || s.mode === 'mask' || s.mode === 'look');
   if (masked) {
@@ -13584,6 +13571,7 @@ function tutDraw() {
   else if (s.mode === 'free' && s.below) top = H - b.offsetHeight - 30;
   else if (s.mode === 'card') top = s.below ? H - b.offsetHeight - 30 : H / 2 - b.offsetHeight / 2;
   else if (!r || (s.mode === 'free' && s.target && s.target() === $('joy'))) top = Math.min(150, H * 0.18);
+  else if (r.height > H * 0.45) top = r.top > 150 ? r.top - P8 - 12 - b.offsetHeight : H - b.offsetHeight - 16;   /* a big panel: above it if there's room, else at the bottom */
   else top = r.top > H / 2 ? r.top - P8 - 16 - b.offsetHeight : r.bottom + P8 + 16;
   b.style.top = Math.max(12, Math.min(H - b.offsetHeight - 12, top)) + 'px';
 }
