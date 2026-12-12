@@ -781,6 +781,15 @@ body.building #views button[data-v="galaxy"] { display: none; }
   #tutB .tbN { font-size: 12px; font-weight: 800; color: #8a6fe0; }
   body.tutFree #top, body.tutFree #views, body.tutFree #fab, body.tutFree #toolbar, body.tutFree #planetTag, body.tutFree #galaxyBtn, body.tutFree #modeBtn, body.tutFree #camBtn, body.tutFree #upBtn { pointer-events: none !important; opacity: .45; }
   body.tutOn #goal, body.tutOn #dayCard, body.tutOn #memo { display: none !important; }
+  /* first-visit photo pinned to the intro card; tutorial news line */
+  #intro .introPol { display: flex; align-items: center; gap: 12px; margin: 2px 0 12px; padding: 8px 10px 8px 8px; background: #f7f3ff; border-radius: 14px; opacity: 0; transform: translateY(-6px); transition: opacity .35s, transform .35s; }
+  #intro .introPol.on { opacity: 1; transform: none; }
+  #intro .introPol .ipPic { flex: none; background: #fff; padding: 4px 4px 10px; border-radius: 3px; box-shadow: 0 3px 8px rgba(30,20,70,.22); transform: rotate(-5deg); }
+  #intro .introPol .ipPic img { width: 62px; height: 78px; object-fit: cover; display: block; border-radius: 2px; }
+  #intro .introPol b { display: block; font-size: 13px; color: var(--ink); }
+  #intro .introPol small { display: block; font-size: 11.5px; color: var(--ink2); line-height: 1.45; margin-top: 2px; }
+  #tutB .tbNews { display: flex; align-items: center; gap: 8px; margin: -4px -4px 10px; padding: 6px 8px; background: #f4efff; border-radius: 12px; font-size: 12px; font-weight: 700; color: #5a4a8a; }
+  #tutB .tbNews img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; flex: none; }
 </style>
 </head>
 <body>
@@ -850,7 +859,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.17</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.18</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8119,7 +8128,7 @@ function introHTML(I, chipL, mats) {
   const tips = allTips.length ? `<div class="inSec">💡 小贴士</div><ul class="inTips">${allTips.map(([e, t]) => `<li><i>${e}</i><span>${t}</span></li>`).join('')}</ul>` : '';
   return `<span class="inDesc">${I.d}</span><span class="inSec">🌡️ 环境</span><span class="inRow">${chips}</span>${matH}${tips}`;
 }
-function showIntro(id) { const c = PLANETS[id], I = INTRO[id]; $('introT').textContent = `${c.icon} ${c.name}`;
+function showIntro(id) { const c = PLANETS[id], I = INTRO[id]; $('introT').textContent = `${c.icon} ${c.name}`; { const op = $('intro').querySelector('.introPol'); if (op) op.remove(); }   /* a pinned photo belongs to one visit's card */
   if (!I) { $('introP').textContent = SHORT[id] || c.info; $('intro').style.display = 'block'; return; }
   const air = HABIT[id] ? '🫁 空气可以呼吸' : id === 'giant' ? '🫧 待在玻璃球里' : '🧑‍🚀 需要穿宇航服';
   $('introP').innerHTML = introHTML(I, [`🪶 引力 ${GRAV[id] || 1}g`, air].concat(I.en), PL_MATS[id]);
@@ -9996,7 +10005,8 @@ var pathsReady = true;
 pathsForPlanet(); pathClearTrees(); buildNodes();   // deposits are placed again now that the paths are known (they keep off them)
 // ---------- UI ----------
 let toastTimer = 0;
-function toast(msg, ms) { const el = $('toast'); el.textContent = msg; el.style.opacity = 1; el.onclick = null; el.classList.remove('tap'); clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.opacity = 0; el.onclick = null; el.classList.remove('tap'); }, ms || 2600); }
+function toast(msg, ms) { if (typeof TUT !== 'undefined' && TUT.on && typeof tutNews === 'function') { tutNews(null, msg); return; }   /* while the tutorial talks, news goes into its bubble: one pop-up, not three */
+  const el = $('toast'); el.textContent = msg; el.style.opacity = 1; el.onclick = null; el.classList.remove('tap'); clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.opacity = 0; el.onclick = null; el.classList.remove('tap'); }, ms || 2600); }
 function toastTap(fn) { const el = $('toast'); el.classList.add('tap'); el.onclick = e => { e.stopPropagation(); el.style.opacity = 0; el.onclick = null; el.classList.remove('tap'); fn(); }; }   // the last toast can be tapped (e.g. a friend's words → their card)
 $('toast').addEventListener('pointerdown', e => { if ($('toast').classList.contains('tap')) e.stopPropagation(); });
 const tb = $('toolbar');
@@ -10553,13 +10563,18 @@ function questCheck(delay) {
     QST.done.push(i); (QST.st.doneT = QST.st.doneT || {})[i] = Date.now(); for (const [m, n] of Object.entries(q[4])) state.mat[m] = (state.mat[m] || 0) + n;
     { const tg = questTarget(q); if (tg && !dexSaved[tg[1]]) { dexSaved[tg[1]] = { t: Date.now(), img: null, by: 'step' }; saveDex(); updateDexDot(); } }   /* 「完成即可点亮」: the step lights its entry at once; the keepsake photo fills it in */
     setTimeout(() => keepsake(q), delay || 1300);
-    { const g = Object.entries(q[4] || {}).map(([m, n]) => MAT[m] ? MAT[m].icon + n : '').join(' '); if (g) setTimeout(() => toast(`📔 ${q[0]} ${q[1]} ✓ · 收到 ${g}\n材料在左上「⚡ 能源」里能看到`, 3400), (delay || 1300) + 900); }   /* #17: the small gift used to land silently */
   });
   questSave();
 }
 // 📸 a keepsake snapshot of the moment, added to the journal (no pop-up in the way: a little polaroid slides in)
+// the first-visit keepsake, pinned like a polaroid to the corner of the world's intro card (only while that card is up)
+function introPin(th, title, cap) {
+  const it = $('intro'); if (!it || getComputedStyle(it).display === 'none') return false;
+  let p = it.querySelector('.introPol'); if (!p) { p = document.createElement('div'); p.className = 'introPol'; $('introT').insertAdjacentElement('afterend', p); }
+  p.innerHTML = `<div class="ipPic"><img src="${th}" alt=""></div><div class="ipTx"><b>${title}</b><small>第一次来，自动拍下了这一张<br>${cap}</small></div>`; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); return true; }
 function keepsake(q, tries) {
   if (q[3].mine) {   // a pick-up: the deposit is gone by now, so a snapshot would only show bare ground; the journal shows the thing itself
+    if (typeof tutNews === 'function' && TUT.on) { tutNews(MAT_POSTER[q[3].mine] || matHi(q[3].mine) || '', `${q[0]} ${q[5]} · 贴进手帐 · 小礼物 ${giftStr(q[4])}`); try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); return; }   /* one pop-up at a time while the tutorial talks */
     const m = $('memo'), im = m.querySelector('img'); im.src = MAT_POSTER[q[3].mine] || matHi(q[3].mine) || ''; matPoster(q[3].mine).then(u => { if (u) im.src = u; }); m.classList.add('matMemo');
     m.querySelector('.mc').innerHTML = `${q[0]} ${q[5]}<small>👣 贴进手帐 · 小礼物 ${giftStr(q[4])}</small>`;
     m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); clearTimeout(m._t); m._t = setTimeout(() => { m.classList.remove('on'); m.classList.remove('matMemo'); }, 4200);
@@ -10575,6 +10590,9 @@ function keepsake(q, tries) {
     if (q[3].relId) { REL_PH[q[3].relId] = pid; saveRelPh(); }   // a 💞 card's photo, by id
     let rare = null; { const c = q[3].relC, did = c && c.g && c.g.userData.dex; if (did && DEXMAP[did] && DEXMAP[did][5] && !dexSaved[did]) { dexSaved[did] = { t: pid, img: thumbOf(img, 240, 160), ph: pid }; saveDex(); rare = did; } }   // a photo with a special creature (星夜灯笼鹿, 白色灯笼鹿 …) also lights its own card
     { const tg = questTarget(q); if (tg && dexSaved[tg[1]] && !dexSaved[tg[1]].img) { dexSaved[tg[1]].img = th; saveDex(); } }
+    { const tg = questTarget(q), cap = `${tg ? `🔖 点亮手帐卡片「${tg[3]}」` : rare ? `🔖 点亮手帐卡片「${dexName(rare)}」` : q[3].rel ? '💞 贴进手帐的「交友」' : '👣 贴进手帐的足迹'}${Object.keys(q[4]).length ? ` · 小礼物 ${giftStr(q[4])}` : ''}`;
+      if (q[3].go && introPin(th, `${q[0]} ${q[5]}`, cap)) { try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); return; }   /* first visit: the photo is pinned to the world's intro card instead of a second pop-up */
+      if (typeof tutNews === 'function' && TUT.on) { tutNews(th, `${q[0]} ${q[5]} · ${cap}`); try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); return; } }
     const m = $('memo'); m.classList.remove('matMemo'); m.querySelector('img').src = th;
     { const tg = questTarget(q); m.querySelector('.mc').innerHTML = `${q[0]} ${q[5]}<small>${tg ? `🔖 点亮手帐卡片「${tg[3]}」` : rare ? `🔖 点亮手帐卡片「${dexName(rare)}」` : q[3].rel ? '💞 贴进手帐的「交友」' : '👣 贴进手帐的足迹'}${Object.keys(q[4]).length ? ` · 小礼物 ${giftStr(q[4])}` : ''}</small>`; }
     m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('on'), 4200);
@@ -13497,6 +13515,7 @@ const TUT_STEPS = [
     text: () => TUT.q0 != null && QST.done.length > TUT.q0 ? '✅ 做完的卡片变成了一页日记，还贴上了那一刻的照片。\n以后不知道做什么，就来手帐看看下一张黄色边框的卡片 ✨' : '以后不知道做什么，就打开手帐，看看下一张黄色边框的卡片。\n想照着做、还是随便逛，都随你 ✨' },
 ];
 const tutDoneCard = () => (TUT.qd != null && tutIn(`.jCard.done[data-q="${TUT.qd}"]`)) || tutIn('.jCard.done');   /* the card they just finished */
+function tutNews(img, txt) { TUT.news = { img, txt: String(txt).replace(/\n/g, ' '), t: tutNow() }; }
 const tutView = v => document.querySelector(`#views button[data-v="${v}"]`);
 const tutIn = sel => { const d = $('dex'); return d && d.style.display === 'block' ? d.querySelector(sel) : null; };
 function tutScroll(sel) { const e = tutIn(sel); if (!e) return; try { e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); } catch (x) { e.scrollIntoView(); } }
@@ -13506,7 +13525,7 @@ function tutEls() {
   for (let i = 0; i < 4; i++) mk('tutM' + i, 'tutM'); mk('tutRing'); mk('tutB');
 }
 function tutStart() {
-  TUT.pending = false; TUT.on = true; TUT.i = 0; TUT.q0 = null; TUT.qd = null; tutEls();
+  TUT.pending = false; TUT.on = true; TUT.i = 0; TUT.q0 = null; TUT.qd = null; TUT.news = null; tutEls();
   ['intro', 'dayCard', 'today', 'goal', 'tip'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; });
   tutEnter();
 }
@@ -13540,9 +13559,9 @@ function tutDraw() {
   const ring = $('tutRing');
   if (r && !wait) { ring.style.display = 'block'; Object.assign(ring.style, { left: r.left - P8 + 'px', top: r.top - P8 + 'px', width: r.width + P8 * 2 + 'px', height: r.height + P8 * 2 + 'px' }); } else ring.style.display = 'none';
   if (wait) { b.style.display = 'none'; return; }
-  const txt = s.text(TUT.st), key = TUT.i + '|' + txt; b.style.display = 'block';
+  const nw = TUT.news && tutNow() - TUT.news.t < 7 ? TUT.news : null, txt = s.text(TUT.st), key = TUT.i + '|' + txt + '|' + (nw ? nw.t : ''); b.style.display = 'block';
   if (b.dataset.k !== key) { b.dataset.k = key;
-    b.innerHTML = `<div class="tbT">${txt.replace(/\n/g, '<br>')}</div><div class="tbR"><button class="tbSkip">跳过教程</button>${s.btn ? `<button class="tbGo">${s.btn}</button>` : `<span class="tbN">${TUT.i}/${TUT_STEPS.length - 1}</span>`}</div>`;
+    b.innerHTML = (nw ? `<div class="tbNews">${nw.img ? `<img src="${nw.img}" alt="">` : ''}<span>${nw.txt}</span></div>` : '') + `<div class="tbT">${txt.replace(/\n/g, '<br>')}</div><div class="tbR"><button class="tbSkip">跳过教程</button>${s.btn ? `<button class="tbGo">${s.btn}</button>` : `<span class="tbN">${TUT.i}/${TUT_STEPS.length - 1}</span>`}</div>`;
     b.querySelector('.tbSkip').onclick = e => { e.stopPropagation(); tutEnd(true); };
     const g = b.querySelector('.tbGo'); if (g) g.onclick = e => { e.stopPropagation(); if (TUT.i === TUT_STEPS.length - 1) { tutEnd(); toast('✨ 祝你玩得开心！', 2600); } else tutNext(); }; }
   /* where the bubble goes: cards in the middle (or low, over a panel), free steps near the top, masked steps beside the hole */
