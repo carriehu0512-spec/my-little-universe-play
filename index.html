@@ -881,7 +881,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.57</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.58</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -2987,16 +2987,16 @@ const B = {
   geo:     { cat: 'power', name: '热能站',   icon: '♨️', cost: { quartz: 2, lithium: 2 }, fp: 1.6, make: makeGeo, where: ['origin', 'lava', 'ice', 'rose', 'candy', 'blue'], desc: '不分昼夜持续发电，地热越旺发电越多' },
   battery: { cat: 'power', name: '储能站',   icon: '🔋', cost: { lithium: 3 },         fp: 1.5, make: makeBattery, desc: '能源上限 +150，帮你撑过夜晚' },
   fusion:  { cat: 'power', name: '聚变电站', icon: '☢️', cost: { he3: 3, deut: 3, lithium: 2 }, fp: 1.9, make: makeFusion, e: 8, desc: '氦-3 + 重水聚变：8⚡/秒，不分昼夜' },
-  lumber:  { cat: 'mine', name: '伐木场',   icon: '🪓', cost: { quartz: 2 },          fp: 1.6, make: makeLumber,     where: ['origin'], mat: ['wood', 0.3], e: -1, desc: '自动产出 🪵木材 0.3/秒 · 耗能 1⚡/秒' },
-  sandpit: { cat: 'mine', name: '采砂场',   icon: '⛏️', cost: { wood: 3 },            fp: 1.6, make: makeSandpit,  where: ['origin'], mat: ['quartz', 0.3], e: -1, desc: '自动产出 🔷石英砂 0.3/秒 · 耗能 1⚡/秒' },
-  lithmine:{ cat: 'mine', name: '锂矿钻机', icon: '⛏️', cost: { quartz: 3, wood: 2 }, fp: 1.6, make: () => makeRig('lithium', 'drill'), where: ['lava'], mat: ['lithium', 0.25], e: -1, desc: '自动产出 🔋锂晶石 0.25/秒 · 耗能 1⚡/秒' },
-  orchard: { cat: 'mine', name: '果园',     icon: '🌳', cost: { wood: 3 },           fp: 1.8, make: makeOrchard,    where: ['origin'], mat: ['food', 0.3], e: -0.5, desc: '自动产出 🍎食物 0.3/秒 · 耗能 0.5⚡/秒' },
-  o2tower: { cat: 'mine', name: '氧气收集塔', icon: '💨', cost: { wood: 3, quartz: 2 }, fp: 1.6, make: () => makeRig('oxygen', 'spindle'), where: ['rose'], mat: ['oxygen', 0.3], e: -1, desc: '收集植物释放的 💨氧气 0.3/秒 · 耗能 1⚡/秒' },
-  deutplant:{ cat: 'mine', name: '重水提炼厂', icon: '💧', cost: { quartz: 3, lithium: 1 }, fp: 1.6, make: () => makeRig('deut', 'tank'), where: ['rose'], mat: ['deut', 0.2], e: -1.5, desc: '从海水里提炼 💧重水（聚变燃料）0.2/秒 · 耗能 1.5⚡/秒' },
-  gelworks:{ cat: 'mine', name: '气凝胶工坊', icon: '🏭', cost: { quartz: 2, wood: 2 }, fp: 1.6, make: () => makeRig('aerogel', 'cap'), where: ['candy'], mat: ['aerogel', 0.3], e: -1, desc: '用浓密大气制造 ☁️气凝胶 0.3/秒 · 耗能 1⚡/秒' },
-  he3:     { cat: 'mine', name: '氦-3 采集站', icon: '⚛️', cost: { lithium: 2, aerogel: 2 }, fp: 1.9, make: makeHe3, where: ['giant'], mat: ['he3', 0.2], e: -1, desc: '从大气里提取 ⚛️氦-3 0.2/秒 · 耗能 1⚡/秒' },
-  icedrill:{ cat: 'mine', name: '冰钻',     icon: '🧊', cost: { quartz: 2, lithium: 1 }, fp: 1.6, make: () => makeRig('ice', 'drill'), where: ['ice'], mat: ['ice', 0.3], e: -1, desc: '自动产出 🧊水冰 0.3/秒 · 耗能 1⚡/秒' },
-  luminex: { cat: 'mine', name: '荧光素提取站', icon: '🧪', cost: { ice: 2, oxygen: 2 }, fp: 1.6, make: () => makeRig('lumin', 'tank'), where: ['blue'], mat: ['lumin', 0.25], e: -1, desc: '从蓝眼泪海水里提取 ✨荧光素 0.25/秒 · 耗能 1⚡/秒' },
+  lumber:  { cat: 'mine', name: '伐木场',   icon: '🪓', cost: { quartz: 2 },          fp: 1.6, make: makeLumber,     where: ['origin'], mat: ['wood', 0.3], e: -1, desc: '自动产出 木材 0.3/秒 · 耗能 1⚡/秒' },
+  sandpit: { cat: 'mine', name: '采砂场',   icon: '⛏️', cost: { wood: 3 },            fp: 1.6, make: makeSandpit,  where: ['origin'], mat: ['quartz', 0.3], e: -1, desc: '自动产出 石英砂 0.3/秒 · 耗能 1⚡/秒' },
+  lithmine:{ cat: 'mine', name: '锂矿钻机', icon: '⛏️', cost: { quartz: 3, wood: 2 }, fp: 1.6, make: () => makeRig('lithium', 'drill'), where: ['lava'], mat: ['lithium', 0.25], e: -1, desc: '自动产出 锂晶石 0.25/秒 · 耗能 1⚡/秒' },
+  orchard: { cat: 'mine', name: '果园',     icon: '🌳', cost: { wood: 3 },           fp: 1.8, make: makeOrchard,    where: ['origin'], mat: ['food', 0.3], e: -0.5, desc: '自动产出 食物 0.3/秒 · 耗能 0.5⚡/秒' },
+  o2tower: { cat: 'mine', name: '氧气收集塔', icon: '💨', cost: { wood: 3, quartz: 2 }, fp: 1.6, make: () => makeRig('oxygen', 'spindle'), where: ['rose'], mat: ['oxygen', 0.3], e: -1, desc: '收集植物释放的 氧气 0.3/秒 · 耗能 1⚡/秒' },
+  deutplant:{ cat: 'mine', name: '重水提炼厂', icon: '💧', cost: { quartz: 3, lithium: 1 }, fp: 1.6, make: () => makeRig('deut', 'tank'), where: ['rose'], mat: ['deut', 0.2], e: -1.5, desc: '从海水里提炼 重水（聚变燃料）0.2/秒 · 耗能 1.5⚡/秒' },
+  gelworks:{ cat: 'mine', name: '气凝胶工坊', icon: '🏭', cost: { quartz: 2, wood: 2 }, fp: 1.6, make: () => makeRig('aerogel', 'cap'), where: ['candy'], mat: ['aerogel', 0.3], e: -1, desc: '用浓密大气制造 气凝胶 0.3/秒 · 耗能 1⚡/秒' },
+  he3:     { cat: 'mine', name: '氦-3 采集站', icon: '⚛️', cost: { lithium: 2, aerogel: 2 }, fp: 1.9, make: makeHe3, where: ['giant'], mat: ['he3', 0.2], e: -1, desc: '从大气里提取 氦-3 0.2/秒 · 耗能 1⚡/秒' },
+  icedrill:{ cat: 'mine', name: '冰钻',     icon: '🧊', cost: { quartz: 2, lithium: 1 }, fp: 1.6, make: () => makeRig('ice', 'drill'), where: ['ice'], mat: ['ice', 0.3], e: -1, desc: '自动产出 水冰 0.3/秒 · 耗能 1⚡/秒' },
+  luminex: { cat: 'mine', name: '荧光素提取站', icon: '🧪', cost: { ice: 2, oxygen: 2 }, fp: 1.6, make: () => makeRig('lumin', 'tank'), where: ['blue'], mat: ['lumin', 0.25], e: -1, desc: '从蓝眼泪海水里提取 荧光素 0.25/秒 · 耗能 1⚡/秒' },
   tower:   { cat: 'fun', name: '观景台',   icon: '🗼', cost: { quartz: 3, lumin: 2 }, fp: 1.9, make: makeTower,  where: ['origin', 'lava', 'rose', 'candy', 'blue'], e: -1, desc: '登高看星星和远处的星球：耗能 1⚡/秒' },
   blimp:   { cat: 'fun', name: '观光飞艇', icon: '🎈', cost: { aerogel: 4, he3: 1 },   fp: 1.9, make: makeBlimp,  where: ['giant'], e: -1, desc: '在云带上空慢慢兜风：耗能 1⚡/秒' },
   slide:   { cat: 'fun', name: '冰滑梯',   icon: '🛝', cost: { ice: 4 },             fp: 2.6, make: makeSlide,  where: ['ice'], e: -0.5, desc: '从冰坡上一路滑下来：耗能 0.5⚡/秒' },
@@ -3004,12 +3004,12 @@ const B = {
   corelift:{ cat: 'travel', name: '地心电梯', icon: '🛗', cost: { wood: 4, quartz: 4 }, fp: 1.6, make: makeCoreLift, where: ['origin'], e: -1, desc: '一路穿过地壳，直达起源星空心的地心世界 · 耗能 1⚡/秒 · 不选工具时点它就能坐下去' },
   pod:     { cat: 'live', name: '海底住宅舱', icon: '🫧', cost: { ice: 3, quartz: 1, food: 2, oxygen: 2 }, fp: 1.9, make: makePod,     where: ['under'], e: -0.5, desc: '海底的家：耗能 0.5⚡/秒' },
   ventgen: { cat: 'power', name: '热泉发电站', icon: '🌋', cost: { lithium: 2, quartz: 2 }, fp: 1.5, make: makeVentGen, where: ['under'], e: 5, desc: '必须建在热泉喷口旁边：5⚡/秒，不分昼夜' },
-  farm:    { cat: 'mine', name: '水母牧场',   icon: '🪼', cost: { ice: 2, oxygen: 1 }, fp: 1.9, make: makeFarm,    where: ['under'], mat: ['lumin', 0.15], e: -0.5, desc: '养殖发光水母，产出 ✨荧光素 0.15/秒 · 耗能 0.5⚡/秒' },
+  farm:    { cat: 'mine', name: '水母牧场',   icon: '🪼', cost: { ice: 2, oxygen: 1 }, fp: 1.9, make: makeFarm,    where: ['under'], mat: ['lumin', 0.15], e: -0.5, desc: '养殖发光水母，产出 荧光素 0.15/秒 · 耗能 0.5⚡/秒' },
   diner:   { cat: 'fun', name: '海底餐厅',   icon: '🍽️', cost: { ice: 2, wood: 2, lumin: 2 }, fp: 2.3, make: makeDiner, where: ['under'], e: -1.5, desc: '看着水母吃晚餐：耗能 1.5⚡/秒' },
-  restaurant:{ cat: 'life', name: '餐厅', icon: '🍜', cost: { wood: 3, quartz: 2 }, fp: 1.8, make: makeRestaurant, where: ['origin', 'lava', 'rose', 'candy', 'giant', 'ice', 'blue'], use: ['food', 0.08], e: -0.5, desc: '每秒吃掉 🍎0.08 · 耗能 0.5⚡/秒（没食物就关门）' },
+  restaurant:{ cat: 'life', name: '餐厅', icon: '🍜', cost: { wood: 3, quartz: 2 }, fp: 1.8, make: makeRestaurant, where: ['origin', 'lava', 'rose', 'candy', 'giant', 'ice', 'blue'], use: ['food', 0.08], e: -0.5, desc: '每秒吃掉 食物 0.08 · 耗能 0.5⚡/秒（没食物就关门）' },
   market:  { cat: 'life', name: '集市', icon: '🛒', cost: { wood: 4, food: 3 }, fp: 1.8, make: makeMarket, where: ['origin', 'rose', 'lava', 'candy'], desc: '热闹的小摊：不耗能' },
   lamp:    { cat: 'deco', deco: true, name: '荧光路灯', icon: '💡', cost: { lumin: 1, quartz: 1 }, fp: 0.7, make: makeLamp, where: ALL, desc: '用荧光素做的路灯，夜里发出柔和的蓝光' },
-  greenhouse:{ cat: 'mine', name: '温室', icon: '🥬', cost: { quartz: 3, aerogel: 2 }, fp: 1.8, make: makeGreenhouse, where: ['candy', 'giant', 'ice', 'blue', 'lava'], mat: ['food', 0.15], e: -1.5, desc: '在外星种菜：产出 🍎食物 0.15/秒 · 耗能 1.5⚡/秒' },
+  greenhouse:{ cat: 'mine', name: '温室', icon: '🥬', cost: { quartz: 3, aerogel: 2 }, fp: 1.8, make: makeGreenhouse, where: ['candy', 'giant', 'ice', 'blue', 'lava'], mat: ['food', 0.15], e: -1.5, desc: '在外星种菜：产出 食物 0.15/秒 · 耗能 1.5⚡/秒' },
   ferris:  { cat: 'fun', name: '摩天轮', icon: '🎡', cost: { wood: 4, quartz: 3, lumin: 1 }, fp: 2.2, make: makeFerris, where: ['origin', 'rose', 'candy'], e: -1, desc: '转一圈能看到整颗星球：耗能 1⚡/秒' },
   hotspring:{ cat: 'fun', name: '地热温泉', icon: '♨️', cost: { quartz: 3, lithium: 1 }, fp: 1.8, make: makeHotSpring, where: ['lava', 'blue'], desc: '借地热泡温泉：不耗能' },
   garden:  { cat: 'fun', name: '紫花园', icon: '🌺', cost: { wood: 2, oxygen: 1 }, fp: 1.6, make: makeGarden, where: ['rose', 'origin'], desc: '小路、花坛和玫瑰拱门，坐在长椅上发会儿呆：不耗能' },
@@ -3097,7 +3097,7 @@ for (const k in B) { const b = B[k];
   if (b.cost && b.deco) b.base = null;   // decorations keep their small fixed price
   else if (b.cost) { b.base = {}; const pace = (TIER[k] || 1) >= 2 ? 2 : 1.2; for (const m in b.cost) b.base[m] = b.cost[m] * 10 * (TIER[k] || 1) * PRICE(k) * pace; }
   if (b.mat) { const o = b.mat[1], n = +(o * RATE).toFixed(2); b.desc = b.desc.replace(o + '/秒', n + '/秒'); b.mat[1] = n; }
-  if (b.use) { const o = b.use[1], n = +(o * RATE).toFixed(2); b.desc = b.desc.replace(MAT[b.use[0]].icon + o, MAT[b.use[0]].icon + n); b.use[1] = n; } }
+  if (b.use) { const o = b.use[1], n = +(o * RATE).toFixed(2); b.desc = b.desc.replace(MAT[b.use[0]].name + ' ' + o, MAT[b.use[0]].name + ' ' + n); b.use[1] = n; } }
 // v5.12 balance (playtests/09): homes on every world need only local stuff + food; the ways down to 冰下海 / 地心 and the
 // buildings friends do things in are a 2–3-visit goal, not a weeks-long grind. Long-term pieces (摩天轮/火箭/虫洞门/聚变) unchanged.
 const BASE_FIX = { igloo: { ice: 35, food: 25 }, gelhut: { aerogel: 35, food: 25 }, market: { wood: 35, food: 25 },
@@ -3110,7 +3110,7 @@ function recalcCosts() {   // +30% for every copy already built (anywhere), up t
     b.cost = {}; for (const m in b.base) b.cost[m] = Math.round(b.base[m] * f / 5) * 5; }
 }
 recalcCosts(); setInterval(recalcCosts, 500);
-const costStr = c => c ? Object.entries(c).map(([k, n]) => MAT[k].icon + n).join(' ') : '返还½';
+const costStr = c => c ? Object.entries(c).map(([k, n]) => MAT[k].name + ' ' + n).join(' ') : '返还½';
 function lacking(type) { const c = B[type].cost || {}; return Object.entries(c).filter(([k, n]) => (state.mat[k] || 0) < n).map(([k, n]) => [k, n - Math.floor(state.mat[k] || 0)]); }
 // what pulling one down gives back: half of what the most recent copy cost (the price before it was built, not the higher price of the next one)
 function refundOf(type) { const b = B[type]; if (!b || !b.base) return {}; const n = Math.max(1, autoCount(type)), f = Math.min(3, 1 + 0.3 * (n - 1)), r = {};
@@ -7096,7 +7096,7 @@ function tapNode(x, y) {
     const [u, w] = basis(n.d); for (let k = 0; k < 8; k++) { const d = offsetDir(n.d, u, w, 1.6, k * 0.785); if (walkable(d)) { const q = _q.setFromUnitVectors(P.pos, d); P.camF.applyQuaternion(q); P.facing.applyQuaternion(q); P.pos.copy(d); break; } } }
   const got = 8 + ((Math.random() * 5) | 0); state.mat[n.mat] = (state.mat[n.mat] || 0) + got; sfx('mine'); qEv('mine', n.mat);
   n.alive = false; n.until = Date.now() + REGROW_MS; NODE_TAKEN[nodeKey(PL.id, n.d)] = n.until; saveTaken(); n.g.visible = false;
-  toast(`⛏️ +${got} ${MAT[n.mat].icon}${MAT[n.mat].name} · 这里 30 分钟后会再长出来`, 1800); refreshTools(); if (state.tool) showTip(state.tool);
+  toast(`⛏️ +${got} ${MAT[n.mat].name} · 这里 30 分钟后会再长出来`, 1800); refreshTools(); if (state.tool) showTip(state.tool);
   return true;
 }
 // blue tears: drifting clouds of glowing plankton just under the water surface
@@ -8154,7 +8154,7 @@ const SHORT = {
   lava: '离恒星最近的熔岩世界，流淌着粉色的熔岩。一面永远白天，一面永远黑夜。\n☀️ 太阳能 ×6.25 · ♨️ 地热很旺',
   rose: '紫色植物覆盖的星球，常年飘着白云，天上有两颗小卫星。\n💨 茂盛的植物让空气里充满氧气，没有空气的星球都靠这里供氧。\n💧 海水里的重水是聚变电站的燃料。\n☀️ 太阳能 ×1.2',
   candy: '浓密的粉色云海包围着一座座棉花糖般的浮岛，云鲸在云里游。\n☁️ 浓密的大气可以做成气凝胶：最轻的固体，又轻又保暖。\n☀️ 太阳能只有 35%',
-  giant: '没有地面的气态巨行星。坐在玻璃球里，在彩色云顶上滚来滚去吧。\n⚛️ 氦-3 采集站发电最多',
+  giant: '没有地面的气态巨行星。坐在玻璃球里，在彩色云顶上滚来滚去吧。\n氦-3 采集站发电最多',
   ice: '霓环星的冰卫星，天上挂着极光和巨大的霓环星。冰壳下面藏着一片发光的海洋：建一座冰下电梯，就能坐下去看看。\n♨️ 地热不错 · ☀️ 太阳能很弱',
   blue: '霓环星的另一颗卫星。黑色岩石的裂缝里是会发蓝光的“蓝眼泪”海水，晚上最美。\n♨️ 地热 ×5',
 };
@@ -8166,7 +8166,7 @@ const INTRO = {
   lava: { d: '离恒星最近的熔岩世界，流淌着粉色的熔岩。一面永远白天，一面永远黑夜。', en: ['☀️ 太阳能 ×6.25', '♨️ 地热很旺'], tips: [] },
   rose: { d: '紫色植物覆盖的星球，常年飘着白云，天上有两颗小卫星。茂盛的植物让空气充满氧气，没有空气的星球都靠这里供氧；海水里的重水是聚变电站的燃料。', en: ['☀️ 太阳能 ×1.2'], tips: [] },
   candy: { d: '浓密的粉色云海包围着棉花糖般的浮岛，云鲸在云里游。浓密的大气能做成气凝胶：最轻的固体，又轻又保暖。', en: ['☀️ 太阳能只有 35%'], tips: [['⚠️', '']] },
-  giant: { d: '没有地面的气态巨行星。坐在玻璃球里，在彩色云顶上滚来滚去吧。', en: ['⚛️ 氦-3 采集站发电最多'], tips: [] },
+  giant: { d: '没有地面的气态巨行星。坐在玻璃球里，在彩色云顶上滚来滚去吧。', en: ['氦-3 采集站发电最多'], tips: [] },
   ice: { d: '霓环星的冰卫星，天上挂着极光和巨大的霓环星。冰壳下面藏着一片发光的海洋：建一座冰下电梯，就能坐下去看看。', en: ['♨️ 地热不错', '☀️ 太阳能很弱'], tips: [] },
   blue: { d: '霓环星的另一颗卫星。黑色岩石的裂缝里是会发蓝光的"蓝眼泪"海水，晚上最美。', en: ['♨️ 地热 ×5'], tips: [] },
 };
@@ -8226,9 +8226,18 @@ function renderMats(S, OUT, keys, pad) {
     if (o.userData.orb) { o.userData.orb.visible = false; bb.makeEmpty(); o.traverse(m => { if (!m.isMesh || !m.geometry) return; for (let q = m; q; q = q.parent) if (!q.visible) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); bb.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); }); }   /* the circling motes read as specks at icon size */
     const sz = bb.getSize(new V3()), c = bb.getCenter(new V3()), r = Math.max(sz.x, sz.y, sz.z) * (pad || 0.58);
     const dist = r / Math.tan(cam.fov * Math.PI / 360); cam.position.set(c.x + dist * 0.55, c.y + dist * 0.42, c.z + dist * 0.72); cam.lookAt(c);
-    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, S, S, px); renderer.setRenderTarget(null);
-    for (let yy = 0; yy < S; yy++) id.data.set(px.subarray((S - 1 - yy) * S * 4, (S - yy) * S * 4), yy * S * 4);   // flip rows
-    x.clearRect(0, 0, S, S); x.putImageData(id, 0, 0); sc.remove(o);
+    const dc = renderer.domElement;
+    if (dc.width >= S && dc.height >= S) {   /* draw it into a corner of the game canvas and copy it straight off, the same way a photo is taken: on phones the off-screen read-back came out with only the flat glow on the ground (lithium, aerogel) */
+      const pr = renderer.getPixelRatio(), sv = renderer.getViewport(new THREE.Vector4());
+      renderer.setRenderTarget(null); renderer.setScissorTest(true); renderer.setScissor(0, 0, S / pr, S / pr); renderer.setViewport(0, 0, S / pr, S / pr);
+      renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam);
+      x.clearRect(0, 0, S, S); x.drawImage(dc, 0, dc.height - S, S, S, 0, 0, S, S);
+      renderer.setScissorTest(false); renderer.setViewport(sv); const d0 = x.getImageData(0, 0, S, S); id.data.set(d0.data);
+    } else {
+      renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, S, S, px); renderer.setRenderTarget(null);
+      for (let yy = 0; yy < S; yy++) id.data.set(px.subarray((S - 1 - yy) * S * 4, (S - yy) * S * 4), yy * S * 4);   // flip rows
+      x.clearRect(0, 0, S, S); x.putImageData(id, 0, 0); }
+    sc.remove(o);
     /* a picture with only a flat smear in it (on a phone the lithium crystals once came out missing, leaving just their glow on the ground): don't keep it, try again next time */
     { let x0 = S, x1 = 0, y0 = S, y1 = 0; for (let yy = 0; yy < S; yy += 3) for (let xx = 0; xx < S; xx += 3) if (id.data[(yy * S + xx) * 4 + 3] > 120) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
       if (x1 <= x0 || (y1 - y0) < (x1 - x0) * 0.3) continue; }
@@ -8236,14 +8245,14 @@ function renderMats(S, OUT, keys, pad) {
   } catch (e) { ANIM_SINK = sink; renderer.setRenderTarget(null); } }
   renderer.setClearColor(cc, ca); rt.dispose();
 }
-const matIco = (k, cls) => { buildMatIcons(); return MAT_IMG[k] ? `<img class="mIco${cls ? ' ' + cls : ''}" src="${MAT_IMG[k]}" alt="${MAT[k].name}">` : MAT[k].icon; };
+const matIco = (k, cls) => { buildMatIcons(); return MAT_IMG[k] ? `<img class="mIco${cls ? ' ' + cls : ''}" src="${MAT_IMG[k]}" alt="${MAT[k].name}">` : ''; };   /* (every use already writes the name beside it) */
 // 🎀 a little poster for each thing you can pick up: its own colours, a burst of rays, confetti, a stitched border and a name ribbon.
 // The journal pins it in where a photo would go (a snapshot of a pick-up only ever showed the empty spot). 960×720, so it stays sharp.
 const MAT_POSTER = {};
 function matPoster(k) {
   if (MAT_POSTER[k]) return Promise.resolve(MAT_POSTER[k]);
   let hi = matHi(k), stand = false;
-  if (!hi) { stand = true; const c = document.createElement('canvas'); c.width = c.height = 400; const g = c.getContext('2d'); g.font = '300px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(MAT[k].icon, 200, 215); hi = c.toDataURL('image/png'); }   /* no 3D picture yet: its icon stands in, and isn't kept */
+  if (!hi) { stand = true; const c = document.createElement('canvas'); c.width = c.height = 400; const g = c.getContext('2d'); g.font = 'bold 110px sans-serif'; g.fillStyle = '#5a5060'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(MAT[k].name, 200, 205); hi = c.toDataURL('image/png'); }   /* no 3D picture yet: its icon stands in, and isn't kept */
   return (MAT_POSTER['_p' + k] = MAT_POSTER['_p' + k] || new Promise(res => {
     const img = new Image(); img.onload = async () => {
       try { await document.fonts.load('64px "ZCOOL KuaiLe"'); } catch (e) {}
@@ -8416,7 +8425,8 @@ async function showDex(tab) { questGifts();
     // Each card shows what to do and an empty photo corner until it's done; then it turns into a little diary page.
     // They come in up to three carousels; one that's all done drops below the rest. Each opens on its next card.
     const parts = partsOf(g), items = DEX.filter(e => parts.includes(e[0]));
-    const mine = QUESTS.map((q, i) => [q, i]).filter(([q]) => !q[3].gone && parts.includes(questPl(q)));
+    const qRank = q => q[3].go ? 0 : q[3].mine ? 1 : 2;   /* arriving, then picking something up, come first on every world (user) */
+    const mine = QUESTS.map((q, i) => [q, i]).filter(([q]) => !q[3].gone && parts.includes(questPl(q))).sort((a, b) => qRank(a[0]) - qRank(b[0]) || a[1] - b[1]);
     const nextQ = mine.find(([, i]) => !QST.done.includes(i));   /* the suggestion to do next on this world */
     const qFor = {}; for (const [q, i] of mine) { const tg = questTarget(q); if (tg && !qFor[tg[1]]) qFor[tg[1]] = [q, i]; }   /* a step that lights an entry becomes that entry's card */
     const wk = t => { const d = new Date(t); return `${d.getMonth() + 1}月${d.getDate()}日 · 星期${'日一二三四五六'[d.getDay()]}`; };
@@ -9616,7 +9626,7 @@ function tapStation(x, y) {
   if (STN.all && !tool) { if (p.b) { stnBeam((p.b.bay + 0.5) / STN_BAYS * Math.PI * 2, 0.6); useModule(p.b); } else stnBeam(p.th, p.x); return; }
   if (tool === 'remove') { if (!p.b) { toast('点一个舱段来拆除'); return; } toast(`🧹 拆除了${B[p.b.type].name}，返还一半材料`); stnGroup.remove(p.b.obj); pay(p.b.type, 1); built.splice(built.indexOf(p.b), 1); refreshTools(); return; }
   if (tool) { const bay = p.b ? p.b.bay : nearestBay(p.th); if (stnBuilt().some(b => b.bay === bay)) { toast('⚠️ 这个舱位已经有舱段了，换一个空舱位'); return; }
-    const miss = lacking(tool); if (miss.length) { toast('还差 ' + miss.map(([m, n]) => MAT[m].icon + n).join(' ')); return; } if (atCap(tool)) { toast(capMsg(tool)); return; }
+    const miss = lacking(tool); if (miss.length) { toast('还差 ' + miss.map(([m, n]) => MAT[m].name + ' ' + n).join(' ')); return; } if (atCap(tool)) { toast(capMsg(tool)); return; }
     addStation(tool, bay, false); selectTool(null); sfx('build'); qEv('build', tool); toast(`${B[tool].icon} ${B[tool].name}建好了！点它就能使用`, 2200); refreshTools(); return; }
   if (p.b) { useModule(p.b); return; }
   if (!STN.all && !STN.view) { STN.goto = { th: p.th, x: clamp(p.x, -W2() + 0.55, W2() - 1.15) }; STN.sit = null; sfx('tap'); }   /* tap the floor to walk there, like on a world (Dot tour S-B02) */
@@ -10179,7 +10189,7 @@ function demolish(b) {
   if (b.pl === 'under') { U.group.remove(b.obj); pay(b.type, 1); built.splice(built.indexOf(b), 1); }
   else if (b.pl === 'core') { coreGroup.remove(b.obj); pay(b.type, 1); built.splice(built.indexOf(b), 1); }
   else removeBuilding(b);
-  sfx('tap'); toast(`🧹 拆除了${B[b.type].name}` + (Object.keys(back).length ? '，返还 ' + Object.entries(back).map(([m, n]) => MAT[m].icon + n).join(' ') : '')); refreshTools(); if (typeof saveGame === 'function') saveGame();
+  sfx('tap'); toast(`🧹 拆除了${B[b.type].name}` + (Object.keys(back).length ? '，返还 ' + Object.entries(back).map(([m, n]) => MAT[m].name + ' ' + n).join(' ') : '')); refreshTools(); if (typeof saveGame === 'function') saveGame();
 }
 // exactly what pulling it down gives back (the same sums pay() will add)
 function refundHTML(k) { const rows = Object.entries(refundOf(k));
@@ -10235,7 +10245,7 @@ function showTip(k, need) {
   tip.classList.remove('rmTip'); if (!miss.length) { tip.innerHTML = `${B[k].icon} <b>${B[k].name}</b> · 点击空地建造`; return; }
   const [mk, n] = miss[0], src = MAT[mk].pl;
   const srcs = [...new Set(miss.map(([m]) => MAT[m].pl))].map(p => PLANETS[p].icon + PLANETS[p].name).join('、');
-  tip.innerHTML = `${B[k].icon} ${B[k].name} 需要 ${Object.entries(B[k].cost).map(([m, c]) => MAT[m].icon + MAT[m].name + '×' + c).join('、')}<br>还缺 ${miss.map(([m, c]) => MAT[m].icon + '×' + c).join(' ')} · 去${srcs}开采`;
+  tip.innerHTML = `${B[k].icon} ${B[k].name} 需要 ${Object.entries(B[k].cost).map(([m, c]) => MAT[m].name + '×' + c).join('、')}<br>还缺 ${miss.map(([m, c]) => MAT[m].name + '×' + c).join(' ')} · 去${srcs}开采`;
   if (src !== PL.id && !state.under) { const bt = document.createElement('button'); bt.textContent = '🚀 前往'; bt.onclick = e => { e.stopPropagation(); selectTool(null); travel(src); }; tip.appendChild(bt); tip.classList.add('act'); }
 }
 const AREA = () => state.under ? (U.kind === 'core' ? 'core' : U.kind === 'station' ? 'station' : 'under') : PL.id;
@@ -10578,11 +10588,11 @@ function questTarget(q) {   /* the 图鉴 entry this step lights up, if there is
   if (f.bk && !f.vis) return DEXMAP[`b:${pl}:${f.bk}`] || DEXMAP[`b:origin:${f.bk}`] || null; return null; }
 const QUESTS = [
   // [icon, suggestion, how, progress() → [have, need], small gift, keepsake caption] — shown two or three at a time, roughly in this order
-  ['🪵', '采一些木材', '起源星上发光的木头矿点，走近点一下', qMine('wood'), { quartz: 10 }, '第一次采集'],
+  ['⛏️', '采一些木材', '起源星上发光的木头矿点，走近点一下', qMine('wood'), { quartz: 10 }, '第一次采集'],
   ['☀️', '亲手建一座太阳能板', '建造 → 能源 → 太阳能板，再点地面', qB('solar'), { quartz: 10 }, '我的第一块太阳能板'],
   ['🧑', '拍下一位起源星居民', '走近一位散步的居民，点「拍照」', qDex('human'), { wood: 10 }, '邻居你好'],
-  ['🔷', '采一些石英', '找找发光的蓝色石英矿点', qMine('quartz'), { wood: 10 }, '亮晶晶的石英'],
-  ['🍎', '摇一摇果树', '起源星上挂着果子的树，走到树旁点一下就能摘', qMine('food'), { wood: 10 }, '摘果子'],
+  ['⛏️', '采一些石英', '找找发光的蓝色石英矿点', qMine('quartz'), { wood: 10 }, '亮晶晶的石英'],
+  ['🧺', '摇一摇果树', '起源星上挂着果子的树，走到树旁点一下就能摘', qMine('food'), { wood: 10 }, '摘果子'],
   ['🌲', '建一座伐木场', '建造 → 能源 → 伐木场，会慢慢自己产木材', qB('lumber'), { quartz: 10 }, '伐木场开工'],
   ['🍎', '种一片果园', '建造 → 能源 → 果园', qB('orchard'), { wood: 10 }, '果园结果了'],
   ['🏠', '盖一座小房子', '建造 → 生活 → 住宅', qB('house'), { wood: 15, food: 5 }, '新家落成'],
@@ -10591,18 +10601,18 @@ const QUESTS = [
   ['👤', '换一个新造型', '点左上角「形象」，试试别的发型或颜色', () => [QST.st.look, 1], { food: 10 }, '新造型'],
   ['🚀', '去熔岩星看看', '点右上角「星系」，再点熔岩星', qW('lava'), { food: 10 }, '初到熔岩星'],
   ['🐌', '拍下一只晶壳蜗牛', '熔岩星上背着水晶壳的小蜗牛', qDex('snail'), { lithium: 10 }, '慢吞吞的蜗牛'],
-  ['🔋', '采一点锂晶石', '熔岩星的发光矿点里有锂晶石', qMine('lithium'), { quartz: 10 }, '捡到了锂晶石'],
+  ['⛏️', '采一点锂晶石', '熔岩星的发光矿点里有锂晶石', qMine('lithium'), { quartz: 10 }, '捡到了锂晶石'],
   ['⛏️', '建一座锂矿场', '在熔岩星：建造 → 能源 → 锂矿场', qB('lithmine'), { wood: 15 }, '锂矿场转起来了'],
   ['🌋', '建一座热能站', '建造 → 能源 → 热能站（熔岩星的地热最旺）', qB('geo'), { quartz: 15 }, '热能站开始发光了'],
   ['♨️', '在熔岩星修一座温泉', '建造 → 观光 → 温泉，看看谁会来泡', qOn('lava', 'hotspring'), { lithium: 10 }, '熔岩边的温泉'],
   ['🌸', '去蔷薇星散散步', '那里的空气可以呼吸，可以不穿宇航服', qW('rose'), { food: 10 }, '蔷薇星的午后'],
   ['🦌', '拍下一只灯笼鹿', '蔷薇星上头顶小灯笼的鹿', qDex('deer'), { oxygen: 10 }, '灯笼鹿'],
-  ['💨', '采一些氧气', '蔷薇星的发光矿点', qMine('oxygen'), { food: 10 }, '深呼吸'],
+  ['⛏️', '采一些氧气', '蔷薇星的发光矿点', qMine('oxygen'), { food: 10 }, '深呼吸'],
   ['🌺', '在蔷薇星种一座花园', '建造 → 观光 → 花园', qOn('rose', 'garden'), { oxygen: 10 }, '花园开花了'],
   ['🚀', '在蔷薇星建一枚火箭，接一位新邻居', '建造 → 旅行 → 火箭', qOn('rose', 'rocket'), { food: 15 }, '新邻居到了'],
   ['🍭', '去棉云星看看', '星系视角里点棉云星', qW('candy'), { food: 10 }, '棉花糖一样的星球'],
   ['🐋', '拍下一头云鲸', '云鲸在棉花云海上慢慢游', qDex('whale'), { aerogel: 10 }, '和云鲸打招呼'],
-  ['☁️', '采一些气凝胶', '棉云星的发光矿点', qMine('aerogel'), { wood: 10 }, '轻飘飘的气凝胶'],
+  ['⛏️', '采一些气凝胶', '棉云星的发光矿点', qMine('aerogel'), { wood: 10 }, '轻飘飘的气凝胶'],
   ['🏡', '在棉云星盖一座气凝胶小屋', '建造 → 生活 → 气凝胶轻屋', qOn('candy', 'gelhut'), { aerogel: 10 }, '云上的小屋'],
   ['❄️', '去冰卫星看看', '星系视角里点冰卫星', qW('ice'), { food: 10 }, '冰卫星的夜空'],
   ['⛄', '拍下一个小雪人', '冰原上圆滚滚的小雪人', qDex('snowman'), { ice: 10 }, '小雪人'],
@@ -10612,10 +10622,10 @@ const QUESTS = [
   ['🫧', '在海底盖一座住宅舱', '在冰下海洋：建造 → 生活 → 海底住宅舱', qB('pod'), { ice: 15 }, '海底的家'],
   ['🪐', '去霓环星滚一圈', '坐着玻璃球在云顶上走走', qW('giant'), { he3: 10 }, '在云顶上打滚'],
   ['🪼', '拍下一只天空水母', '霓环星的云上飘着水母', qDex('skyjelly'), { he3: 10 }, '天空水母'],
-  ['⚛️', '采一些氦-3', '霓环星的发光矿点', qMine('he3'), { aerogel: 10 }, '氦-3'],
+  ['⛏️', '采一些氦-3', '霓环星的发光矿点', qMine('he3'), { aerogel: 10 }, '氦-3'],
   ['💧', '去蓝泪星看荧光的海', '那里的海水会发出蓝色的光', qW('blue'), { lumin: 10 }, '蓝泪星的夜'],
   ['💙', '拍下蓝眼泪', '蓝泪星海里成片的荧光', qDex('bluetears'), { lumin: 10 }, '蓝眼泪'],
-  ['✨', '采一些荧光素', '蓝泪星的发光矿点', qMine('lumin'), { ice: 10 }, '会发光的荧光素'],
+  ['⛏️', '采一些荧光素', '蓝泪星的发光矿点', qMine('lumin'), { ice: 10 }, '会发光的荧光素'],
   ['💡', '点一盏荧光路灯', '建造 → 装饰 → 荧光路灯', qB('lamp'), { lumin: 10 }, '夜里的小灯'],
   ['🎡', '建一座摩天轮', '建造 → 观光 → 摩天轮', qB('ferris'), { wood: 20 }, '摩天轮转起来了'],
   ['📖', '（已取消）', '', qTag(() => [0, 1], { gone: 1 }), {}, '手帐越来越厚了'],   // retired, but kept in its place: saved progress refers to steps by position
@@ -10624,6 +10634,7 @@ const QUESTS = [
   ['🛤️', '画一条小路', '建造 → 🛤️ 小路，手指在地上画一笔', qTag(() => [Object.values(PATHS).some(l => (l || []).some(s => !s.e && s.p && s.p.length > 2)) ? 1 : 0, 1], { pl: 'origin', row: 'bld' }), { wood: 10 }, '我画的小路'],
   ['🌍', '在起源星落脚', '你的旅行从这里开始', qW('origin'), { food: 10 }, '起源星的第一天'],   // v5.31: starting on 起源星 gets its first-visit photo too (appended: saved progress keeps indices)
   ['🛰️', '登上太空站', '星系视角里点太空站', qTag(() => [QST.st.worlds.station ? 1 : 0, 1], { pl: 'station', go: 1 }), { food: 10 }, '太空站的第一站'],   // v5.33: the station's own first-visit photo, like every world's
+  ['⛏️', '采一些水冰', '冰卫星的发光矿点', qMine('ice'), { ice: 10 }, '冰卫星的水冰'],   // v5.58: every world's journal starts with a pick-up
 ];
 function qEv(k, v) {   // called from the rest of the game when something happens
   const s = QST.st;
@@ -10642,6 +10653,7 @@ function autoBuildSnap(type) { const id = `b:${AREA()}:${type}`; if (!DEXMAP[id]
   setTimeout(() => { if (dexSaved[id] || AREA() !== pl) return;   /* a suggestion step already lit it (with its own photo) */
     dexSaved[id] = { t: Date.now(), img: null, by: 'build' }; saveDex(); updateDexDot();
     keepsake(['🏗️', '', '', Object.assign(() => [1, 1], { bk: type, pl }), {}, `${B[type].name}落成`]); }, 2600); }
+{ const iI = QUESTS.findIndex(q => q[5] === '冰卫星的水冰'); if (iI >= 0 && (QST.st.minedMat || {}).ice && !QST.done.includes(iI)) QST.done.push(iI); }   /* already dug ice before this step existed: no surprise photo */
 for (const [k, w] of [['起源星的第一天', 'origin'], ['太空站的第一站', 'station']]) { const iO = QUESTS.findIndex(q => q[5] === k); if (iO >= 0 && QST.st.worlds[w] && !QST.done.includes(iO)) QST.done.push(iO); }
 let QGIFT = false;
 function questGifts() {   /* every journal gift is the specialty of the world the step belongs to (user, v5.47): same amount, that world's own stuff */
@@ -10652,7 +10664,7 @@ function questClaim(i) { questGifts(); const L = QST.st.claim || [], k = L.index
   for (const [m, n] of Object.entries(q[4])) state.mat[m] = (state.mat[m] || 0) + n; questSave(); try { saveGame(); } catch (e) {} sfx('mine'); toast(`领到了 ${giftStr(q[4])}`, 1800); updateDexDot(); return true; }
 const claimBtn = i => (questGifts(), QST.st.claim || []).includes(i) ? `<b class="dxGo jClaim" data-claim="${i}">领取 ${giftStr(QUESTS[i][4])}</b>` : '';
 function questSave() { if (RESETTING) return; try { localStorage.setItem('xj-quest', JSON.stringify({ v: 2, done: QST.done, st: QST.st })); } catch (e) {} }
-const giftStr = r => Object.entries(r).map(([m, n]) => `${MAT[m].icon}${n}`).join(' ');
+const giftStr = r => Object.entries(r).map(([m, n]) => `${MAT[m].name} ${n}`).join(' ');
 function questCheck(delay) { questGifts();
   QUESTS.forEach((q, i) => { if (q[3].gone) return;
     if (QST.done.includes(i)) return; const [have, need] = q[3](); if (have < need) return;
@@ -10802,9 +10814,9 @@ function startAct(b, a) {
   if ((a === 'lamp' || a === 'pick' || a === 'shop') && !(a !== 'lamp' && now < cd) && startDo(b, a)) return;   /* walk over and do it (29j) */
   if (a === 'lamp') { lampToggle(b); sfx('click'); toast(b.lampOff ? '💡 关灯了' : '💡 灯亮了'); if (!b.lampOff) moodPop('✨'); return; }
   if (a === 'pick') { if (now < cd) { toast(`🧺 刚摘过了，等 ${Math.ceil(cd - now)} 秒再来`); return; } ACT.cool.set(key, now + 60);
-    const n = 2 + (Math.random() * 3 | 0); state.mat.food = (state.mat.food || 0) + n; sfx('build'); toast(`🧺 摘了一些，+${n} 🍎食物`); moodPop('😊'); qEv('visit', b.type); return; }
+    const n = 2 + (Math.random() * 3 | 0); state.mat.food = (state.mat.food || 0) + n; sfx('build'); toast(`🧺 摘了一些，+${n} 食物`); moodPop('😊'); qEv('visit', b.type); return; }
   if (a === 'shop') { if (now < cd) { toast('🛍️ 刚逛过，摊主还在补货'); return; } ACT.cool.set(key, now + 90);
-    const loc = (!state.under && PL_MATS[PL.id] || []).filter(k => MAT[k]), mats = loc.length ? loc : Object.keys(MAT), m = mats[(Math.random() * mats.length) | 0]; /* the stalls sell what this world is known for */ state.mat[m] = (state.mat[m] || 0) + 1; sfx('build'); toast(`🛍️ 逛了一圈，摊主送了你 1 ${MAT[m].icon}${MAT[m].name}${loc.length ? `（${PL.name}特产）` : ''}`); moodPop('🥰'); qEv('visit', b.type); return; }
+    const loc = (!state.under && PL_MATS[PL.id] || []).filter(k => MAT[k]), mats = loc.length ? loc : Object.keys(MAT), m = mats[(Math.random() * mats.length) | 0]; /* the stalls sell what this world is known for */ state.mat[m] = (state.mat[m] || 0) + 1; sfx('build'); toast(`🛍️ 逛了一圈，摊主送了你 1 ${MAT[m].name}${loc.length ? `（${PL.name}特产）` : ''}`); moodPop('🥰'); qEv('visit', b.type); return; }
   if ((a === 'home' || a === 'eat') && !state.under && state.mode === 'walk' && PL.id !== 'giant') { const dp = doorPath(b); if (dp) {
     if (a === 'eat' && b.open === false) { toast('🍎 餐厅没有食材了，能源库里有食物它才会开门'); return; }   // the restaurant itself uses up food while it's open; eating there costs you nothing more
     ACT.cur = { a: 'in', kind: a, b, t: 0, dp, ph: 'go', way: arcTo(b, P.pos, dp.out).concat(dp.via, [dp.front, dp.inner]), seg: 0, dur: a === 'home' ? 3.2 : 4.5, lock: true }; qEv('visit', b.type); return; } }
@@ -11333,7 +11345,7 @@ function faceEachOther(c) { if (c.sub) { c.faceT = 2.5; return; } if (!c.f) { co
   const toMe = P.pos.clone().sub(c.d); toMe.addScaledVector(c.d, -toMe.dot(c.d)); if (toMe.lengthSq() > 1e-10) c.f.copy(toMe.normalize());
   const toC = c.d.clone().sub(P.pos); toC.addScaledVector(P.pos, -toC.dot(P.pos)); if (toC.lengthSq() > 1e-10) P.facing = toC.normalize();
 }
-function giftBack() { const pool = (PL_MATS[PL.id] || ['food']).filter(m => MAT[m]); const m = pool[(Math.random() * pool.length) | 0] || 'food', n = 1 + (Math.random() * 3 | 0); state.mat[m] = (state.mat[m] || 0) + n; return `${MAT[m].icon}${MAT[m].name} +${n}`; }
+function giftBack() { const pool = (PL_MATS[PL.id] || ['food']).filter(m => MAT[m]); const m = pool[(Math.random() * pool.length) | 0] || 'food', n = 1 + (Math.random() * 3 | 0); state.mat[m] = (state.mat[m] || 0) + n; return `${MAT[m].name} +${n}`; }
 // how close counts as "together": a whale is huge and lives out over the cloud sea, so a lot further than for a person
 function socNear(c) { return groupOf(c) === 'whale' ? 7 : c.grp === 'sjelly' ? 7 : 4.5; }
 function doSocial(c, k) {
@@ -11638,8 +11650,8 @@ function showLetters() {
   for (const l of [...LETTERS].reverse()) { const f = FRIENDS[l.fid] || {}, row = document.createElement('div'); row.className = 'frRow letter' + (l.read ? '' : ' new');
     row.innerHTML = `<div class="frAv">${f.pic ? `<img src="${f.pic}" alt="">` : '💌'}</div><div class="frTx"><b>${l.n}${l.read ? '' : ` <span class="newTag">${letDay(l.id) === '今天' ? '新' : '未读'}</span>`} <span class="lDate">${letDay(l.id)}</span></b><small class="lPrev">${l.text}</small></div>`;
     const [m, n] = Object.entries(l.gift)[0], bt = document.createElement(l.got ? 'span' : 'button'); bt.className = l.got ? 'lGot' : 'btnP frGo';   // claimed: just a quiet note of what came with it
-    bt.textContent = l.got ? `收到 ${MAT[m].icon}${MAT[m].name}×${n}` : `收下 ${MAT[m].icon}${n}`;
-    bt.onclick = e => { e.stopPropagation(); if (l.got) return; l.got = true; l.read = true; state.mat[m] = (state.mat[m] || 0) + n; saveLetters(); letterBadge(); toast(`🎁 收下了${l.n}送的 ${MAT[m].icon}${MAT[m].name} ×${n}`); showLetters(); };
+    bt.textContent = l.got ? `收到 ${MAT[m].name}×${n}` : `收下 ${MAT[m].name} ${n}`;
+    bt.onclick = e => { e.stopPropagation(); if (l.got) return; l.got = true; l.read = true; state.mat[m] = (state.mat[m] || 0) + n; saveLetters(); letterBadge(); toast(`🎁 收下了${l.n}送的 ${MAT[m].name} ×${n}`); showLetters(); };
     row.onclick = () => { if (!l.read) { l.read = true; saveLetters(); letterBadge(); } row.classList.toggle('open'); row.classList.remove('new'); const nt = row.querySelector('.newTag'); if (nt) nt.remove(); };
     row.appendChild(bt); list.appendChild(row); row._l = l; }
   /* a short letter you can read whole in the list counts as read once you've seen it there (Dot D5: a read leaf letter came back 未读) */
@@ -11706,7 +11718,7 @@ function makeWish() {
   if (SKYEV.big && SKYEV.wishes === 5 && !SOUV.s_shard) setTimeout(() => gainSouv('s_shard'), 1800);   // the fifth wish of the big shower: a shard falls
   const here = state.under ? null : PL.id, mats = ((here && PL_MATS[here]) || ['quartz', 'wood', 'food']).filter(m => MAT[m]), m = Math.random() < 0.3 ? 'food' : mats[Math.floor(Math.random() * mats.length)], n = 4 + Math.floor(Math.random() * 7);
   state.mat[m] = (state.mat[m] || 0) + n; moodPop('🌠'); sfx('build');
-  toast(`🌠 ${['许愿：以后每天都能看到这么美的星空', '许愿：朋友们都平平安安', '许愿：我的小宇宙越来越热闹', '许愿：明天也是好天气'][SKYEV.wishes % 4]}…\n流星留下了 ${MAT[m].icon}${MAT[m].name} ×${n}（${SKYEV.wishes}/${SKYEV.big ? 5 : 3}）`, 3800);
+  toast(`🌠 ${['许愿：以后每天都能看到这么美的星空', '许愿：朋友们都平平安安', '许愿：我的小宇宙越来越热闹', '许愿：明天也是好天气'][SKYEV.wishes % 4]}…\n流星留下了 ${MAT[m].name} ×${n}（${SKYEV.wishes}/${SKYEV.big ? 5 : 3}）`, 3800);
 }
 // the walking camera never ends up inside a building: if a roof, a wall or a ferris wheel sits between you and the camera, it slides in front of it (and eases back out once clear)
 const _cray = new THREE.Raycaster(), _cdir = new V3(); _cray.camera = camera;   /* sprites (a 💤 bubble over a house) need a camera to be hit-tested; without one three.js throws and the whole frame loop stopped */
@@ -11789,7 +11801,7 @@ function newDay(key) {
 }
 function reqText(q) {
   const P = id => `${PLANETS[id] ? PLANETS[id].icon + ' ' + PLANETS[id].name : ''}`;
-  return { bring: `想要一点 ${MAT[q.m] ? MAT[q.m].icon + MAT[q.m].name : ''} ×${q.amt}`, chat: '想和你聊聊天', eat: '想和你一起去餐厅吃顿饭', ride: '想带你出去兜一圈（一起待 30 秒）',
+  return { bring: `想要一点 ${MAT[q.m] ? MAT[q.m].name : ''} ×${q.amt}`, chat: '想和你聊聊天', eat: '想和你一起去餐厅吃顿饭', ride: '想带你出去兜一圈（一起待 30 秒）',
     photo: `想看一张${P(q.at)}的照片`, deco: `希望${P(q.pl)}多一件装饰` }[q.k] || '';
 }
 function reqHow(q) {
@@ -11814,7 +11826,7 @@ function claimReq(i) {
   const ms = (PL_MATS[q.pl] || []).filter(m => MAT[m] && m !== q.m), m = ms.length ? ms[(Math.random() * ms.length) | 0] : 'food', n = 20 + ((Math.random() * 4) | 0) * 5;
   state.mat[m] = (state.mat[m] || 0) + n;
   LETTERS.push({ id: Date.now(), fid: q.fid, n: q.n, text: THANKS[(Math.random() * THANKS.length) | 0], gift: { [m]: n }, read: false, got: true }); saveLetters(); letterBadge();
-  saveDaily(); moodPop('💝'); sfx('build'); toast(`💝 ${q.n}很开心！谢礼 ${MAT[m].icon}${MAT[m].name} ×${n}，还寄来了一封感谢信`, 3400); renderDay(); dailyDot();
+  saveDaily(); moodPop('💝'); sfx('build'); toast(`💝 ${q.n}很开心！谢礼 ${MAT[m].name} ×${n}，还寄来了一封感谢信`, 3400); renderDay(); dailyDot();
 }
 // ---- photos taken today, by world (for the photo requests) ----
 function dailyPhoto(pl) { if (!DAILY.photos) DAILY.photos = {}; DAILY.photos[pl] = (DAILY.photos[pl] || 0) + 1; saveDaily(); }
@@ -11877,7 +11889,7 @@ function souvPrice(id) {
 function showShop() {
   const el = $('shop'); let h = '<button class="x" id="shopX">✕</button><h3 class="jTitle">🧳 旅行商人</h3><div class="jFoot" style="margin-top:-4px">「我明天会去别的星球。喜欢就带走吧。」</div>';
   for (const id of DAILY.goods || []) { const s = souvOf(id), p = souvPrice(id), got = !!SOUV[id], ok = Object.entries(p).every(([m, n]) => (state.mat[m] || 0) >= n);
-    h += `<div class="shopRow"><span class="shopIc">${s[2]}</span><div class="shopTx"><b>${s[3]}</b><small>${s[4]}</small><small class="shopK">${s[5] === 'deco' ? '🏡 摆件 · 换到后在「建造 → 🎁 纪念品」里摆放' : '🎒 换到后放进「我的 → 背包」'}</small><small class="shopP">${Object.entries(p).map(([m, n]) => `<i class="${(state.mat[m] || 0) >= n ? '' : 'lack'}">${MAT[m].icon}${n}</i>`).join(' ')}</small></div>`
+    h += `<div class="shopRow"><span class="shopIc">${s[2]}</span><div class="shopTx"><b>${s[3]}</b><small>${s[4]}</small><small class="shopK">${s[5] === 'deco' ? '🏡 摆件 · 换到后在「建造 → 🎁 纪念品」里摆放' : '🎒 换到后放进「我的 → 背包」'}</small><small class="shopP">${Object.entries(p).map(([m, n]) => `<i class="${(state.mat[m] || 0) >= n ? '' : 'lack'}">${MAT[m].name} ${n}</i>`).join(' ')}</small></div>`
       + `<button class="btnP" data-id="${id}" ${got || !ok ? 'disabled' : ''}>${got ? (s[5] === 'deco' ? '已换到' : '已在背包') : ok ? '换下' : '材料不够'}</button></div>`; }
   if (!(DAILY.goods || []).length) h += '<div class="jNote">「你已经把我的宝贝都收齐啦！」</div>';
   h += `<div class="jFoot">能穿、能拿的放进「🧸 我的 → 🎒 背包」；摆件在「建造 → 🎁 纪念品」里，摆放不用再花材料</div>`;
@@ -12129,7 +12141,7 @@ function svTick(dt) {
   if (SVFX.fish) { const F = SVFX.fish; F.t += dt; F.bob.position.copy(F.at).multiplyScalar(R + 0.02 + Math.sin(F.t * 4) * 0.015 - (F.t > F.wait ? 0.05 : 0));
     if (F.t > F.wait + 0.6) { F.bob.parent && F.bob.parent.remove(F.bob); SVFX.fish = null; SVFX.raise = 0.8;
       const fish = { origin: ['小银鱼', '胖胖的鲈鱼', '一只害羞的螃蟹'], lava: ['温泉虾', '红色小鱼'], rose: ['粉色锦鲤', '花瓣鱼'], candy: ['棉花糖鱼', '云朵水母'], giant: ['会发光的环鱼'], ice: ['冰鳕鱼', '小企鹅形状的冰块'], blue: ['夜光小鱼', '蓝眼泪水母'] }[PL.id] || ['一条小鱼'];
-      const n = fish[(Math.random() * fish.length) | 0]; state.mat.food = (state.mat.food || 0) + 2; moodPop('🐟'); sfx('build'); toast(`🎣 钓到了${n}！看了一会儿，又放回去了（🍎 +2）`, 2800); } }
+      const n = fish[(Math.random() * fish.length) | 0]; state.mat.food = (state.mat.food || 0) + 2; moodPop('🐟'); sfx('build'); toast(`🎣 钓到了${n}！看了一会儿，又放回去了（食物 +2）`, 2800); } }
   // the conch: nearby creatures come over to see you
   if (SVFX.conch > 0 && !state.under) { SVFX.conch -= dt;
     for (const a of critters) { if (!a.d || a.inside) continue; const dd = surfDist(a.d, P.pos); if (dd > 15 || dd < 1.8) continue;
@@ -12324,15 +12336,15 @@ function faceB(b) { const f = b.d.clone().sub(P.pos); f.addScaledVector(P.pos, -
 // the little scripts: [time, what happens]; the last one ends it
 function doScript(c) {
   const b = c.b, up = P.pos.clone().normalize(), top = () => { const bb = new THREE.Box3().setFromObject(b.obj), h = bb.getSize(new V3()).length() * 0.3; return b.d.clone().multiplyScalar(R + elevation(b.d) + Math.min(2.2, Math.max(0.6, h))); };
-  if (c.kind === 'pick') { const n = 2 + (Math.random() * 3 | 0); c.reward = () => { ACT.cool.set(b, state.time + 60); state.mat.food = (state.mat.food || 0) + n; return `🧺 摘了一些，+${n} 🍎食物`; };
+  if (c.kind === 'pick') { const n = 2 + (Math.random() * 3 | 0); c.reward = () => { ACT.cool.set(b, state.time + 60); state.mat.food = (state.mat.food || 0) + n; return `🧺 摘了一些，+${n} 食物`; };
     const pop = () => { const from = top().lerp(P.pos.clone().multiplyScalar(P.surf + 1), 0.35), m = makeFruit(b.type), bk = c.basket;
       fxArc(m, from, () => bk ? bk.localToWorld(new V3(0, 0.03, 0)) : handPos(1), up, 0.55, 0.45, () => { if (!bk) return; const at = bk.userData.fruitAt[bk.userData.n % 3]; bk.userData.n++; const f2 = makeFruit(b.type); f2.scale.setScalar(0.75); f2.position.set(at[0], at[1], at[2]); bk.add(f2); sfx('tap'); }); };
     return [[0, () => { faceB(b); c.basket = makeBasket(); holdLeft(c.basket); emote('reach', 1.0); b.rustle = 0.6; sfx('tap'); }], [0.45, pop],
       [1.15, () => { emote('reach', 1.0); b.rustle = 0.6; }], [1.6, pop], [2.15, () => { emote('reach', 0.9); }], [2.5, pop],
       [3.1, () => { emote('hop'); fxSparkles(handPos(-1), up, 5, 0xfff2b0); sfx('build'); actBubble('😊'); toast(c.reward()); c.paid = true; }], [4.4, null]]; }
-  if (c.kind === 'shop') { const mats = Object.keys(MAT), m = mats[(Math.random() * mats.length) | 0]; c.reward = () => { ACT.cool.set(b, state.time + 90); state.mat[m] = (state.mat[m] || 0) + 1; return `🛍️ 逛了一圈，摊主送了你 1 ${MAT[m].icon}${MAT[m].name}`; };
+  if (c.kind === 'shop') { const mats = Object.keys(MAT), m = mats[(Math.random() * mats.length) | 0]; c.reward = () => { ACT.cool.set(b, state.time + 90); state.mat[m] = (state.mat[m] || 0) + 1; return `🛍️ 逛了一圈，摊主送了你 1 ${MAT[m].name}`; };
     return [[0, () => { faceB(b); emote('browse', 2.2); actBubble('👀'); }], [1.3, () => actBubble('✨')],
-      [2.2, () => { emote('reach', 0.9); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTex(MAT[m].icon), transparent: true, depthWrite: false })); sp.scale.setScalar(0.32); sp.renderOrder = 6;
+      [2.2, () => { emote('reach', 0.9); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: (MAT_IMG[m] ? new THREE.TextureLoader().load(MAT_IMG[m]) : emojiTex(MAT[m].name)), transparent: true, depthWrite: false })); sp.scale.setScalar(0.32); sp.renderOrder = 6;
         fxArc(sp, top(), () => handPos(-1), up, 0.7, 0.35, () => { holdLeft(makeBag()); sfx('tap'); }); }],
       [3.05, () => { emote('hop'); actBubble('🥰'); fxSparkles(handPos(-1), up, 4, 0xffd0ec); sfx('build'); toast(c.reward()); c.paid = true; }], [4.3, null]]; }
   if (c.kind === 'lamp') { return [[0, () => { faceB(b); emote('tap', 0.85); }],
@@ -13677,8 +13689,8 @@ const TUT_STEPS = [
   { mode: 'free', text: () => FINE_PTR ? '👀 按住鼠标左右拖动，转一转视角' : '👀 用手指在屏幕右边空白处左右拖动，转一转视角',
     enter: s => { s.f0 = P.camF.clone(); }, done: s => s.f0.angleTo(P.camF) > 0.7 },   /* about 40°: they've felt the camera turn */
   { mode: 'free', skipIf: () => !tutNearNode(),
-    text: s => `⛏️ 地上发光的是${MAT[s.m].icon}${MAT[s.m].name}矿点，走过去点一下就能采集`,
-    enter: s => { const n = tutNearNode(); s.m = n.mat; s.n0 = QST.st.mined; guideTo(() => n.alive ? n.d : null, MAT[n.mat].icon, MAT[n.mat].name + '矿点', { near: 2.5, secs: 600 }); },
+    text: s => `⛏️ 地上发光的是${MAT[s.m].name}矿点，走过去点一下就能采集`,
+    enter: s => { const n = tutNearNode(); s.m = n.mat; s.n0 = QST.st.mined; guideTo(() => n.alive ? n.d : null, '⛏️', MAT[n.mat].name + '矿点', { near: 2.5, secs: 600 }); },
     done: s => QST.st.mined > s.n0, leave: () => guideOff() },
   { mode: 'mask', target: () => tutFab('建造'), text: () => '🏗️ 有了材料就能建东西。点「建造」', done: () => !!buildMenu },
   { mode: 'free', allow: ['placeBar'], quiet: true, cls: 'tutPlace', target: () => document.querySelector('#placeBar .pbYes'),   /* no bubble: the bar above the lamp already says what to do, and the view stays clear */
