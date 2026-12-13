@@ -880,7 +880,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.51</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.52</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -3741,10 +3741,10 @@ function updateDecorAnim(t) { for (const a of DECOR_ANIM) a(t); for (const a of 
 // a rising plume: soft puffs that are born small at the vent, swell, drift and fade, then start again — so it reads as gas, not a solid stack
 /* a puff that fades out toward its rim, like real smoke or steam: plain spheres had hard round edges and read as stacked discs (Dot tour L-V01) */
 function softPuffMat(col) {
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { color: { value: new THREE.Color(col) }, opacity: { value: 0 } },
-    vertexShader: 'varying float vF; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vec3 n = normalize(normalMatrix * normal); vF = abs(dot(n, normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 color; uniform float opacity; varying float vF; void main(){ gl_FragColor = vec4(color, opacity * smoothstep(0.0, 0.75, vF)); }' });
-  Object.defineProperty(m, 'opacity', { get() { return this.uniforms.opacity.value; }, set(v) { if (this.uniforms) this.uniforms.opacity.value = v; }, configurable: true });
+  const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false });
+  m.onBeforeCompile = sh => { sh.vertexShader = 'varying float vF;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vF = abs(dot(normalize(normalMatrix * normal), normalize(-mvPosition.xyz)));');
+    sh.fragmentShader = 'varying float vF;\n' + sh.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.a *= smoothstep(0.0, 0.75, vF);\n#include <fog_fragment>'); };
+  m.customProgramCacheKey = () => 'softPuff';
   return m; }
 function addPlume(g, o) {
   const grp = new THREE.Group(); grp.position.y = o.y; g.add(grp); const puffs = [];
