@@ -882,7 +882,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.61</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.62</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -1014,7 +1014,7 @@ const PLANETS = {
     hemiSky: 0xffe6d0, hemiGnd: 0xf4b08a, hemiInt: 0.62, giantShine: 0.35, nightBody: 'ice', starMin: 0,
     sky: { dayZen: 0x6c66d8, dayMid: 0xd8b0e6, dayHor: 0xffe2c0, dayWarm: 0xfff0dc, duskZen: 0x4a3488, duskMid: 0xff9a9a, duskHor: 0xffb878, nightZen: 0x0c0a26, nightHor: 0x3a2450 },
     bg: [0xf0b8d0, 0x0c0a26, 0xff9a9a], cloud: 0xfff4ea,
-    info: '🪐 霓环星 · 气态巨行星 · 外侧轨道（约 5.2 AU）\n这里没有固体地面。你坐在一颗透明的玻璃球里，在云顶上滚来滚去，像仓鼠球一样，想去哪就往哪滚。\n停下来时，风会推着玻璃球沿着云带慢慢漂；整颗星球自转时，你也跟着一起转。\n这里的建筑也各自罩在漂浮的玻璃泡泡里。大气里有丰富的氦-3 聚变燃料：氦-3 采集站发电很多。\n巨行星自转很快，一天只有约 1 分钟。天文学家萨根还设想过，巨行星大气里也许飘着像水母一样的“漂浮生物”。' },
+    info: '🪐 霓环星 · 气态巨行星 · 外侧轨道（约 5.2 AU）\n这里没有固体地面。你坐在一颗透明的玻璃球里，在云顶上滚来滚去，像仓鼠球一样，想去哪就往哪滚。\n停下来时，风会推着玻璃球沿着云带慢慢漂；整颗星球自转时，你也跟着一起转。\n这里的建筑也各自罩在漂浮的玻璃泡泡里。大气里有丰富的聚变燃料氦-3（聚变氦）：氦-3 采集站发电很多。\n巨行星自转很快，一天只有约 1 分钟。天文学家萨根还设想过，巨行星大气里也许飘着像水母一样的“漂浮生物”。' },
   ice: { haze: 0.06, id: 'ice', name: '冰卫星', icon: '❄️', tag: '霓环星的卫星 · 5.2 AU', landable: true,
     seed: [7.7, 2.2, 5.5], ridge: [1.9, 7.3, 4.4], sea: 0.03, amp: 1.0, liquid: 'ice',
     solar: 0.037, geo: 2.5, locked: false, day: 200, sunScale: 0.22, sunInt: 0.42, sunColor: 0xe6eeff,
@@ -2723,10 +2723,10 @@ const MAT = {
   quartz:  { icon: '🔷', name: '石英砂', pl: 'origin', col: 0x9ad8ff },
   food:    { icon: '🍎', name: '食物',   pl: 'origin', col: 0xff7a6a },
   lithium: { icon: '🔋', name: '锂晶石', pl: 'lava',   col: 0xff6aa8 },
-  oxygen:  { icon: '💨', name: '氧气',   pl: 'rose',   col: 0xbff4ff },
+  oxygen:  { icon: '💨', name: '纯氧',   pl: 'rose',   col: 0xbff4ff },
   deut:    { icon: '💧', name: '重水',   pl: 'rose',   col: 0x5a8cff },
   aerogel: { icon: '☁️', name: '气凝胶', pl: 'candy',  col: 0xd8ecff },
-  he3:     { icon: '⚛️', name: '氦-3',   pl: 'giant',  col: 0xffd27a },
+  he3:     { icon: '⚛️', name: '聚变氦',   pl: 'giant',  col: 0xffd27a },
   ice:     { icon: '🧊', name: '冰',   pl: 'ice',    col: 0x7ad4ff },
   lumin:   { icon: '✨', name: '荧光素', pl: 'blue',   col: 0x3ae0ff },
 };
@@ -2987,15 +2987,15 @@ const B = {
   solar:   { cat: 'power', name: '太阳能板', icon: '🔆', cost: { quartz: 3 },          fp: 1.6, make: makeSolar,   desc: '最多 3⚡/秒 × 当地光照 · 夜里为 0' },
   geo:     { cat: 'power', name: '热能站',   icon: '♨️', cost: { quartz: 2, lithium: 2 }, fp: 1.6, make: makeGeo, where: ['origin', 'lava', 'ice', 'rose', 'candy', 'blue'], desc: '不分昼夜持续发电，地热越旺发电越多' },
   battery: { cat: 'power', name: '储能站',   icon: '🔋', cost: { lithium: 3 },         fp: 1.5, make: makeBattery, desc: '能源上限 +150，帮你撑过夜晚' },
-  fusion:  { cat: 'power', name: '聚变电站', icon: '☢️', cost: { he3: 3, deut: 3, lithium: 2 }, fp: 1.9, make: makeFusion, e: 8, desc: '氦-3 + 重水聚变：8⚡/秒，不分昼夜' },
+  fusion:  { cat: 'power', name: '聚变电站', icon: '☢️', cost: { he3: 3, deut: 3, lithium: 2 }, fp: 1.9, make: makeFusion, e: 8, desc: '聚变氦 + 重水聚变：8⚡/秒，不分昼夜' },
   lumber:  { cat: 'mine', name: '伐木场',   icon: '🪓', cost: { quartz: 2 },          fp: 1.6, make: makeLumber,     where: ['origin'], mat: ['wood', 0.3], e: -1, desc: '自动产出 木材 0.3/秒 · 耗能 1⚡/秒' },
   sandpit: { cat: 'mine', name: '采砂场',   icon: '⛏️', cost: { wood: 3 },            fp: 1.6, make: makeSandpit,  where: ['origin'], mat: ['quartz', 0.3], e: -1, desc: '自动产出 石英砂 0.3/秒 · 耗能 1⚡/秒' },
   lithmine:{ cat: 'mine', name: '锂矿钻机', icon: '⛏️', cost: { quartz: 3, wood: 2 }, fp: 1.6, make: () => makeRig('lithium', 'drill'), where: ['lava'], mat: ['lithium', 0.25], e: -1, desc: '自动产出 锂晶石 0.25/秒 · 耗能 1⚡/秒' },
   orchard: { cat: 'mine', name: '果园',     icon: '🌳', cost: { wood: 3 },           fp: 1.8, make: makeOrchard,    where: ['origin'], mat: ['food', 0.3], e: -0.5, desc: '自动产出 食物 0.3/秒 · 耗能 0.5⚡/秒' },
-  o2tower: { cat: 'mine', name: '氧气收集塔', icon: '💨', cost: { wood: 3, quartz: 2 }, fp: 1.6, make: () => makeRig('oxygen', 'spindle'), where: ['rose'], mat: ['oxygen', 0.3], e: -1, desc: '收集植物释放的 氧气 0.3/秒 · 耗能 1⚡/秒' },
+  o2tower: { cat: 'mine', name: '氧气收集塔', icon: '💨', cost: { wood: 3, quartz: 2 }, fp: 1.6, make: () => makeRig('oxygen', 'spindle'), where: ['rose'], mat: ['oxygen', 0.3], e: -1, desc: '收集植物释放的 纯氧 0.3/秒 · 耗能 1⚡/秒' },
   deutplant:{ cat: 'mine', name: '重水提炼厂', icon: '💧', cost: { quartz: 3, lithium: 1 }, fp: 1.6, make: () => makeRig('deut', 'tank'), where: ['rose'], mat: ['deut', 0.2], e: -1.5, desc: '从海水里提炼 重水（聚变燃料）0.2/秒 · 耗能 1.5⚡/秒' },
   gelworks:{ cat: 'mine', name: '气凝胶工坊', icon: '🏭', cost: { quartz: 2, wood: 2 }, fp: 1.6, make: () => makeRig('aerogel', 'cap'), where: ['candy'], mat: ['aerogel', 0.3], e: -1, desc: '用浓密大气制造 气凝胶 0.3/秒 · 耗能 1⚡/秒' },
-  he3:     { cat: 'mine', name: '氦-3 采集站', icon: '⚛️', cost: { lithium: 2, aerogel: 2 }, fp: 1.9, make: makeHe3, where: ['giant'], mat: ['he3', 0.2], e: -1, desc: '从大气里提取 氦-3 0.2/秒 · 耗能 1⚡/秒' },
+  he3:     { cat: 'mine', name: '聚变氦采集站', icon: '⚛️', cost: { lithium: 2, aerogel: 2 }, fp: 1.9, make: makeHe3, where: ['giant'], mat: ['he3', 0.2], e: -1, desc: '从大气里提取 聚变氦 0.2/秒 · 耗能 1⚡/秒' },
   icedrill:{ cat: 'mine', name: '冰钻',     icon: '🧊', cost: { quartz: 2, lithium: 1 }, fp: 1.6, make: () => makeRig('ice', 'drill'), where: ['ice'], mat: ['ice', 0.3], e: -1, desc: '自动产出 冰 0.3/秒 · 耗能 1⚡/秒' },
   luminex: { cat: 'mine', name: '荧光素提取站', icon: '🧪', cost: { ice: 2, oxygen: 2 }, fp: 1.6, make: () => makeRig('lumin', 'tank'), where: ['blue'], mat: ['lumin', 0.25], e: -1, desc: '从蓝眼泪海水里提取 荧光素 0.25/秒 · 耗能 1⚡/秒' },
   tower:   { cat: 'fun', name: '观景台',   icon: '🗼', cost: { quartz: 3, lumin: 2 }, fp: 1.9, make: makeTower,  where: ['origin', 'lava', 'rose', 'candy', 'blue'], e: -1, desc: '登高看星星和远处的星球：耗能 1⚡/秒' },
@@ -3063,8 +3063,8 @@ const TIER = { fusion: 4, wormhole: 4, ventgen: 3, he3: 3, deutplant: 3, luminex
 for (const k of ['house', 'lumber', 'sandpit', 'orchard', 'restaurant', 'market', 'solar', 'battery', 'ferris', 'garden', 'lamp', 'corelift', 'fence', 'planter', 'bench', 'bush', 'glamp', 'sign', 'mailbox', 'flowers', 'clamp', 'bwall', 'succ', 'mushlamp', 'rosebush', 'pbench', 'lollilamp', 'cfence', 'floss', 'icelamp', 'snowman', 'ifence', 'shelllamp', 'cairn', 'coralpot', 'bublamp', 'cloudseat', 'chime', 'anemone', 'coral', 'kelp', 'glowstone', 'mossrock', 'ferns']) { const f = B[k].make; B[k].make = () => bakeGroup(f()); }
 // ---------- building info, laid out the same way for every building: one short line about it, then tidy rows ----------
 const ABOUT = { house: '温暖的小家，夜里窗户会亮起灯', igloo: '冰卫星上圆圆的家', gelhut: '又轻又保暖的气凝胶小屋', solar: '白天把阳光变成能源', geo: '借星球的地热发电', battery: '把多余的能源存起来，撑过夜晚',
-  fusion: '用氦-3 和重水聚变发电', lumber: '小木棚，慢慢产出木材', sandpit: '从沙里筛出石英', lithmine: '在熔岩边开采锂晶石', orchard: '结满苹果的小果园', o2tower: '收集植物呼出的氧气', deutplant: '从海水里提炼重水',
-  gelworks: '用浓密的大气做气凝胶', he3: '从大气里收集氦-3', icedrill: '钻取冰层里的冰', luminex: '从蓝眼泪海水里提取荧光素', tower: '登高看星星和远处的星球', blimp: '在云带上空慢慢兜风', slide: '从冰坡上一路滑下来',
+  fusion: '用聚变氦和重水聚变发电', lumber: '小木棚，慢慢产出木材', sandpit: '从沙里筛出石英', lithmine: '在熔岩边开采锂晶石', orchard: '结满苹果的小果园', o2tower: '收集植物呼出的氧气', deutplant: '从海水里提炼重水',
+  gelworks: '用浓密的大气做气凝胶', he3: '从大气里收集聚变氦', icedrill: '钻取冰层里的冰', luminex: '从蓝眼泪海水里提取荧光素', tower: '登高看星星和远处的星球', blimp: '在云带上空慢慢兜风', slide: '从冰坡上一路滑下来',
   elevator: '直达冰层下面的海洋', corelift: '穿过地壳，去往空心的地心世界', pod: '海底的家', ventgen: '借海底热泉发电', farm: '养着会发光的水母', diner: '一边吃晚餐一边看水母', restaurant: '热乎乎的小餐馆',
   market: '热闹的水果小摊', stcell: '三根发光的储能罐，每座多存 300 能源', stgreen: '补光灯下的蔬菜架，持续产出食物', stcafe: '坐在窗边喝一杯，看星球经过', stscope: '用大望远镜把经过的星球拉近看', fence: '奶白色的小栅栏', planter: '种满小花的木花箱', bench: '路边歇脚的木长椅', bush: '修剪得圆圆的小灌木', glamp: '夜里自己亮起暖光的小灯', sign: '指路的小木牌', mailbox: '家门口的小邮筒', flowers: '一小丛野花', clamp: '玄武岩墩上的一簇粉色晶体', bwall: '圆润的玄武岩块垒成的矮墙', succ: '粗糙石钵里的一株莲座多肉', mushlamp: '伞盖下面会发光的大蘑菇', rosebush: '开满粉色和紫色玫瑰的圆灌木', pbench: '用两片卷起的大花瓣做成的长凳', lollilamp: '条纹糖棍顶着一颗发光的漩涡棒棒糖', cfence: '软糖顶的柱子', floss: '三团插在纸棍上的棉花糖', icelamp: '冰块雕的灯笼', snowman: '围着毛线围巾的圆滚滚雪人', ifence: '积着雪的冰栏杆', shelllamp: '浮木上的扇贝托着一颗发光的珍珠', cairn: '叠起来的圆石', coralpot: '石钵里的枝状珊瑚', bublamp: '细铜架托着一颗发光的泡泡', cloudseat: '软软的一团云', chime: '弯钩上挂着一串小星星', anemone: '石头上的海葵', coral: '珊瑚粉和橙色的一丛枝状珊瑚', kelp: '几条长长的海带', glowstone: '长着苔藓的立石', mossrock: '戴着苔藓帽子的几块圆石', ferns: '一丛弯弯的蕨叶', lamp: '夜里亮起柔和蓝光的路灯', greenhouse: '在外星种蔬菜', ferris: '转一圈能看到整颗星球', hotspring: '借地热泡个温泉', garden: '小路、花坛和长椅，坐下发会儿呆',
   rocket: '从起源星接来 1 位居民', wormhole: '连通起源星，接来 5 位居民', remove: '拆掉建筑，返还一半材料' };
@@ -5434,7 +5434,7 @@ addVariants('giant', {
   solar: { name: '闪电收集器', icon: '⚡', about: '这里阳光很弱，可风暴里的闪电从不停：浮环托起细杆接住电火花', make: makeStormCatcher },
   battery: { name: '环形电容', icon: '🍩', about: '一只软软的甜甜圈浮筒，中间发光的环带存着电', make: makeRingCap },
   fusion: { name: '聚变浮台', icon: '☢️', about: '四只大气球托起圆台，上面的反应球在里面发光', make: makeGiantFusion },
-  he3: { name: '氦-3 采集站', icon: '⚛️', about: '气球吊着的小舱把软管垂进云里，金色的氦-3 泡泡沿管子升上来', make: makeHe3Scoop },
+  he3: { name: '聚变氦采集站', icon: '⚛️', about: '气球吊着的小舱把软管垂进云里，金色的聚变氦泡泡沿管子升上来', make: makeHe3Scoop },
   restaurant: { name: '云顶茶船', icon: '🫖', about: '一艘小飞艇，吊舱就是茶馆，甲板上挂着一串小灯', make: makeTeaShip },
   lamp: { name: '浮灯', icon: '🏮', about: '一盏会发光的纸灯笼气球，拴着一只小浮子漂在云上', make: makeFloatLamp },
   greenhouse: { name: '浮空温室', icon: '🍓', about: '两只气球吊着的玻璃球花园，里面种着生菜和草莓', make: makeGiantGreenhouse },
@@ -8155,7 +8155,7 @@ const SHORT = {
   lava: '离恒星最近的熔岩世界，流淌着粉色的熔岩。一面永远白天，一面永远黑夜。\n☀️ 太阳能 ×6.25 · ♨️ 地热很旺',
   rose: '紫色植物覆盖的星球，常年飘着白云，天上有两颗小卫星。\n💨 茂盛的植物让空气里充满氧气，没有空气的星球都靠这里供氧。\n💧 海水里的重水是聚变电站的燃料。\n☀️ 太阳能 ×1.2',
   candy: '浓密的粉色云海包围着一座座棉花糖般的浮岛，云鲸在云里游。\n☁️ 浓密的大气可以做成气凝胶：最轻的固体，又轻又保暖。\n☀️ 太阳能只有 35%',
-  giant: '没有地面的气态巨行星。坐在玻璃球里，在彩色云顶上滚来滚去吧。\n氦-3 采集站发电最多',
+  giant: '没有地面的气态巨行星。坐在玻璃球里，在彩色云顶上滚来滚去吧。\n聚变氦采集站发电最多',
   ice: '霓环星的冰卫星，天上挂着极光和巨大的霓环星。冰壳下面藏着一片发光的海洋：建一座冰下电梯，就能坐下去看看。\n♨️ 地热不错 · ☀️ 太阳能很弱',
   blue: '霓环星的另一颗卫星。黑色岩石的裂缝里是会发蓝光的“蓝眼泪”海水，晚上最美。\n♨️ 地热 ×5',
 };
@@ -8167,7 +8167,7 @@ const INTRO = {
   lava: { d: '离恒星最近的熔岩世界，流淌着粉色的熔岩。一面永远白天，一面永远黑夜。', en: ['☀️ 太阳能 ×6.25', '♨️ 地热很旺'], tips: [] },
   rose: { d: '紫色植物覆盖的星球，常年飘着白云，天上有两颗小卫星。茂盛的植物让空气充满氧气，没有空气的星球都靠这里供氧；海水里的重水是聚变电站的燃料。', en: ['☀️ 太阳能 ×1.2'], tips: [] },
   candy: { d: '浓密的粉色云海包围着棉花糖般的浮岛，云鲸在云里游。浓密的大气能做成气凝胶：最轻的固体，又轻又保暖。', en: ['☀️ 太阳能只有 35%'], tips: [] },
-  giant: { d: '没有地面的气态巨行星。坐在玻璃球里，在彩色云顶上滚来滚去吧。', en: ['氦-3 采集站发电最多'], tips: [] },
+  giant: { d: '没有地面的气态巨行星。坐在玻璃球里，在彩色云顶上滚来滚去吧。', en: ['聚变氦采集站发电最多'], tips: [] },
   ice: { d: '霓环星的冰卫星，天上挂着极光和巨大的霓环星。冰壳下面藏着一片发光的海洋：建一座冰下电梯，就能坐下去看看。', en: ['♨️ 地热不错', '☀️ 太阳能很弱'], tips: [] },
   blue: { d: '霓环星的另一颗卫星。黑色岩石的裂缝里是会发蓝光的"蓝眼泪"海水，晚上最美。', en: ['♨️ 地热 ×5'], tips: [] },
 };
@@ -8445,7 +8445,7 @@ async function showDex(tab) { questGifts();
       else pic = `<div class="jcPic wait"><b>${q[0]}</b><span>📷 完成的那一刻会自动拍下来</span></div>`;
       if (done) { const t = (QST.st.doneT && QST.st.doneT[i]) || ((PHOTOS.find(p => p.memo === q[5]) || {}).t), pn = jName(questPl(q));
         const txt = f.mine ? `在${pn}捡到了${MAT[f.mine].name}，小心地收进了背包。` : f.bk && f.vis ? `在${B[f.bk].name}旁边待了一会儿：${q[5]}。` : f.go ? `第一次来到${pn}。${PLANETS[questPl(q)] ? PLANETS[questPl(q)].tag + '。' : ''}` : `${q[5]}。`;
-        body = `<div class="jcT">${q[0]} ${q[5]}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${txt}</p><div class="jcFoot">${claimBtn(i) || `<span class="jGot">✓ 已领取 ${giftStr(q[4])}</span>`}</div>`; }
+        body = `<div class="jcT">${q[0]} ${capT(q[5])}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${txt}</p><div class="jcFoot">${claimBtn(i) || `<span class="jGot">✓ 已领取 ${giftStr(q[4])}</span>`}</div>`; }
       else { const [have, need] = f(); body = `<div class="jcT">${q[0]} ${q[1]}${need > 1 ? ` <em>${Math.min(have, need)}/${need}</em>` : ''}</div><p class="jcHow">${q[2]}</p><div class="jcFoot">奖励：${giftStr(q[4])}${goBtn(stepAct(q, questPl(q), null))}</div>`; }
       return wrap(q[5] + i, done, isNow, pic, body, `data-q="${i}"`); };
     // something to find or build: lit by a photo of it (or by the step that asks for it)
@@ -8509,7 +8509,7 @@ async function showDex(tab) { questGifts();
     $('dexList').querySelectorAll('.jCar').forEach(car => { const cl = car.querySelector('.jClaim'), c = (cl && cl.closest('.jCard')) || car.querySelector('.jCard.now') || car.querySelector('.jCard.todo');   /* a gift waiting to be claimed comes first */ car.scrollLeft = c ? c.offsetLeft - car.offsetLeft - 14 : 0; });   /* each row opens on what's next */
     [...$('dexList').querySelectorAll('.jcPic[data-ph]')].forEach(el => el.onclick = () => { const p = PHOTOS.find(x => String(x.id) === el.dataset.ph); if (p) showPhoto(p.url, `${p.icon || '⭐'} ${p.memo}<br>${jIcon(p.pl)} ${jName(p.pl)} · ${new Date(p.t).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`); });
     $('dexList').querySelectorAll('.pol').forEach(el => el.onclick = () => { const p = PHOTOS.find(x => String(x.id) === el.dataset.id); if (!p) return;
-      showPhoto(p.url, `${p.memo ? `<b>${p.icon || '⭐'} ${p.memo}</b><br>` : ''}${jIcon(p.pl)} ${jName(p.pl)} · ${new Date(p.t).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` + (p.tags && p.tags.length ? '<br><small>' + p.tags.slice(0, 5).map(dexName).join('、') + '</small>' : '')); });
+      showPhoto(p.url, `${p.memo ? `<b>${p.icon || '⭐'} ${capT(p.memo)}</b><br>` : ''}${jIcon(p.pl)} ${jName(p.pl)} · ${new Date(p.t).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` + (p.tags && p.tags.length ? '<br><small>' + p.tags.slice(0, 5).map(dexName).join('、') + '</small>' : '')); });
     placeMarks(); };
   $('dex').style.display = 'block'; draw(pg); $('dex').scrollTop = 0;
   if (tab === 'mem') { const ph = $('dexList').querySelector('.jDay'); if (ph) $('dex').scrollTop = ph.offsetTop - 60; try { localStorage.setItem('xj-newmem', '0'); } catch (e) {} updateDexDot(); }
@@ -10608,7 +10608,7 @@ const QUESTS = [
   ['♨️', '在熔岩星修一座温泉', '建造 → 观光 → 温泉，看看谁会来泡', qOn('lava', 'hotspring'), { lithium: 10 }, '熔岩边的温泉'],
   ['🌸', '去蔷薇星散散步', '那里的空气可以呼吸，可以不穿宇航服', qW('rose'), { food: 10 }, '蔷薇星的午后'],
   ['🦌', '拍下一只灯笼鹿', '蔷薇星上头顶小灯笼的鹿', qDex('deer'), { oxygen: 10 }, '灯笼鹿'],
-  ['⛏️', '采一些氧气', '蔷薇星的发光矿点', qMine('oxygen'), { food: 10 }, '深呼吸'],
+  ['⛏️', '采一些纯氧', '蔷薇星的发光矿点', qMine('oxygen'), { food: 10 }, '深呼吸'],
   ['🌺', '在蔷薇星种一座花园', '建造 → 观光 → 花园', qOn('rose', 'garden'), { oxygen: 10 }, '花园开花了'],
   ['🚀', '在蔷薇星建一枚火箭，接一位新邻居', '建造 → 旅行 → 火箭', qOn('rose', 'rocket'), { food: 15 }, '新邻居到了'],
   ['🍭', '去棉云星看看', '星系视角里点棉云星', qW('candy'), { food: 10 }, '棉花糖一样的星球'],
@@ -10623,7 +10623,7 @@ const QUESTS = [
   ['🫧', '在海底盖一座住宅舱', '在冰下海洋：建造 → 生活 → 海底住宅舱', qB('pod'), { ice: 15 }, '海底的家'],
   ['🪐', '去霓环星滚一圈', '坐着玻璃球在云顶上走走', qW('giant'), { he3: 10 }, '在云顶上打滚'],
   ['🪼', '拍下一只天空水母', '霓环星的云上飘着水母', qDex('skyjelly'), { he3: 10 }, '天空水母'],
-  ['⛏️', '采一些氦-3', '霓环星的发光矿点', qMine('he3'), { aerogel: 10 }, '氦-3'],
+  ['⛏️', '采一些聚变氦', '霓环星的发光矿点', qMine('he3'), { aerogel: 10 }, '氦-3'],
   ['💧', '去蓝泪星看荧光的海', '那里的海水会发出蓝色的光', qW('blue'), { lumin: 10 }, '蓝泪星的夜'],
   ['💙', '拍下蓝眼泪', '蓝泪星海里成片的荧光', qDex('bluetears'), { lumin: 10 }, '蓝眼泪'],
   ['⛏️', '采一些荧光素', '蓝泪星的发光矿点', qMine('lumin'), { ice: 10 }, '会发光的荧光素'],
@@ -10665,6 +10665,7 @@ function questClaim(i) { questGifts(); const L = QST.st.claim || [], k = L.index
   for (const [m, n] of Object.entries(q[4])) state.mat[m] = (state.mat[m] || 0) + n; questSave(); try { saveGame(); } catch (e) {} sfx('mine'); toast(`领到了 ${giftStr(q[4])}`, 1800); updateDexDot(); return true; }
 const claimBtn = i => (questGifts(), QST.st.claim || []).includes(i) ? `<b class="dxGo jClaim" data-claim="${i}">领取 ${giftStr(QUESTS[i][4])}</b>` : '';
 function questSave() { if (RESETTING) return; try { localStorage.setItem('xj-quest', JSON.stringify({ v: 2, done: QST.done, st: QST.st })); } catch (e) {} }
+const capT = s => String(s == null ? '' : s).replace('冰卫星的水冰', '冰卫星的冰').replace(/^氦-3$/, '聚变氦');   /* old caption keys, shown with the new names (水冰→冰, 氦-3→聚变氦) */
 const giftStr = r => Object.entries(r).map(([m, n]) => `${MAT[m].name}×${n}`).join(' ');
 function questCheck(delay) { questGifts();
   QUESTS.forEach((q, i) => { if (q[3].gone) return;
@@ -10699,7 +10700,7 @@ function introPin(th, title, cap) {
 function keepsake(q, tries) {
   if (q[3].mine) {   // a pick-up: the deposit is gone by now, so a snapshot would only show bare ground; the journal shows the thing itself
     const m = $('memo'), im = m.querySelector('img'); im.src = MAT_POSTER[q[3].mine] || matHi(q[3].mine) || ''; matPoster(q[3].mine).then(u => { if (u) im.src = u; }); m.classList.add('matMemo');
-    m.querySelector('.mc').innerHTML = `${q[0]} ${q[5]}<small>已贴进手帐</small>`;
+    m.querySelector('.mc').innerHTML = `${q[0]} ${capT(q[5])}<small>已贴进手帐</small>`;
     m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); clearTimeout(m._t); m._t = setTimeout(() => { m.classList.remove('on'); m.classList.remove('matMemo'); }, 4200);
     try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); return; }
   if (state.galaxy || traveling || state.custom || document.body.classList.contains('spacebg')) { if ((tries || 0) < 12) setTimeout(() => keepsake(q, (tries || 0) + 1), 1500); return; }
@@ -10722,11 +10723,11 @@ function keepsake(q, tries) {
     { const tg = questTarget(q), cap = '已贴进手帐';
       const memoShow = () => {
     const m = $('memo'); m.classList.remove('matMemo'); m.querySelector('img').src = th;
-    m.querySelector('.mc').innerHTML = `${q[0]} ${q[5]}<small>已贴进手帐</small>`;
+    m.querySelector('.mc').innerHTML = `${q[0]} ${capT(q[5])}<small>已贴进手帐</small>`;
     m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('on'), 4200);
       };
       if (q[3].go) {   /* first visit: the photo is pinned to the world's intro card instead of a second pop-up — waiting for that card if it hasn't come up yet (it now follows the drop from orbit) */
-        const pl = q[3].pl, tryPin = n => { if (introPin(th, `${q[0]} ${q[5]}`, cap)) { try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); return; }
+        const pl = q[3].pl, tryPin = n => { if (introPin(th, `${q[0]} ${capT(q[5])}`, cap)) { try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); return; }
           if (n > 0 && (pl === 'station' ? state.under && U.kind === 'station' : PL.id === pl) && !state.galaxy) { setTimeout(() => tryPin(n - 1), 300); return; }
           memoShow(); try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); };   // the card never came (or was closed at once): show it the usual way
         tryPin(20); return; }
@@ -10759,12 +10760,12 @@ function renderMem() {
   let h = '', last = '', k = 0;
   for (const p of PHOTOS) {
     const d = day(p.t); if (d !== last) { if (last) h += '</div>'; h += `<div class="jDay">${d}</div><div class="jPage">`; last = d; }
-    const cap = p.memo ? `${p.icon || '⭐'} ${p.memo}` : `${plIcon(p.pl)} ${plName(p.pl)}`;
+    const cap = p.memo ? `${p.icon || '⭐'} ${capT(p.memo)}` : `${plIcon(p.pl)} ${plName(p.pl)}`;
     h += `<div class="pol" data-id="${p.id}" style="--r:${(k % 2 ? 1 : -1) * (1.2 + (k * 7 % 5) * 0.5)}deg"><i class="tape" style="background:${tapes[k % 5]}"></i><img src="${p.th || p.url}">${p.memo ? '<span class="stk">留念</span>' : ''}<div class="cap">${cap}</div></div>`; k++;
   }
   $('jMem').innerHTML = h + '</div>';
   $('jMem').querySelectorAll('.pol').forEach(el => el.onclick = () => { const p = PHOTOS.find(x => String(x.id) === el.dataset.id); if (!p) return;
-    showPhoto(p.url, `${p.memo ? `<b>${p.icon || '⭐'} ${p.memo}</b><br>` : ''}${plIcon(p.pl)} ${plName(p.pl)} · ${new Date(p.t).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` + (p.tags && p.tags.length ? '<br><small>' + p.tags.slice(0, 5).map(dexName).join('、') + '</small>' : '')); });
+    showPhoto(p.url, `${p.memo ? `<b>${p.icon || '⭐'} ${capT(p.memo)}</b><br>` : ''}${plIcon(p.pl)} ${plName(p.pl)} · ${new Date(p.t).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` + (p.tags && p.tags.length ? '<br><small>' + p.tags.slice(0, 5).map(dexName).join('、') + '</small>' : '')); });
 }
 let jTab = 'dex';
 function jShow(t) { jTab = t; for (const b of $('dex').querySelectorAll('.jTabs button')) b.classList.toggle('on', b.dataset.t === t);
