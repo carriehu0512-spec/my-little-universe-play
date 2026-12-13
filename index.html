@@ -880,7 +880,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.53</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.54</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -4081,9 +4081,9 @@ const JELLY_BELL = (() => { const prof = [[0.0, -0.02], [0.96, 0.0]]; for (let k
   g.computeVertexNormals(); return g; })();
 function makeSkyJelly(mat) {
   const m = new THREE.Group(), bell = new THREE.Mesh(JELLY_BELL, mat); m.add(bell);
-  const frill = mat.clone(); frill.opacity = 0.6;
+  const frill = mat.clone(); frill.opacity = 0.78;
   for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + 0.3, r = 0.45, pts = []; for (let j = 0; j <= 6; j++) { const t = j / 6; pts.push(new V3(Math.cos(a) * r + Math.sin(t * 5 + k) * 0.08, -t * 1.1, Math.sin(a) * r + Math.cos(t * 5 + k) * 0.08)); }
-    const tg = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.035, 5), frill); m.add(tg); }
+    const tg = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.05, 5), frill); m.add(tg); }
   for (const s of [-1, 1]) m.add(mesh(HEAD_GEO, MM(0x3a2a4a), 0.07, 0.09, 0.04, s * 0.28, 0.34, 0.92), mesh(HEAD_GEO, FACE_BLUSH, 0.11, 0.05, 0.03, s * 0.46, 0.22, 0.86));
   m.traverse(o => { o.castShadow = false; });
   return m;
@@ -7124,7 +7124,7 @@ const floaters = [];
 function addFloaters() {
   floaters.length = 0;
   if (PL.id === 'giant') {
-    const cols = [0xffb3d9, 0xb8e8ff, 0xd8c0ff, 0xfff0b0];
+    const cols = [0xff8cc6, 0x86ccff, 0xb894ff, 0xffd870];   /* a step more colour: the pale ones vanished into the cream sky (Dot tour N-V02) */
     for (let i = 0, tries = 0; i < 22 && tries < 3000; tries++) {
       const d = new V3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize(); if (shipAng(d) < SHIP_A * 1.5) continue;
       const champ = EV.goldjelly && i < 4, c = champ ? 0xffe6a8 : cols[i % 4], mat = toon(c, { emissive: new THREE.Color(champ ? 0xffc870 : c).multiplyScalar(0.45), transparent: true, opacity: 0.85 });
@@ -7148,7 +7148,7 @@ buildDecor(); setTimeout(() => buildSurprises(), 0); addFloaters(); addPlankton(
 
 // clouds: white puffs on the origin world, dark ash clouds over the lava world, none on the airless ice moon
 const cloudMat = toon(0xffffff, { emissive: 0x666666, roughness: 1 });
-const ashMat = toon(0xf0a0b4, { emissive: 0x6a2840, roughness: 1 });
+const ashMat = toon(0xd2acbe, { emissive: 0x3e2636, roughness: 1, transparent: true, opacity: 0.72, depthWrite: false });   /* dusty, see-through ash: the bright pink balls read as candy floss, not the vents' smoke (Dot tour L-D01) */
 const clouds = new THREE.Group(); scene.add(clouds);
 const auroraU = { uC1: { value: new THREE.Color(EV.aurorastorm ? 0xff6a8a : 0x40ffa6) }, uC2: { value: new THREE.Color(EV.aurorastorm ? 0xb48aff : 0xf273ff) }, uTime: { value: 0 }, uAmp: { value: 1 }, uOrbit: { value: 0 }, uR: { value: R } };
 const aurora = new THREE.Group(); aurora.visible = false; scene.add(aurora); aurora.userData.dex = 'aurora';
@@ -7300,7 +7300,7 @@ function cloudGeo(puffs) {
 function buildClouds() {
   while (clouds.children.length) { const c = clouds.children[0]; c.traverse(o => o.geometry && o.geometry !== G.sph && o.geometry.dispose()); clouds.remove(c); }
   const n = PL.id === 'origin' ? 30 : PL.id === 'blue' ? 10 : PL.id === 'lava' ? 9 : PL.id === 'rose' ? 18 : PL.id === 'candy' ? 34 : PL.id === 'giant' ? 18 : 0, mat = PL.id === 'lava' ? ashMat : cloudMat;
-  cloudMat.color.set(PL.cloud || 0xffffff); cloudMat.emissive.set(PL.cloud ? new THREE.Color(PL.cloud).multiplyScalar(0.42) : 0x666666);
+  cloudMat.color.set(PL.cloud || 0xffffff); cloudMat.emissive.set(PL.cloud ? new THREE.Color(PL.cloud).multiplyScalar(0.42) : PL.id === 'giant' ? 0x3c3a44 : 0x666666);   /* 霓环星's near clouds keep some shading instead of a flat white cut-out (Dot tour N-V03) */
   for (let i = 0; i < n; i++) {
     const c = new THREE.Group();
     // a patch of cloud: puffs scattered over a round area (not a row), taller in the middle
@@ -9251,7 +9251,7 @@ function makeStnPlanter() {   // a metal planter with a lit rim, full of round g
 function buildStation() {
   const sc = STN.scene = new THREE.Scene(), { Rr, W, H } = STN;
   STN.cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 12000);
-  STN.inLight = new THREE.HemisphereLight(0xeef4ff, 0x3a404c, 0.9); sc.add(STN.inLight);
+  STN.inLight = new THREE.HemisphereLight(0xeef4ff, 0x5c6274, 0.45); sc.add(STN.inLight); sc.add(new THREE.AmbientLight(0xe6ecfa, 0.6));   /* the ring's floor faces every way round the hub: an even fill so no stretch of corridor goes black (Dot tour S-V01) */
   { const k = new THREE.DirectionalLight(0xf4f8ff, 0.35); k.position.set(6, 3, 2); sc.add(k); }   // a steady key light from the window side
   // a sleek, high-tech ring: graphite deck plates with thin bright seams, silver-grey wall panels, dark metal frames, cool light strips
   const metal = c => new THREE.MeshStandardMaterial({ color: c, metalness: 0.55, roughness: 0.42 }), glowM = c => new THREE.MeshBasicMaterial({ color: c });
