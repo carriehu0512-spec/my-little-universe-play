@@ -805,6 +805,12 @@ body.building #views button[data-v="galaxy"] { display: none; }
   #toolbar.catsV .tbWrap.canR .tbS { -webkit-mask-image: none; mask-image: none; }
 
 .jcFoot .jClaim { background: #ffb44d !important; box-shadow: 0 2px 0 #e08a1c !important; } .jcFoot .jGot { margin-left: auto; color: #5a8a50; font-weight: 800; font-size: 12.5px; }
+
+/* a card or panel is open (creature menu, 今日, 朋友, 手帐, 商店): the round buttons on the right step aside instead of being half covered (Dot Day 5, tour R-V01) */
+body.panelUp #fab { opacity: 0; pointer-events: none !important; transition: opacity .2s; }
+#fab { transition: opacity .2s; }
+/* in 我的 the little preview stands near the top: notes like 「戴上了…」 go to the very top instead of over its face (汇总 #45) */
+body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important; }
 </style>
 </head>
 <body>
@@ -874,7 +880,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.48</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.49</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -10654,7 +10660,8 @@ function keepsake(q, tries) {
   if (state.galaxy || traveling || state.custom || document.body.classList.contains('spacebg')) { if ((tries || 0) < 12) setTimeout(() => keepsake(q, (tries || 0) + 1), 1500); return; }
   { const it = $('intro'), up = it && getComputedStyle(it).display !== 'none', here = q[3].pl === 'station' ? state.under && U.kind === 'station' : PL.id === q[3].pl;
     if (q[3].go && !here) { if ((tries || 0) < 200) setTimeout(() => keepsake(q, (tries || 0) + 1), 1500); return; }   /* never photograph another world for this one */
-    if (q[3].go && !up && (tries || 0) < 40) { KS_PIN = 1; introNarrow(true); setTimeout(() => keepsake(q, (tries || 0) + 1), 400); return; }   /* first visit: the photo is taken only once the world's card is up, then pinned beside it */
+    const ground = state.under || (state.mode === 'walk' && state.modeT < 0.04); if (up) q._up = 1;
+    if (q[3].go && (!ground || (!up && !q._up)) && (tries || 0) < 80) {   /* and only once we're down on the ground: a shot from orbit had the dark space sky (Dot tour C-V01) */ KS_PIN = 1; introNarrow(true); setTimeout(() => keepsake(q, (tries || 0) + 1), 400); return; }   /* first visit: the photo is taken only once the world's card is up, then pinned beside it */
     if (!q[3].go && (up || KS_PIN) && (tries || 0) < 80) { setTimeout(() => keepsake(q, (tries || 0) + 1), 1500); return; }   /* any other keepsake waits until the card is closed: one thing at a time */
     if (q[3].go && !up) { KS_PIN = 0; introNarrow(false); } }
   const ks = keepsakeShot(q); if (ks) { const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = 0.85; requestAnimationFrame(() => { fl.style.transition = 'opacity .5s'; fl.style.opacity = 0; }); }   /* the flash also hides the one frame seen through the photographer's lens */
@@ -11576,7 +11583,7 @@ const LET_A = ['（一张印着触角纹路的卡片，你好像读懂了）：�
 function newLetter() {
   const pool = Object.entries(FRIENDS).filter(([, f]) => f.greet > 0 && f.n); if (!pool.length) return;
   const [fid, f] = pool[Math.floor(Math.random() * pool.length)], hum = (f.g || (f.h ? 'human' : '')) === 'human';
-  const recent = new Set(LETTERS.filter(l => l.fid === fid).slice(-12).map(l => l.text));   // no repeating what this friend already wrote lately
+  const recent = new Set(LETTERS.filter(l => l.fid === fid).slice(-30).map(l => l.text));   // no repeating what this friend already wrote (Dot D4/D5 saw the weather letter twice): only once every line has been used
   const pickFresh = L => { const fresh = L.filter(t => !recent.has(t)); const P2 = fresh.length ? fresh : L; return P2[Math.floor(Math.random() * P2.length)]; };
   let text; if (hum) { const ks = Object.keys(f.did || {}).filter(k => LET_H[k] && LET_H[k].some(t => !recent.has(t))), k = ks.length && Math.random() < 0.7 ? ks[Math.floor(Math.random() * ks.length)] : 'any'; text = pickFresh(LET_H[k]); }
   else text = pickFresh(LET_A);
@@ -13594,6 +13601,12 @@ function occTick() {
     occFade(r, true); OCC.on.add(r); }
 }
 setInterval(() => { try { occTick(); } catch (e) {} }, 100);
+
+// ---------- the right-hand buttons give way to an open card ----------
+setInterval(() => {
+  const open = ['today', 'friends', 'dex', 'shop'].some(id => { const e = $(id); return e && e.getClientRects().length > 0; }) || (() => { const t = $('tip'); return t && t.classList.contains('bCard') && t.getClientRects().length > 0; })();
+  document.body.classList.toggle('panelUp', open);
+}, 200);
 // ---------- 🎓 first-game tutorial (user request, v5.14) ----------
 // Right after a new player picks a starting world: a few short guided steps, each with the screen locked to the one thing
 // to press (a dark mask with a hole round it), or — for walking about in the world — the buttons greyed out so only
