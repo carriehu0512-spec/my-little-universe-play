@@ -872,7 +872,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.42</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.43</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8145,7 +8145,7 @@ const INTRO = {
 // tips that hold on every world (shown after each world's own)
 const INTRO_ALL = [['🌍', '全球视角里点地面，瞬间传送过去'], ['🌌', '星系视角里点行星，就能飞过去']];
 function introHTML(I, chipL, mats) {
-  const allTips = I.tips.concat(I.sub ? [] : INTRO_ALL.map(([e, t]) => [e, PL.id === 'giant' && !state.under ? t.replace('点地面', '点云带') : t]).filter(([e]) => !I.tips.some(([e2]) => e2 === e)));
+  const allTips = I.tips;   /* the general 全球 / 星系 tips are gone: the tutorial teaches those (user, v5.43) */
   const chips = chipL.map(t => `<span class="inChip">${t}</span>`).join('');
   const matH = mats && mats.length ? `<div class="inSec">⛏️ 特产 <small>点击发光的矿点即可收集</small></div><div class="inRow">${mats.map(k => `<span class="inChip mat">${matIco(k)} ${MAT[k].name}</span>`).join('')}</div>` : '';
   const tips = allTips.length ? `<div class="inSec">💡 小贴士</div><ul class="inTips">${allTips.map(([e, t]) => `<li><i>${e}</i><span>${t}</span></li>`).join('')}</ul>` : '';
@@ -8159,7 +8159,7 @@ function showIntro(id) { const c = PLANETS[id], I = INTRO[id]; $('introT').textC
 // the places below / beyond the planets: the sea under the ice, the hollow core, the station
 const SUB_INTRO = {
   station: () => { const n = stnNext(); return ['🛰️ 太空站', { sub: 1, d: '绕着整个星系慢慢转的甜甜圈空间站。环一直在自转，所以地板就是环的内壁；沿着轨道，它会一颗一颗经过每颗星球。',
-    tips: [['🪟', '点「看窗外」，看星球从窗外慢慢滑过'], ['🛰️', '全站视角里点哪里，就瞬间过去'], ['🌌', '星系视角里点行星，就能飞过去']] },
+    tips: [['🪟', '点「看窗外」，看星球从窗外慢慢滑过'], ['🛰️', '全站视角里点哪里，就瞬间过去']] },
     ['🪶 自转产生 1g 引力', '🫁 空气可以呼吸', `🔜 下一站 ${PLANETS[n.nxt].icon} ${PLANETS[n.nxt].name}（约 ${Math.max(1, Math.ceil(n.secs / 60))} 分钟）`]]; },
   core: () => ['☀️ 地心世界', { sub: 1, d: '起源星的空心内部。你站在内壁上，"上"指向正中间的小太阳；它永远不落，所以这里没有夜晚。浮空小岛在头顶漂，云鲸绕着太阳游，苔背龙在山坡上吃草。', tips: [['🛗', '坐地心电梯回到起源星的地面']] },
     ['🫁 空气可以呼吸', '☀️ 小太阳永远不落']],
@@ -10627,7 +10627,7 @@ function introPin(th, title, cap) {
   const place = () => { if (getComputedStyle(it).display === 'none') { p.style.display = 'none'; clearInterval(p._t); introNarrow(false); return; }
     /* never over the card's words (Dot tour: it hid tips like 「看窗外」): beside the card if there's room, else under it, else above it; only the card's rounded border may be overlapped */
     const r = it.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight; let L, T;
-    if (it.classList.contains('pinned')) { L = Math.min(r.right - 14, innerWidth - w - 4); T = r.top + 58; }   /* the card is narrowed for it: the photo overlaps only the card's right padding */
+    if (it.classList.contains('pinned')) { L = Math.min(r.right - 14, innerWidth - w - 4); T = r.top + 120; }   /* the card is narrowed for it: the photo overlaps only the card's right padding */
     else if (innerWidth - r.right >= w * 0.8) { L = Math.min(r.right - w * 0.12, innerWidth - w - 6); T = r.top + 40; }
     else if (innerHeight - r.bottom >= h * 0.9) { L = r.left + 18; T = Math.min(r.bottom - 12, innerHeight - h - 8); }
     else if (r.top >= h * 0.9) { L = r.right - w - 18; T = Math.max(6, r.top - h + 12); }
