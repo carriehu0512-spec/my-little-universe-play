@@ -874,7 +874,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.47</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.48</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8402,7 +8402,7 @@ async function showDex(tab) { questGifts();
       else pic = `<div class="jcPic wait"><b>${q[0]}</b><span>📷 完成的那一刻会自动拍下来</span></div>`;
       if (done) { const t = (QST.st.doneT && QST.st.doneT[i]) || ((PHOTOS.find(p => p.memo === q[5]) || {}).t), pn = jName(questPl(q));
         const txt = f.mine ? `在${pn}捡到了${MAT[f.mine].name}，小心地收进了背包。` : f.bk && f.vis ? `在${B[f.bk].name}旁边待了一会儿：${q[5]}。` : f.go ? `第一次来到${pn}。${PLANETS[questPl(q)] ? PLANETS[questPl(q)].tag + '。' : ''}` : `${q[5]}。`;
-        body = `<div class="jcT">${q[0]} ${q[5]}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${txt}</p><div class="jcFoot">${claimBtn(i) || `奖励：${giftStr(q[4])} · 已领取`}</div>`; }
+        body = `<div class="jcT">${q[0]} ${q[5]}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${txt}</p><div class="jcFoot">${claimBtn(i) || `<span class="jGot">✓ 已领取 ${giftStr(q[4])}</span>`}</div>`; }
       else { const [have, need] = f(); body = `<div class="jcT">${q[0]} ${q[1]}${need > 1 ? ` <em>${Math.min(have, need)}/${need}</em>` : ''}</div><p class="jcHow">${q[2]}</p><div class="jcFoot">完成后留下一页日记 · 奖励：${giftStr(q[4])}${goBtn(stepAct(q, questPl(q), null))}</div>`; }
       return wrap(q[5] + i, done, isNow, pic, body, `data-q="${i}"`); };
     // something to find or build: lit by a photo of it (or by the step that asks for it)
@@ -8412,7 +8412,7 @@ async function showDex(tab) { questGifts();
         if (!ph) ph = PHOTOS.find(p => p.tags && p.tags.includes(e[1]) && !used.has(p.id) && !MINE_MEMO.has(p.memo) && !REL_MEMO.has(p.memo));   /* a 💞 moment photo belongs to its own card */
         pic = ph ? photoPic(ph) : sv.img ? `<div class="jcPic"><img src="${sv.img}" alt=""></div>` : `<div class="jcPic none"><b>${e[2]}</b></div>`;
         const t = sv.t || (qs && QST.st.doneT && QST.st.doneT[qs[1]]);
-        body = `<div class="jcT">${e[2]} ${e[3]}${subTag(e[0])}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${bld ? `亲手盖好了${e[3]}。` : `遇见了${e[3]}！`}${first(e[4])}</p><div class="jcFoot">${qs ? claimBtn(qs[1]) || `🎁 ${giftStr(qs[0][4])} · 已领取` : '🔖 已点亮'}</div>`; }
+        body = `<div class="jcT">${e[2]} ${e[3]}${subTag(e[0])}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${bld ? `亲手盖好了${e[3]}。` : `遇见了${e[3]}！`}${first(e[4])}</p><div class="jcFoot">${qs ? claimBtn(qs[1]) || `<span class="jGot">✓ 已领取 ${giftStr(qs[0][4])}</span>` : '🔖 已点亮'}</div>`; }
       else { pic = `<div class="jcPic wait"><b>${e[5] ? '⭐' : e[2]}</b><span>${bld ? '📷 建好后会自动拍一张贴在这里' : '📷 拍到它，照片会自动贴在这里'}</span></div>`;
         let how = howLong(e), btn = ''; if (qs) { const [q] = qs, [have, need] = q[3](); how = q[2] + (need > 1 ? `（${Math.min(have, need)}/${need}）` : ''); btn = goBtn(stepAct(q, questPl(q), questTarget(q))); }
         else if (PLANETS[g] && g !== here && !state.under) btn = goBtn(['前往 ›', () => { $('dex').style.display = 'none'; travel(g); }]);
@@ -8460,7 +8460,7 @@ async function showDex(tab) { questGifts();
       if (sv) openAlbum(`${e[2]} ${e[3]}`, (sv.t ? `📅 ${new Date(sv.t).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })} 点亮<br>` : '') + e[4], PHOTOS.filter(p => p.tags && p.tags.includes(e[1])), sv.img);
       else toast(`${e[2]} ${e[3]}\n${howLong(e)}`, 4500); });
     [...$('dexList').querySelectorAll('.dxGo:not(.jClaim)')].forEach(el => el.onclick = ev => { ev.stopPropagation(); const f = ACTS[+el.dataset.a]; if (f) f(); });
-    [...$('dexList').querySelectorAll('.jClaim')].forEach(el => el.onclick = ev => { ev.stopPropagation(); if (questClaim(+el.dataset.claim)) { el.outerHTML = '<span class="jGot">✓ 已领取</span>'; } });
+    [...$('dexList').querySelectorAll('.jClaim')].forEach(el => el.onclick = ev => { ev.stopPropagation(); if (questClaim(+el.dataset.claim)) { el.outerHTML = `<span class="jGot">✓ 已领取 ${giftStr(QUESTS[+el.dataset.claim][4])}</span>`; } });
     $('dexList').querySelectorAll('img[data-mat]').forEach(im => { if (!MAT_POSTER[im.dataset.mat]) matPoster(im.dataset.mat).then(u => { if (u) im.src = u; }); });
     $('dexList').querySelectorAll('.jCar').forEach(car => { const cl = car.querySelector('.jClaim'), c = (cl && cl.closest('.jCard')) || car.querySelector('.jCard.now') || car.querySelector('.jCard.todo');   /* a gift waiting to be claimed comes first */ car.scrollLeft = c ? c.offsetLeft - car.offsetLeft - 14 : 0; });   /* each row opens on what's next */
     [...$('dexList').querySelectorAll('.jcPic[data-ph]')].forEach(el => el.onclick = () => { const p = PHOTOS.find(x => String(x.id) === el.dataset.ph); if (p) showPhoto(p.url, `${p.icon || '⭐'} ${p.memo}<br>${jIcon(p.pl)} ${jName(p.pl)} · ${new Date(p.t).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`); });
@@ -11413,7 +11413,10 @@ function findFriend(fid) {
     setTimeout(() => { const c = critters.find(c => c.fid === fid); const f = FRIENDS[fid];
       if (!c) { toast(`${f ? f.n : 'TA'}今天好像不在附近，过会儿再来看看吧`); return; }
       c.follow = c.follow || 0; c.inside = null; c.seat = null; c.path = null; c.spath = null; c.goal = null; c.g.visible = true;
-      const [u, w] = basis(c.d); placePlayer(offsetDir(c.d, u, w, 1.6, rng() * 6.28)); faceEachOther(c); P.camF = P.facing.clone(); c.greetT = 2.5; bubble(c, '👋');
+      const [u, w] = basis(c.d), bs = new THREE.Box3().setFromObject(c.g).getSize(new V3()), rad = Math.max(bs.x, bs.z, bs.y) / 2;   /* big folk (the cloud whale) : stand clear of their body, so you're not swallowed by it */
+      let spot = null; const r0 = Math.max(1.6, rad + 1.4);
+      for (let k = 0; k < 48 && !spot; k++) { const d = offsetDir(c.d, u, w, r0 + (k >> 3) * 1.2, rng() * 6.28); if (walkable(d)) spot = d; }   /* on solid ground: under a flying whale there may be only cloud sea */
+      placePlayer(spot || offsetDir(c.d, u, w, r0, rng() * 6.28)); faceEachOther(c); P.camF = P.facing.clone(); c.greetT = 2.5; bubble(c, '👋');
       toast(`🧭 找到${c.name}啦`); setTimeout(() => showCritterCard(c), 600); }, state.mode === 'walk' ? 50 : 900); };
   if (pl !== PL.id) { if (!PLANETS[pl]) return; travel(pl); const wait = () => { if (traveling || PL.id !== pl) { setTimeout(wait, 300); return; } setTimeout(meet, 600); }; setTimeout(wait, 500); }
   else meet();
@@ -11913,7 +11916,8 @@ function gameReady() {
   if (typeof TUT !== 'undefined' && (TUT.on || TUT.pending)) return false;   // the tutorial has the screen
   if (state.galaxy || traveling || document.body.classList.contains('onbPick')) return false;
   if (getComputedStyle($('help')).display !== 'none') return false;
-  if (state.time - lastTapT < 6 || WALK.d) return false;   /* the player is busy walking / tapping: don't pop the day's card over where they're going (Dot tour O-B01) */
+  if (state.time - lastTapT < 6 || WALK.d) return false;
+  if (['dex', 'shop', 'fr', 'today'].some(id => { const e = $(id); return e && e.getClientRects().length > 0; })) return false;   /* never over an open panel */   /* the player is busy walking / tapping: don't pop the day's card over where they're going (Dot tour O-B01) */
   if (state.time - (state.landT || -99) < 8) return false;   // just landed: let the view sink in (and the world's intro come and go) before the day's card   // the how-to cards are still up (their fade-in starts at opacity 0, which used to let the greeting slip in on top)
   return !['onb0', 'onb1', 'onb2', 'custom', 'dex', 'friends', 'shop', 'photo', 'album', 'today', 'intro'].some(id => { const e = $(id); if (!e) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05; });   // fixed panels have no offsetParent: read their style instead
 }
