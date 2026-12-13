@@ -880,7 +880,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.52</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.53</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -6515,7 +6515,7 @@ const hairCache = {};
 // #32: at night people and creatures get a soft moonlit fill and rim, so faces in helmets and figures on dark sand still read
 // (like Animal Crossing's night: darker, bluer, but you always see your villager). CHAR_U is driven by the sky update (30).
 var CHAR_U = { value: 0 };
-const CHAR_GLSL = '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * uCharFill + vec3(0.62, 0.68, 1.0) * pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0) * uCharFill * 1.1;';
+const CHAR_GLSL = '#include <emissivemap_fragment>\n  totalEmissiveRadiance += (diffuseColor.rgb + vec3(0.16, 0.17, 0.22)) * uCharFill + vec3(0.62, 0.68, 1.0) * pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0) * uCharFill * 1.1;';
 function charNight(m) { m.onBeforeCompile = sh => { sh.uniforms.uCharFill = CHAR_U; sh.fragmentShader = 'uniform float uCharFill;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', CHAR_GLSL); }; m.customProgramCacheKey = () => 'charN'; return m; }
 const matte = (color, o) => charNight(new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 1, metalness: 0 }, o || {})));
 const matteCache = {}, MM = c => matteCache[c] || (matteCache[c] = matte(c));
@@ -7375,7 +7375,7 @@ const gp = giantGeo.attributes.position; const bands = [0xfff1d6, 0xffc9a0, 0xf7
 { const tc = new THREE.Color(), spot = new THREE.Color(0xff8aa8), cream = new THREE.Color(0xfff6ea);
   for (let i = 0; i < gp.count; i++) {
     const x = gp.getX(i) / 120, y = gp.getY(i) / 120, z = gp.getZ(i) / 120;
-    const yy = y + 0.05 * perlin(x * 4, y * 4, z * 4) + 0.025 * Math.sin(Math.atan2(z, x) * 5 + y * 9);
+    const yy = y + (0.05 * perlin(x * 4, y * 4, z * 4) + 0.025 * Math.sin(Math.atan2(z, x) * 5 + y * 9)) * Math.min(1, (1 - y * y) * 4);   /* the band wobble calms down toward the poles: on the sphere's thin pole triangles it drew dark fans meeting at a point (Dot tour I-V03, B-V05) */
     const f = (yy + 1) * 6.5, b0 = Math.floor(f), t = smooth(0.75, 1, f - b0);
     tc.set(bands[((b0 % 7) + 7) % 7]).lerp(new THREE.Color(bands[(((b0 + 1) % 7) + 7) % 7]), t);
     // a great pink storm with a creamy halo
@@ -11697,6 +11697,9 @@ function camClip(look, eye, dt) {
   let want = full;
   if (objs.length) { _cray.set(look, _cdir); _cray.far = full + 0.3;
     for (const h of _cray.intersectObjects(objs, true)) { const m = h.object; if (!m.isMesh || m.material && (m.material.transparent && m.material.opacity < 0.5)) continue; want = Math.max(0.7, h.distance - 0.35); break; } }
+  /* a ridge of the ground itself between you and the lens (a rock bank on 蓝泪星 cut you off at the chest, Dot tour B-V03): come in in front of it */
+  if (!state.under) for (let i = 2; i <= 10; i++) { const dd = want * i / 10, pt = look.clone().addScaledVector(_cdir, dd), r = pt.length(), gnd = R + Math.max(PL.liquid === 'water' || PL.liquid === 'lava' ? 0 : -9, elevation(pt.normalize()));
+    if (r < gnd + 0.15) { want = Math.max(0.9, dd - 0.6); break; } }
   cam.clipD = cam.clipD == null ? want : want < cam.clipD ? want : cam.clipD + (want - cam.clipD) * Math.min(1, dt * 2.5);
   return cam.clipD >= full - 1e-3 ? eye : look.clone().addScaledVector(_cdir, cam.clipD);
 }
@@ -13600,9 +13603,18 @@ function occTick() {
   player.getWorldPosition(_occB); _occB.addScaledVector(_occB.clone().normalize(), 0.55);   // aim at the middle of you
   camera.getWorldPosition(_occA); const dir = _occB.clone().sub(_occA), L = dir.length(); if (L < 0.5) return; dir.divideScalar(L);
   const near = trees.filter(t => t.obj && t.obj.visible && t.obj.parent && surfDist(t.d, P.pos) < 11).map(t => t.obj);
+  /* your own buildings too: turning the camera round could put a wall or roof right in front of the lens (Dot tour O-V02); they're only faded when the line really passes through them */
+  const blds = built.filter(b => b.obj && b.obj.parent && b.obj.visible && surfDist(b.d, P.pos) < 9).map(b => b.obj);
+  /* and anyone standing right in front of the lens (a passer-by filled the bottom of the screen on 蓝泪星) */
+  const folk = critters.filter(c => c.g && c.g.visible && c.g.parent && !c.mounted && c.g.position.distanceTo(_occA) < 4.2).map(c => c.g); folk.forEach(g => { if (g.userData.occOp === undefined) g.userData.occOp = 0.25; });
   OCC.ray.set(_occA, dir); OCC.ray.far = L - 0.35;
+  for (const h of OCC.ray.intersectObjects(blds, true)) { let o = h.object; while (o && !blds.includes(o)) o = o.parent; if (o && o.userData.occOp === undefined) o.userData.occOp = 0.3; }
   const hit = new Set();
   for (const h of OCC.ray.intersectObjects(near, true)) { let o = h.object; while (o && !near.includes(o)) o = o.parent; if (o) hit.add(o); }
+  for (const h of OCC.ray.intersectObjects(blds, true)) { let o = h.object; while (o && !blds.includes(o)) o = o.parent; if (o) hit.add(o); }
+  for (const h of OCC.ray.intersectObjects(folk, true)) { let o = h.object; while (o && !folk.includes(o)) o = o.parent; if (o) hit.add(o); }
+  for (const g of folk) if (g.position.distanceTo(_occA) < 3.6) hit.add(g);   // close enough to fill the frame
+  for (const ob of blds) { const bb = ob.userData.occBB || (ob.userData.occBB = new THREE.Box3().setFromObject(ob)); if (bb.containsPoint(_occA)) { if (ob.userData.occOp === undefined) ob.userData.occOp = 0.3; hit.add(ob); } }   /* the lens itself is inside a building */
   /* the camera can sit inside a canopy, where the ray only meets back faces and misses: also fade a tree whose round crown the
      camera→you line passes through (Dot D5 #022) */
   for (const ob of near) { let sp = ob.userData.occS; if (!sp) { const bb = new THREE.Box3().setFromObject(ob); if (bb.isEmpty()) continue; sp = ob.userData.occS = bb.getBoundingSphere(new THREE.Sphere()); }
@@ -13990,7 +14002,7 @@ function frame(now) {
   const nightK = 1 - day * (1 - state.modeT) - state.modeT * 0.5;
   hemi.color.copy(HEMI_SKY_DAY).lerp(HEMI_SKY_NIGHT, clamp(nightK, 0, 1)); hemi.groundColor.copy(HEMI_GND_DAY).lerp(HEMI_GND_NIGHT, clamp(nightK, 0, 1));
   hemi.intensity = PL.hemiInt - 0.1 * clamp(nightK, 0, 1);
-  CHAR_U.value = state.under ? 0 : clamp(nightK, 0, 1) * 0.2;   // people's moonlit fill (08, #32)
+  CHAR_U.value = state.under ? 0 : clamp(nightK, 0, 1) * (PL.id === 'blue' ? 0.26 : 0.2);   /* dark boots and trousers get a small lift too, so feet don't merge into dark ground (Dot tour B-V04) */   // people's moonlit fill (08, #32)
   starMat.opacity = Math.max(1 - day, spF, PL.starMin) * 0.95;
   sunGlow.material.opacity = 0.6 + day * 0.4;
 
