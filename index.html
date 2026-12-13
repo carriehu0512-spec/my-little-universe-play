@@ -881,7 +881,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.58</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.59</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -3110,7 +3110,7 @@ function recalcCosts() {   // +30% for every copy already built (anywhere), up t
     b.cost = {}; for (const m in b.base) b.cost[m] = Math.round(b.base[m] * f / 5) * 5; }
 }
 recalcCosts(); setInterval(recalcCosts, 500);
-const costStr = c => c ? Object.entries(c).map(([k, n]) => MAT[k].name + ' ' + n).join(' ') : '返还½';
+const costStr = c => c ? Object.entries(c).map(([k, n]) => MAT[k].name + '×' + n).join(' ') : '返还½';
 function lacking(type) { const c = B[type].cost || {}; return Object.entries(c).filter(([k, n]) => (state.mat[k] || 0) < n).map(([k, n]) => [k, n - Math.floor(state.mat[k] || 0)]); }
 // what pulling one down gives back: half of what the most recent copy cost (the price before it was built, not the higher price of the next one)
 function refundOf(type) { const b = B[type]; if (!b || !b.base) return {}; const n = Math.max(1, autoCount(type)), f = Math.min(3, 1 + 0.3 * (n - 1)), r = {};
@@ -8165,7 +8165,7 @@ const INTRO = {
   origin: { d: '人类的家园，一切从这里开始。', en: ['☀️ 太阳能 ×1'], tips: [['🔋', '夜里太阳能板不发电，记得多建储能站']] },
   lava: { d: '离恒星最近的熔岩世界，流淌着粉色的熔岩。一面永远白天，一面永远黑夜。', en: ['☀️ 太阳能 ×6.25', '♨️ 地热很旺'], tips: [] },
   rose: { d: '紫色植物覆盖的星球，常年飘着白云，天上有两颗小卫星。茂盛的植物让空气充满氧气，没有空气的星球都靠这里供氧；海水里的重水是聚变电站的燃料。', en: ['☀️ 太阳能 ×1.2'], tips: [] },
-  candy: { d: '浓密的粉色云海包围着棉花糖般的浮岛，云鲸在云里游。浓密的大气能做成气凝胶：最轻的固体，又轻又保暖。', en: ['☀️ 太阳能只有 35%'], tips: [['⚠️', '']] },
+  candy: { d: '浓密的粉色云海包围着棉花糖般的浮岛，云鲸在云里游。浓密的大气能做成气凝胶：最轻的固体，又轻又保暖。', en: ['☀️ 太阳能只有 35%'], tips: [] },
   giant: { d: '没有地面的气态巨行星。坐在玻璃球里，在彩色云顶上滚来滚去吧。', en: ['氦-3 采集站发电最多'], tips: [] },
   ice: { d: '霓环星的冰卫星，天上挂着极光和巨大的霓环星。冰壳下面藏着一片发光的海洋：建一座冰下电梯，就能坐下去看看。', en: ['♨️ 地热不错', '☀️ 太阳能很弱'], tips: [] },
   blue: { d: '霓环星的另一颗卫星。黑色岩石的裂缝里是会发蓝光的"蓝眼泪"海水，晚上最美。', en: ['♨️ 地热 ×5'], tips: [] },
@@ -9626,7 +9626,7 @@ function tapStation(x, y) {
   if (STN.all && !tool) { if (p.b) { stnBeam((p.b.bay + 0.5) / STN_BAYS * Math.PI * 2, 0.6); useModule(p.b); } else stnBeam(p.th, p.x); return; }
   if (tool === 'remove') { if (!p.b) { toast('点一个舱段来拆除'); return; } toast(`🧹 拆除了${B[p.b.type].name}，返还一半材料`); stnGroup.remove(p.b.obj); pay(p.b.type, 1); built.splice(built.indexOf(p.b), 1); refreshTools(); return; }
   if (tool) { const bay = p.b ? p.b.bay : nearestBay(p.th); if (stnBuilt().some(b => b.bay === bay)) { toast('⚠️ 这个舱位已经有舱段了，换一个空舱位'); return; }
-    const miss = lacking(tool); if (miss.length) { toast('还差 ' + miss.map(([m, n]) => MAT[m].name + ' ' + n).join(' ')); return; } if (atCap(tool)) { toast(capMsg(tool)); return; }
+    const miss = lacking(tool); if (miss.length) { toast('还差 ' + miss.map(([m, n]) => MAT[m].name + '×' + n).join(' ')); return; } if (atCap(tool)) { toast(capMsg(tool)); return; }
     addStation(tool, bay, false); selectTool(null); sfx('build'); qEv('build', tool); toast(`${B[tool].icon} ${B[tool].name}建好了！点它就能使用`, 2200); refreshTools(); return; }
   if (p.b) { useModule(p.b); return; }
   if (!STN.all && !STN.view) { STN.goto = { th: p.th, x: clamp(p.x, -W2() + 0.55, W2() - 1.15) }; STN.sit = null; sfx('tap'); }   /* tap the floor to walk there, like on a world (Dot tour S-B02) */
@@ -10189,11 +10189,11 @@ function demolish(b) {
   if (b.pl === 'under') { U.group.remove(b.obj); pay(b.type, 1); built.splice(built.indexOf(b), 1); }
   else if (b.pl === 'core') { coreGroup.remove(b.obj); pay(b.type, 1); built.splice(built.indexOf(b), 1); }
   else removeBuilding(b);
-  sfx('tap'); toast(`🧹 拆除了${B[b.type].name}` + (Object.keys(back).length ? '，返还 ' + Object.entries(back).map(([m, n]) => MAT[m].name + ' ' + n).join(' ') : '')); refreshTools(); if (typeof saveGame === 'function') saveGame();
+  sfx('tap'); toast(`🧹 拆除了${B[b.type].name}` + (Object.keys(back).length ? '，返还 ' + Object.entries(back).map(([m, n]) => MAT[m].name + '×' + n).join(' ') : '')); refreshTools(); if (typeof saveGame === 'function') saveGame();
 }
 // exactly what pulling it down gives back (the same sums pay() will add)
 function refundHTML(k) { const rows = Object.entries(refundOf(k));
-  return `<span class="cfRef">${rows.length ? '会返还 ' + rows.map(([m, n]) => `<b>${matIco(m)}${MAT[m].name} ${n}</b>`).join('　') : '不会返还材料'}</span><br><span class="cfWarn">拆掉后不能撤销</span>`; }
+  return `<span class="cfRef">${rows.length ? '会返还 ' + rows.map(([m, n]) => `<b>${matIco(m)}${MAT[m].name}×${n}</b>`).join('　') : '不会返还材料'}</span><br><span class="cfWarn">拆掉后不能撤销</span>`; }
 // a small 'are you sure?' card
 function askConfirm(title, body, okLabel, fn) {
   let c = $('confirm'); if (!c) { c = document.createElement('div'); c.id = 'confirm'; c.className = 'card2'; document.body.appendChild(c); c.addEventListener('pointerdown', e => e.stopPropagation()); }
@@ -10228,7 +10228,7 @@ function showNeed(k) {
   }
   const foot = document.createElement('div'); foot.className = 'needF';
   if (cap) foot.innerHTML = `<div class="needWhy">${capMsg(k)}</div>`;
-  else if (!ok) foot.innerHTML = `<div class="needWhy">还缺 ${Object.entries(mi).map(([m, c]) => `${matIco(m)}${MAT[m].name} ${c}`).join('、')}，按上面的方法收集齐就能建</div>`;
+  else if (!ok) foot.innerHTML = `<div class="needWhy">还缺 ${Object.entries(mi).map(([m, c]) => `${matIco(m)}${MAT[m].name}×${c}`).join('、')}，按上面的方法收集齐就能建</div>`;
   const go = document.createElement('button'); go.className = 'btnP' + (ok ? '' : ' dim'); go.disabled = !ok; go.textContent = ok ? '🏗️ 建造' : cap ? '已经建满了' : '材料还不够';
   if (ok) go.onclick = e => { e.stopPropagation(); $('need').style.display = 'none'; selectTool(k); sfx('tap'); };   // then tap the ground where it should go
   foot.appendChild(go); box.appendChild(foot);
@@ -10664,7 +10664,7 @@ function questClaim(i) { questGifts(); const L = QST.st.claim || [], k = L.index
   for (const [m, n] of Object.entries(q[4])) state.mat[m] = (state.mat[m] || 0) + n; questSave(); try { saveGame(); } catch (e) {} sfx('mine'); toast(`领到了 ${giftStr(q[4])}`, 1800); updateDexDot(); return true; }
 const claimBtn = i => (questGifts(), QST.st.claim || []).includes(i) ? `<b class="dxGo jClaim" data-claim="${i}">领取 ${giftStr(QUESTS[i][4])}</b>` : '';
 function questSave() { if (RESETTING) return; try { localStorage.setItem('xj-quest', JSON.stringify({ v: 2, done: QST.done, st: QST.st })); } catch (e) {} }
-const giftStr = r => Object.entries(r).map(([m, n]) => `${MAT[m].name} ${n}`).join(' ');
+const giftStr = r => Object.entries(r).map(([m, n]) => `${MAT[m].name}×${n}`).join(' ');
 function questCheck(delay) { questGifts();
   QUESTS.forEach((q, i) => { if (q[3].gone) return;
     if (QST.done.includes(i)) return; const [have, need] = q[3](); if (have < need) return;
@@ -11650,7 +11650,7 @@ function showLetters() {
   for (const l of [...LETTERS].reverse()) { const f = FRIENDS[l.fid] || {}, row = document.createElement('div'); row.className = 'frRow letter' + (l.read ? '' : ' new');
     row.innerHTML = `<div class="frAv">${f.pic ? `<img src="${f.pic}" alt="">` : '💌'}</div><div class="frTx"><b>${l.n}${l.read ? '' : ` <span class="newTag">${letDay(l.id) === '今天' ? '新' : '未读'}</span>`} <span class="lDate">${letDay(l.id)}</span></b><small class="lPrev">${l.text}</small></div>`;
     const [m, n] = Object.entries(l.gift)[0], bt = document.createElement(l.got ? 'span' : 'button'); bt.className = l.got ? 'lGot' : 'btnP frGo';   // claimed: just a quiet note of what came with it
-    bt.textContent = l.got ? `收到 ${MAT[m].name}×${n}` : `收下 ${MAT[m].name} ${n}`;
+    bt.textContent = l.got ? `收到 ${MAT[m].name}×${n}` : `收下 ${MAT[m].name}×${n}`;
     bt.onclick = e => { e.stopPropagation(); if (l.got) return; l.got = true; l.read = true; state.mat[m] = (state.mat[m] || 0) + n; saveLetters(); letterBadge(); toast(`🎁 收下了${l.n}送的 ${MAT[m].name} ×${n}`); showLetters(); };
     row.onclick = () => { if (!l.read) { l.read = true; saveLetters(); letterBadge(); } row.classList.toggle('open'); row.classList.remove('new'); const nt = row.querySelector('.newTag'); if (nt) nt.remove(); };
     row.appendChild(bt); list.appendChild(row); row._l = l; }
@@ -11889,7 +11889,7 @@ function souvPrice(id) {
 function showShop() {
   const el = $('shop'); let h = '<button class="x" id="shopX">✕</button><h3 class="jTitle">🧳 旅行商人</h3><div class="jFoot" style="margin-top:-4px">「我明天会去别的星球。喜欢就带走吧。」</div>';
   for (const id of DAILY.goods || []) { const s = souvOf(id), p = souvPrice(id), got = !!SOUV[id], ok = Object.entries(p).every(([m, n]) => (state.mat[m] || 0) >= n);
-    h += `<div class="shopRow"><span class="shopIc">${s[2]}</span><div class="shopTx"><b>${s[3]}</b><small>${s[4]}</small><small class="shopK">${s[5] === 'deco' ? '🏡 摆件 · 换到后在「建造 → 🎁 纪念品」里摆放' : '🎒 换到后放进「我的 → 背包」'}</small><small class="shopP">${Object.entries(p).map(([m, n]) => `<i class="${(state.mat[m] || 0) >= n ? '' : 'lack'}">${MAT[m].name} ${n}</i>`).join(' ')}</small></div>`
+    h += `<div class="shopRow"><span class="shopIc">${s[2]}</span><div class="shopTx"><b>${s[3]}</b><small>${s[4]}</small><small class="shopK">${s[5] === 'deco' ? '🏡 摆件 · 换到后在「建造 → 🎁 纪念品」里摆放' : '🎒 换到后放进「我的 → 背包」'}</small><small class="shopP">${Object.entries(p).map(([m, n]) => `<i class="${(state.mat[m] || 0) >= n ? '' : 'lack'}">${MAT[m].name}×${n}</i>`).join(' ')}</small></div>`
       + `<button class="btnP" data-id="${id}" ${got || !ok ? 'disabled' : ''}>${got ? (s[5] === 'deco' ? '已换到' : '已在背包') : ok ? '换下' : '材料不够'}</button></div>`; }
   if (!(DAILY.goods || []).length) h += '<div class="jNote">「你已经把我的宝贝都收齐啦！」</div>';
   h += `<div class="jFoot">能穿、能拿的放进「🧸 我的 → 🎒 背包」；摆件在「建造 → 🎁 纪念品」里，摆放不用再花材料</div>`;
