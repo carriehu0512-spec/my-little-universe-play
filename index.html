@@ -638,7 +638,8 @@ body.building #views button[data-v="galaxy"] { display: none; }
 .jcPic.wait span { font-size: 11.5px; color: var(--ink2); font-weight: 700; }
 .jcPic.mat.wait { border-style: dashed; }
 .jcPic.mat.wait { background: #ececf0; border: 2px dashed #cfcfd6; }
-.jcPic.mat.wait img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; filter: grayscale(1) brightness(.78) contrast(1.35) drop-shadow(0 0 1.2px #4a4a52) drop-shadow(0 0 1.2px #4a4a52); }   /* white ice and pale gas need a dark edge against the paper (user) */
+.jcPic.mat.wait img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; filter: grayscale(1) contrast(1.15); }
+.jcPic.mat.wait img.pale { filter: grayscale(1) brightness(.7) contrast(1.25); }   /* pale things (ice, aerogel, oxygen, quartz, helium) are drawn darker so they stand off the light paper (user) */
 .jcPic.mat.wait span { position: relative; background: rgba(255,255,255,.88); padding: 4px 10px; border-radius: 999px; }
 .jcBody { flex: 1; display: flex; flex-direction: column; padding: 8px 3px 0; min-height: 112px; }
 .jcT { font-family: 'ZCOOL KuaiLe', inherit; font-size: 15.5px; color: var(--ink); line-height: 1.3; }
@@ -881,7 +882,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.60</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.61</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -2726,7 +2727,7 @@ const MAT = {
   deut:    { icon: '💧', name: '重水',   pl: 'rose',   col: 0x5a8cff },
   aerogel: { icon: '☁️', name: '气凝胶', pl: 'candy',  col: 0xd8ecff },
   he3:     { icon: '⚛️', name: '氦-3',   pl: 'giant',  col: 0xffd27a },
-  ice:     { icon: '🧊', name: '水冰',   pl: 'ice',    col: 0x7ad4ff },
+  ice:     { icon: '🧊', name: '冰',   pl: 'ice',    col: 0x7ad4ff },
   lumin:   { icon: '✨', name: '荧光素', pl: 'blue',   col: 0x3ae0ff },
 };
 const PL_MATS = {}; for (const k in MAT) (PL_MATS[MAT[k].pl] = PL_MATS[MAT[k].pl] || []).push(k);
@@ -2995,7 +2996,7 @@ const B = {
   deutplant:{ cat: 'mine', name: '重水提炼厂', icon: '💧', cost: { quartz: 3, lithium: 1 }, fp: 1.6, make: () => makeRig('deut', 'tank'), where: ['rose'], mat: ['deut', 0.2], e: -1.5, desc: '从海水里提炼 重水（聚变燃料）0.2/秒 · 耗能 1.5⚡/秒' },
   gelworks:{ cat: 'mine', name: '气凝胶工坊', icon: '🏭', cost: { quartz: 2, wood: 2 }, fp: 1.6, make: () => makeRig('aerogel', 'cap'), where: ['candy'], mat: ['aerogel', 0.3], e: -1, desc: '用浓密大气制造 气凝胶 0.3/秒 · 耗能 1⚡/秒' },
   he3:     { cat: 'mine', name: '氦-3 采集站', icon: '⚛️', cost: { lithium: 2, aerogel: 2 }, fp: 1.9, make: makeHe3, where: ['giant'], mat: ['he3', 0.2], e: -1, desc: '从大气里提取 氦-3 0.2/秒 · 耗能 1⚡/秒' },
-  icedrill:{ cat: 'mine', name: '冰钻',     icon: '🧊', cost: { quartz: 2, lithium: 1 }, fp: 1.6, make: () => makeRig('ice', 'drill'), where: ['ice'], mat: ['ice', 0.3], e: -1, desc: '自动产出 水冰 0.3/秒 · 耗能 1⚡/秒' },
+  icedrill:{ cat: 'mine', name: '冰钻',     icon: '🧊', cost: { quartz: 2, lithium: 1 }, fp: 1.6, make: () => makeRig('ice', 'drill'), where: ['ice'], mat: ['ice', 0.3], e: -1, desc: '自动产出 冰 0.3/秒 · 耗能 1⚡/秒' },
   luminex: { cat: 'mine', name: '荧光素提取站', icon: '🧪', cost: { ice: 2, oxygen: 2 }, fp: 1.6, make: () => makeRig('lumin', 'tank'), where: ['blue'], mat: ['lumin', 0.25], e: -1, desc: '从蓝眼泪海水里提取 荧光素 0.25/秒 · 耗能 1⚡/秒' },
   tower:   { cat: 'fun', name: '观景台',   icon: '🗼', cost: { quartz: 3, lumin: 2 }, fp: 1.9, make: makeTower,  where: ['origin', 'lava', 'rose', 'candy', 'blue'], e: -1, desc: '登高看星星和远处的星球：耗能 1⚡/秒' },
   blimp:   { cat: 'fun', name: '观光飞艇', icon: '🎈', cost: { aerogel: 4, he3: 1 },   fp: 1.9, make: makeBlimp,  where: ['giant'], e: -1, desc: '在云带上空慢慢兜风：耗能 1⚡/秒' },
@@ -3063,7 +3064,7 @@ for (const k of ['house', 'lumber', 'sandpit', 'orchard', 'restaurant', 'market'
 // ---------- building info, laid out the same way for every building: one short line about it, then tidy rows ----------
 const ABOUT = { house: '温暖的小家，夜里窗户会亮起灯', igloo: '冰卫星上圆圆的家', gelhut: '又轻又保暖的气凝胶小屋', solar: '白天把阳光变成能源', geo: '借星球的地热发电', battery: '把多余的能源存起来，撑过夜晚',
   fusion: '用氦-3 和重水聚变发电', lumber: '小木棚，慢慢产出木材', sandpit: '从沙里筛出石英', lithmine: '在熔岩边开采锂晶石', orchard: '结满苹果的小果园', o2tower: '收集植物呼出的氧气', deutplant: '从海水里提炼重水',
-  gelworks: '用浓密的大气做气凝胶', he3: '从大气里收集氦-3', icedrill: '钻取冰层里的水冰', luminex: '从蓝眼泪海水里提取荧光素', tower: '登高看星星和远处的星球', blimp: '在云带上空慢慢兜风', slide: '从冰坡上一路滑下来',
+  gelworks: '用浓密的大气做气凝胶', he3: '从大气里收集氦-3', icedrill: '钻取冰层里的冰', luminex: '从蓝眼泪海水里提取荧光素', tower: '登高看星星和远处的星球', blimp: '在云带上空慢慢兜风', slide: '从冰坡上一路滑下来',
   elevator: '直达冰层下面的海洋', corelift: '穿过地壳，去往空心的地心世界', pod: '海底的家', ventgen: '借海底热泉发电', farm: '养着会发光的水母', diner: '一边吃晚餐一边看水母', restaurant: '热乎乎的小餐馆',
   market: '热闹的水果小摊', stcell: '三根发光的储能罐，每座多存 300 能源', stgreen: '补光灯下的蔬菜架，持续产出食物', stcafe: '坐在窗边喝一杯，看星球经过', stscope: '用大望远镜把经过的星球拉近看', fence: '奶白色的小栅栏', planter: '种满小花的木花箱', bench: '路边歇脚的木长椅', bush: '修剪得圆圆的小灌木', glamp: '夜里自己亮起暖光的小灯', sign: '指路的小木牌', mailbox: '家门口的小邮筒', flowers: '一小丛野花', clamp: '玄武岩墩上的一簇粉色晶体', bwall: '圆润的玄武岩块垒成的矮墙', succ: '粗糙石钵里的一株莲座多肉', mushlamp: '伞盖下面会发光的大蘑菇', rosebush: '开满粉色和紫色玫瑰的圆灌木', pbench: '用两片卷起的大花瓣做成的长凳', lollilamp: '条纹糖棍顶着一颗发光的漩涡棒棒糖', cfence: '软糖顶的柱子', floss: '三团插在纸棍上的棉花糖', icelamp: '冰块雕的灯笼', snowman: '围着毛线围巾的圆滚滚雪人', ifence: '积着雪的冰栏杆', shelllamp: '浮木上的扇贝托着一颗发光的珍珠', cairn: '叠起来的圆石', coralpot: '石钵里的枝状珊瑚', bublamp: '细铜架托着一颗发光的泡泡', cloudseat: '软软的一团云', chime: '弯钩上挂着一串小星星', anemone: '石头上的海葵', coral: '珊瑚粉和橙色的一丛枝状珊瑚', kelp: '几条长长的海带', glowstone: '长着苔藓的立石', mossrock: '戴着苔藓帽子的几块圆石', ferns: '一丛弯弯的蕨叶', lamp: '夜里亮起柔和蓝光的路灯', greenhouse: '在外星种蔬菜', ferris: '转一圈能看到整颗星球', hotspring: '借地热泡个温泉', garden: '小路、花坛和长椅，坐下发会儿呆',
   rocket: '从起源星接来 1 位居民', wormhole: '连通起源星，接来 5 位居民', remove: '拆掉建筑，返还一半材料' };
@@ -8439,7 +8440,7 @@ async function showDex(tab) { questGifts();
     // a moment along the way (a suggestion that lights no entry): first wood, first visit, a new look…
     const stepCard = ([q, i]) => { const done = QST.done.includes(i), f = q[3], isNow = nextQ && nextQ[1] === i; let pic, body;
       if (f.mine) pic = done ? `<div class="jcPic mat"><img data-mat="${f.mine}" src="${MAT_POSTER[f.mine] || matHi(f.mine) || ''}" alt=""></div>`
-        : `<div class="jcPic mat wait"><img data-raw="${f.mine}" src="${matHi(f.mine) || ''}" alt=""></div>`;   /* still to do: just the thing itself in grey, sharp, no words over it (user) */
+        : `<div class="jcPic mat wait"><img data-raw="${f.mine}" class="${['ice', 'aerogel', 'oxygen', 'quartz', 'he3'].includes(f.mine) ? 'pale' : ''}" src="${matHi(f.mine) || ''}" alt=""></div>`;   /* still to do: just the thing itself in grey, sharp, no words over it (user) */
       else if (done) pic = photoPic(PHOTOS.find(p => p.memo === q[5] && !used.has(p.id) && !p.rel), q[0]);
       else pic = `<div class="jcPic wait"><b>${q[0]}</b><span>📷 完成的那一刻会自动拍下来</span></div>`;
       if (done) { const t = (QST.st.doneT && QST.st.doneT[i]) || ((PHOTOS.find(p => p.memo === q[5]) || {}).t), pn = jName(questPl(q));
@@ -10634,7 +10635,7 @@ const QUESTS = [
   ['🛤️', '画一条小路', '建造 → 🛤️ 小路，手指在地上画一笔', qTag(() => [Object.values(PATHS).some(l => (l || []).some(s => !s.e && s.p && s.p.length > 2)) ? 1 : 0, 1], { pl: 'origin', row: 'bld' }), { wood: 10 }, '我画的小路'],
   ['🌍', '在起源星落脚', '你的旅行从这里开始', qW('origin'), { food: 10 }, '起源星的第一天'],   // v5.31: starting on 起源星 gets its first-visit photo too (appended: saved progress keeps indices)
   ['🛰️', '登上太空站', '星系视角里点太空站', qTag(() => [QST.st.worlds.station ? 1 : 0, 1], { pl: 'station', go: 1 }), { food: 10 }, '太空站的第一站'],   // v5.33: the station's own first-visit photo, like every world's
-  ['⛏️', '采一些水冰', '冰卫星的发光矿点', qMine('ice'), { ice: 10 }, '冰卫星的水冰'],   // v5.58: every world's journal starts with a pick-up
+  ['⛏️', '采一些冰', '冰卫星的发光矿点', qMine('ice'), { ice: 10 }, '冰卫星的水冰'],   // v5.58: every world's journal starts with a pick-up
 ];
 function qEv(k, v) {   // called from the rest of the game when something happens
   const s = QST.st;
