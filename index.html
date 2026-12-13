@@ -880,7 +880,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.54</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.55</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -7148,7 +7148,7 @@ buildDecor(); setTimeout(() => buildSurprises(), 0); addFloaters(); addPlankton(
 
 // clouds: white puffs on the origin world, dark ash clouds over the lava world, none on the airless ice moon
 const cloudMat = toon(0xffffff, { emissive: 0x666666, roughness: 1 });
-const ashMat = toon(0xd2acbe, { emissive: 0x3e2636, roughness: 1, transparent: true, opacity: 0.72, depthWrite: false });   /* dusty, see-through ash: the bright pink balls read as candy floss, not the vents' smoke (Dot tour L-D01) */
+const ashMat = toon(0xf0a0b4, { emissive: 0x6a2840, roughness: 1 });
 const clouds = new THREE.Group(); scene.add(clouds);
 const auroraU = { uC1: { value: new THREE.Color(EV.aurorastorm ? 0xff6a8a : 0x40ffa6) }, uC2: { value: new THREE.Color(EV.aurorastorm ? 0xb48aff : 0xf273ff) }, uTime: { value: 0 }, uAmp: { value: 1 }, uOrbit: { value: 0 }, uR: { value: R } };
 const aurora = new THREE.Group(); aurora.visible = false; scene.add(aurora); aurora.userData.dex = 'aurora';
@@ -7310,8 +7310,8 @@ function buildClouds() {
       const centre = wide ? 1 - rr / spread : 1, sc = (1 + rng() * 1.1) * (wide ? 0.75 + 0.45 * centre : 1);
       puffs.push([x, rng() * 0.5 * centre, z, sc * 1.3, sc * 0.9, sc * 1.2]);
     }
-    if (wide) { const cm = new THREE.Mesh(cloudGeo(puffs), mat); cm.castShadow = false; cm.receiveShadow = false; c.add(cm); }   /* sky clouds cast no shadow: from orbit and on the ground they read as hard black blots (Dot tour O-V03, R-V03, C-V03) */
-    else for (const [x, y, z, rx, ry, rz] of puffs) { const m = mesh(G.sph, mat, rx, ry, rz, x, y, z); m.receiveShadow = false; m.castShadow = false; c.add(m); }   // the other worlds keep their bubbly puff clouds
+    if (wide) { const cm = new THREE.Mesh(cloudGeo(puffs), mat); cm.castShadow = true; cm.receiveShadow = false; c.add(cm); }
+    else for (const [x, y, z, rx, ry, rz] of puffs) { const m = mesh(G.sph, mat, rx, ry, rz, x, y, z); m.receiveShadow = false; c.add(m); }   // the other worlds keep their bubbly puff clouds
     const d = new V3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize();
     const low = PL.id === 'candy' && i % 2 === 0;   // 棉云星: half the clouds drift low, just above the hills
     if (low) c.scale.setScalar(0.8 + rng() * 0.5);
@@ -9251,7 +9251,7 @@ function makeStnPlanter() {   // a metal planter with a lit rim, full of round g
 function buildStation() {
   const sc = STN.scene = new THREE.Scene(), { Rr, W, H } = STN;
   STN.cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 12000);
-  STN.inLight = new THREE.HemisphereLight(0xeef4ff, 0x5c6274, 0.45); sc.add(STN.inLight); sc.add(new THREE.AmbientLight(0xe6ecfa, 0.6));   /* the ring's floor faces every way round the hub: an even fill so no stretch of corridor goes black (Dot tour S-V01) */
+  STN.inLight = new THREE.HemisphereLight(0xeef4ff, 0x3a404c, 0.9); sc.add(STN.inLight);
   { const k = new THREE.DirectionalLight(0xf4f8ff, 0.35); k.position.set(6, 3, 2); sc.add(k); }   // a steady key light from the window side
   // a sleek, high-tech ring: graphite deck plates with thin bright seams, silver-grey wall panels, dark metal frames, cool light strips
   const metal = c => new THREE.MeshStandardMaterial({ color: c, metalness: 0.55, roughness: 0.42 }), glowM = c => new THREE.MeshBasicMaterial({ color: c });
