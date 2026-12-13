@@ -882,7 +882,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.64</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.65</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -9643,7 +9643,7 @@ function tapStation(x, y) {
 function useModule(b) {
   const k = b.type, n = stnNext();
   if (k === 'stcell') toast(`🔋 储能：${Math.floor(state.energy)} / ${state.cap} · 每座储能舱多存 300 能源`, 3000);
-  else if (k === 'stgreen') toast('🌱 温室在灯光下慢慢长着，每秒收获 0.3 个🍎', 2600);
+  else if (k === 'stgreen') toast('🌱 温室在灯光下慢慢长着，每秒收获 0.3 个食物', 2600);
   else if (k === 'stcafe') { stnSit(b); moodPop('☕'); toast(['☕ 点了一杯星光拿铁，坐下来慢慢喝', '🧁 点了一块棉云星蛋糕，配一杯热可可', '🍵 一壶冰卫星雪水泡的茶'][Math.floor(Math.random() * 3)], 3200); }
   else if (k === 'mono_station') toast('🛰️ 星系仪：中间是恒星，七颗星球沿着自己的轨道慢慢绕 —— 离恒星越近转得越快', 3000);
   else if (k === 'stscope') { STN.scopeT = 9; STN.view = true; refreshToolbar(); const id = STN.near || n.nxt, P0 = PLANETS[id]; toast(`🔭 望远镜对准了 ${P0.icon} ${P0.name}：${P0.tag || ''}`, 4200); }
@@ -13750,9 +13750,16 @@ function tutSteps() { if (!TUT.stn) return TUT_STEPS; if (STN_TUT) return STN_TU
       enter: s => { s.th = STN.p.th; s.x = STN.p.x; }, done: s => Math.abs(STN.p.th - s.th) * 30 + Math.abs(STN.p.x - s.x) > 2.5 },
     { mode: 'free', text: () => FINE_PTR ? '👀 按住鼠标左右拖动，转一转视角' : '👀 用手指在屏幕右边空白处左右拖动，转一转视角',
       enter: s => { s.y = STN.yaw; }, done: s => Math.abs(STN.yaw - s.y) > 0.7 },
-    { mode: 'mask', target: () => tutFab('看窗外'), text: () => '🪟 空间站绕着整个星系转，点「看窗外」看看外面', done: () => STN.view },
-    { mode: 'card', delay: 1.4, below: true, btn: '下一步', text: () => '窗外的星球会一颗颗慢慢经过，下一站是哪颗，窗外的提示会告诉你。\n看够了点「回到走廊」就能回去',
-      leave: () => { if (STN.view) stnToggleView(); } },
+    { mode: 'mask', target: () => tutFab('建造'), text: () => '🏗️ 空间站里也能建东西。点「建造」', done: () => !!buildMenu },
+    { mode: 'free', allow: ['toolbar'], text: s => `🏠 建一座生活建筑，${B[s.k].icon} ${B[s.k].name}，乘客和朋友都能来这里坐坐。\n点走廊墙边一个空的舱位，就能建好`,
+      enter: s => { s.k = tutPick('life'); s.b0 = built.length; if (!s.k) return; buildMenu = B[s.k].cat || 'cats'; renderBuild(); selectTool(s.k); },
+      skipIf: () => !Object.keys(B).some(k => B[k].cost && avail(k) && B[k].cat === 'life'),
+      done: s => { if (built.length > s.b0) return true; if (s.k && !state.tool && tutNow() - TUT.t0 > 1) { buildMenu = B[s.k].cat || 'cats'; renderBuild(); selectTool(s.k); } return false; },
+      leave: () => { setTimeout(() => { const x = tutFab('收起'); if (x) x.click(); }, 900); } },
+    { mode: 'free', allow: ['tip'], skipIf: () => !(STN.folk || []).some(c => c.bot),
+      text: () => '🤖 走廊里有小机器人在转悠。走过去点一下它，再点「👋 打招呼」，和它交个朋友',
+      enter: s => { s.f0 = tutFriends(); const p = STN.p, R = (STN.folk || []).filter(c => c.bot).sort((a, b) => Math.abs(a.th - p.th) - Math.abs(b.th - p.th))[0]; if (R) { STN.goto = { th: R.th - 0.06, x: R.x }; } },   /* walk them most of the way there */
+      done: s => tutFriends() > s.f0 },
     { mode: 'mask', target: () => tutView('globe'), text: () => '🛰️ 点「全站」，看看整个空间站', done: () => STN.all },
     { mode: 'card', delay: 1.4, below: true, btn: '下一步', text: () => '这是全站视角：整个环一眼就能看到。\n点环上任何地方，就能瞬间到那里' },
     { mode: 'mask', target: () => tutView('ground'), text: () => '🚶 点「地面」回到走廊里', done: () => !STN.all && !state.galaxy },
