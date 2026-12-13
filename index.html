@@ -872,7 +872,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.43</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.44</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -10617,7 +10617,7 @@ function questCheck(delay) {
 // the first-visit keepsake, stuck like a polaroid on top of the world's intro card, over its right edge (only while that card is up)
 let KS_PIN = 0;   // a first-visit photo is on its way: the intro card makes room on its right
 function introNarrow(on) { const it = $('intro'); if (!it) return; if (!on) { it.classList.remove('pinned'); return; }
-  const W = Math.min(330, innerWidth - 116); it.style.setProperty('--pw', W + 'px'); it.style.setProperty('--pl', Math.max(6, (innerWidth - W - 100) / 2) + 'px'); it.classList.add('pinned'); }
+  const W = Math.min(330, innerWidth - 136); it.style.setProperty('--pw', W + 'px'); it.style.setProperty('--pl', Math.max(6, (innerWidth - (W - 14 + 116)) / 2) + 'px');   /* card + photo centred together, same margin both sides */ it.classList.add('pinned'); }
 function introPin(th, title, cap) {
   const it = $('intro'); if (!it || getComputedStyle(it).display === 'none') return false;
   let p = $('introPol'); if (!p) { p = document.createElement('div'); p.id = 'introPol'; document.body.appendChild(p);
@@ -11803,7 +11803,7 @@ function updateMerchant(dt) {
   if (!MERCH.g || !MERCH.g.parent) return;
   MERCH.man.position.y = Math.abs(Math.sin(state.time * 2)) * 0.03; if (MERCH.tag) MERCH.tag.visible = !state.under && surfDist(MERCH.d, P.pos) < 18;
   const near = !state.under && surfDist(MERCH.d, P.pos) < 5;
-  if (near && !MERCH.said) { MERCH.said = true; toast('🧳 旅行商人：欢迎光临！今天带来了三件小东西，点这里看看吧', 4000); toastTap(showShop); }
+  if (near && !MERCH.said) { MERCH.said = true; /* no greeting toast: the opening page already introduces the merchant (user, v5.44) */ }
 }
 function tapMerchant(x, y) {
   if (!MERCH.g || !MERCH.g.parent) return false;
