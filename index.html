@@ -880,7 +880,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.55</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.56</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -1045,7 +1045,7 @@ Object.assign(PLANETS, {
     hemiSky: 0xd9e4ff, hemiGnd: 0xffd4ec, hemiInt: 0.62, giantShine: 0.3, nightBody: 'rose', starMin: 0,
     sky: { dayZen: 0x7f8cff, dayMid: 0xffb6dd, dayHor: 0xfff2c9, dayWarm: 0xffe0f0, duskZen: 0x5a3a9a, duskMid: 0xff9ac8, duskHor: 0xffc08a, nightZen: 0x150c30, nightHor: 0x40205a },
     bg: [0xffb6dd, 0x150c30, 0xff9ac8], cloud: 0xffffff,
-    info: '🍭 棉云星 · 约 1.6 AU 的超级地球\n大气非常浓密，低洼处填满了厚厚的粉色云海，只有高地像浮岛一样露出来。云海不能走，小心别掉下去！\n离永恒星比起源星远，光照只有约 40%，再被浓密大气挡掉一点，太阳能效率只有 35%。' },
+    info: '🍭 棉云星 · 约 1.6 AU 的超级地球\n大气非常浓密，低洼处填满了厚厚的粉色云海，只有高地像浮岛一样露出来。云海不能走，走到岸边会自己停下。\n离永恒星比起源星远，光照只有约 40%，再被浓密大气挡掉一点，太阳能效率只有 35%。' },
 });
 for (const id in PLANETS) PLANETS[id].system = 'sun';   // every world circles the same star
 let PL = PLANETS.origin;
@@ -6760,6 +6760,11 @@ const DEX = [
   ['giant', 'goldjelly', '🥂', '香槟水母', '香槟金色的天空水母，在云顶上闪闪发光。', 'goldjelly'],
   ['ice', 'opalspire', '🪩', '欧泊冰晶', '珍珠白里泛着粉、蓝、紫光的巨大冰晶。', 'opalspire'],
   ['blue', 'pinktears', '🩷', '樱粉蓝眼泪', '浮游生物换了颜色，海面泛起樱花粉的光。', 'pinktears'],
+  /* scenery players photographed and expected a card for (Dot: 彩虹、云朵树 only came out as 云海; 冰喷泉 and 冰封气泡 had no name) */
+  ['candy', 'rainbow', '🌈', '彩虹', '软糖一样的彩虹横跨在云丘上，侧面看是厚厚的一条。'],
+  ['candy', 'cloudtree', '☁️', '云朵树', '细细的树干托着一大团软软的云，颜色淡淡的。'],
+  ['ice', 'geyser', '⛲', '冰喷泉', '冰层下的水汽从圆口喷出来，在真空里冻成闪闪的冰晶。'],
+  ['ice', 'frozenbubble', '🫧', '冰封气泡', '一颗被冻在冰里的大气泡，透过去能看到对面的雪。'],
 ];
 // every building on every world it can be built on is a collectable too (photograph one you built)
 const SUB_PL = { under: ['🌊', '冰下海洋'], core: ['☀️', '地心世界'], station: ['🛰️', '空间站'] };
@@ -6795,7 +6800,8 @@ if (EV.sakura || EV.autumn) { const base = makeTree, cols = EV.sakura ? [0xff94c
   makeTree = () => { const g = base(); let k = 0; g.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.g > o.material.color.r + 0.1) { o.material = o.material.clone(); o.material.color.set(cols[(k++ + (rng() * 3 | 0)) % 3]); } }); g.userData.dex = EV.sakura ? 'sakura' : 'autumn'; return g; }; } makeSnail = dexTag(makeSnail, 'snail'); makeGeode = dexTag(makeGeode, 'geode');
 makeCupcakeVolcano = dexTag(makeCupcakeVolcano, 'cupcake'); makeLanternDeer = dexTag(makeLanternDeer, 'deer'); makeSeedSprite = dexTag(makeSeedSprite, 'seed');
 makeCandyTree = dexTag(makeCandyTree, 'purpletree'); makeMushroom = dexTag(makeMushroom, 'mushroom'); makeCloudWhale = dexTag(makeCloudWhale, 'whale');
-makeLollipop = dexTag(makeLollipop, 'lollipop'); makeSnowman = dexTag(makeSnowman, 'snowman'); makeIceSpire = dexTag(makeIceSpire, 'icespire');
+makeLollipop = dexTag(makeLollipop, 'lollipop'); makeLollipopTree = dexTag(makeLollipopTree, 'lollipop'); makeCloudTree = dexTag(makeCloudTree, 'cloudtree'); makeCryoGeyser = dexTag(makeCryoGeyser, 'geyser');
+makeRainbow = dexTag(makeRainbow, 'rainbow'); makeFrozenBubble = dexTag(makeFrozenBubble, 'frozenbubble'); SPECIALS.candy[0] = makeRainbow; SPECIALS.ice[1] = makeFrozenBubble;   /* SPECIALS took the untagged ones when it was built */ makeSnowman = dexTag(makeSnowman, 'snowman'); makeIceSpire = dexTag(makeIceSpire, 'icespire');
 makeOddRock = dexTag(makeOddRock, 'oddrock'); makeBasalt = dexTag(makeBasalt, 'basalt');
 if (EV.opalspire) { const base = makeIceSpire, pal = [0xfff4fb, 0xe8f0ff, 0xf8eaff]; let n = 0;
   makeIceSpire = () => { const g = base(); if (n++ % 5) return g; g.traverse(o => { if (o.isMesh && o.material && o.material.color && !o.material.isMeshBasicMaterial) { o.material = o.material.clone(); o.material.color.set(pal[(Math.random() * 3) | 0]); o.material.emissive = new THREE.Color([0xffc8e8, 0xb8e0ff, 0xd8c0ff][(Math.random() * 3) | 0]).multiplyScalar(0.35); } });
@@ -8146,7 +8152,7 @@ const SHORT = {
   origin: '人类的家园，一切从这里开始。\n⛏️ 点击发光的矿点即可收集。缺什么材料，选中建筑时会告诉你去哪颗星球采。\n🌙 夜里太阳能板不发电，记得多建储能站。\n🌍 全球视角里点地面可以瞬间传送；🌌 星系视角里点行星就能飞过去。',
   lava: '离恒星最近的熔岩世界，流淌着粉色的熔岩。一面永远白天，一面永远黑夜。\n☀️ 太阳能 ×6.25 · ♨️ 地热很旺',
   rose: '紫色植物覆盖的星球，常年飘着白云，天上有两颗小卫星。\n💨 茂盛的植物让空气里充满氧气，没有空气的星球都靠这里供氧。\n💧 海水里的重水是聚变电站的燃料。\n☀️ 太阳能 ×1.2',
-  candy: '浓密的粉色云海包围着一座座棉花糖般的浮岛，云鲸在云里游。小心别掉进云海！\n☁️ 浓密的大气可以做成气凝胶：最轻的固体，又轻又保暖。\n☀️ 太阳能只有 35%',
+  candy: '浓密的粉色云海包围着一座座棉花糖般的浮岛，云鲸在云里游。\n☁️ 浓密的大气可以做成气凝胶：最轻的固体，又轻又保暖。\n☀️ 太阳能只有 35%',
   giant: '没有地面的气态巨行星。坐在玻璃球里，在彩色云顶上滚来滚去吧。\n⚛️ 氦-3 采集站发电最多',
   ice: '霓环星的冰卫星，天上挂着极光和巨大的霓环星。冰壳下面藏着一片发光的海洋：建一座冰下电梯，就能坐下去看看。\n♨️ 地热不错 · ☀️ 太阳能很弱',
   blue: '霓环星的另一颗卫星。黑色岩石的裂缝里是会发蓝光的“蓝眼泪”海水，晚上最美。\n♨️ 地热 ×5',
@@ -8158,7 +8164,7 @@ const INTRO = {
   origin: { d: '人类的家园，一切从这里开始。', en: ['☀️ 太阳能 ×1'], tips: [['🔋', '夜里太阳能板不发电，记得多建储能站']] },
   lava: { d: '离恒星最近的熔岩世界，流淌着粉色的熔岩。一面永远白天，一面永远黑夜。', en: ['☀️ 太阳能 ×6.25', '♨️ 地热很旺'], tips: [] },
   rose: { d: '紫色植物覆盖的星球，常年飘着白云，天上有两颗小卫星。茂盛的植物让空气充满氧气，没有空气的星球都靠这里供氧；海水里的重水是聚变电站的燃料。', en: ['☀️ 太阳能 ×1.2'], tips: [] },
-  candy: { d: '浓密的粉色云海包围着棉花糖般的浮岛，云鲸在云里游。浓密的大气能做成气凝胶：最轻的固体，又轻又保暖。', en: ['☀️ 太阳能只有 35%'], tips: [['⚠️', '小心别掉进云海！']] },
+  candy: { d: '浓密的粉色云海包围着棉花糖般的浮岛，云鲸在云里游。浓密的大气能做成气凝胶：最轻的固体，又轻又保暖。', en: ['☀️ 太阳能只有 35%'], tips: [['⚠️', '']] },
   giant: { d: '没有地面的气态巨行星。坐在玻璃球里，在彩色云顶上滚来滚去吧。', en: ['⚛️ 氦-3 采集站发电最多'], tips: [] },
   ice: { d: '霓环星的冰卫星，天上挂着极光和巨大的霓环星。冰壳下面藏着一片发光的海洋：建一座冰下电梯，就能坐下去看看。', en: ['♨️ 地热不错', '☀️ 太阳能很弱'], tips: [] },
   blue: { d: '霓环星的另一颗卫星。黑色岩石的裂缝里是会发蓝光的"蓝眼泪"海水，晚上最美。', en: ['♨️ 地热 ×5'], tips: [] },
@@ -8221,7 +8227,11 @@ function renderMats(S, OUT, keys, pad) {
     const dist = r / Math.tan(cam.fov * Math.PI / 360); cam.position.set(c.x + dist * 0.55, c.y + dist * 0.42, c.z + dist * 0.72); cam.lookAt(c);
     renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, S, S, px); renderer.setRenderTarget(null);
     for (let yy = 0; yy < S; yy++) id.data.set(px.subarray((S - 1 - yy) * S * 4, (S - yy) * S * 4), yy * S * 4);   // flip rows
-    x.clearRect(0, 0, S, S); x.putImageData(id, 0, 0); OUT[k] = cv.toDataURL('image/png'); sc.remove(o);
+    x.clearRect(0, 0, S, S); x.putImageData(id, 0, 0); sc.remove(o);
+    /* a picture with only a flat smear in it (on a phone the lithium crystals once came out missing, leaving just their glow on the ground): don't keep it, try again next time */
+    { let x0 = S, x1 = 0, y0 = S, y1 = 0; for (let yy = 0; yy < S; yy += 3) for (let xx = 0; xx < S; xx += 3) if (id.data[(yy * S + xx) * 4 + 3] > 120) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+      if (x1 <= x0 || (y1 - y0) < (x1 - x0) * 0.3) continue; }
+    OUT[k] = cv.toDataURL('image/png');
   } catch (e) { ANIM_SINK = sink; renderer.setRenderTarget(null); } }
   renderer.setClearColor(cc, ca); rt.dispose();
 }
@@ -8231,7 +8241,8 @@ const matIco = (k, cls) => { buildMatIcons(); return MAT_IMG[k] ? `<img class="m
 const MAT_POSTER = {};
 function matPoster(k) {
   if (MAT_POSTER[k]) return Promise.resolve(MAT_POSTER[k]);
-  const hi = matHi(k); if (!hi) return Promise.resolve(null);
+  let hi = matHi(k), stand = false;
+  if (!hi) { stand = true; const c = document.createElement('canvas'); c.width = c.height = 400; const g = c.getContext('2d'); g.font = '300px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(MAT[k].icon, 200, 215); hi = c.toDataURL('image/png'); }   /* no 3D picture yet: its icon stands in, and isn't kept */
   return (MAT_POSTER['_p' + k] = MAT_POSTER['_p' + k] || new Promise(res => {
     const img = new Image(); img.onload = async () => {
       try { await document.fonts.load('64px "ZCOOL KuaiLe"'); } catch (e) {}
@@ -8265,7 +8276,7 @@ function matPoster(k) {
       const pl = PLANETS[MAT[k].pl]; if (pl) { x.font = '30px "ZCOOL KuaiLe", sans-serif'; x.fillStyle = col(S0 + 0.1, 0.38); x.fillText(`${pl.icon} 来自${pl.name}`, W / 2, 62); }
       // a stitched border all round, like a sticker
       x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 6; x.setLineDash([16, 12]); x.beginPath(); x.roundRect ? x.roundRect(22, 22, W - 44, H - 44, 34) : x.rect(22, 22, W - 44, H - 44); x.stroke(); x.setLineDash([]);
-      res(MAT_POSTER[k] = cv.toDataURL('image/jpeg', 0.9)); };
+      const url = cv.toDataURL('image/jpeg', 0.9); if (stand) { delete MAT_POSTER['_p' + k]; res(url); } else res(MAT_POSTER[k] = url); };
     img.onerror = () => res(null); img.src = hi; }));
 }
 // ---------- 📷 photo: the most eye-catching new thing in the shot lights up in the 图鉴 (one per photo) ----------
@@ -8275,7 +8286,7 @@ function inShot(o) {
   const id = o.userData.dex, camera = shotCam();
   if (id === 'meteor') { const p = o.geometry.attributes.position; _pv.set(p.getX(0), p.getY(0), p.getZ(0)); return onScreen(_pv) ? 40 : 0; }
   if (id === 'cottonsea' || id === 'cloudbands') { for (const [x, y] of [[0, -0.3], [-0.5, -0.5], [0.5, -0.5], [0, 0]]) { ray.setFromCamera(new THREE.Vector2(x, y), camera); if (ray.intersectObject(o, false).length) return 14; } return 0; }
-  if (id === 'aurora' || id === 'rings' || id === 'star' || id === 'moons' || id === 'icesky' || id === 'plankton' || id === 'motes') {   // big sky things: sample a few points
+  if (id === 'aurora' || id === 'rings' || id === 'star' || id === 'moons' || id === 'icesky' || id === 'plankton' || id === 'motes' || /tears$/.test(id)) {   // (the glowing tears are tiny sprites: any on screen counts)   // big sky things: sample a few points
     if (o.userData.dotted) return id === 'moons' && onScreen(o.getWorldPosition(new V3())) ? 16 : 0;
     _box.setFromObject(o); if (_box.isEmpty()) return 0; const c = _box.getCenter(new V3()), sz = _box.getSize(new V3());
     let n = 0; for (let i = 0; i < 9; i++) { _pv.copy(c).add(new V3((i % 3 - 1) * sz.x * 0.4, ((i / 3 | 0) - 1) * sz.y * 0.4, ((i * 7) % 3 - 1) * sz.z * 0.4)); if (onScreen(_pv)) n++; }
@@ -9288,7 +9299,12 @@ function buildStation() {
     STN.obs = STN.obs || []; STN.obs.push({ th: th + 0.39, x0: W / 2 - 2.26, x1: W / 2 - 1.74, a0: -0.67, a1: 0.67 });
     if (k) { STN.obs.push({ th: th + 0.05, x0: -W / 2 + 0.3, x1: -W / 2 + 0.7, a0: -0.2, a1: 0.2 }, { th: th - 0.08, x0: -W / 2 + 0.4, x1: -W / 2 + 1.2, a0: -0.4, a1: 0.4 }); const P = new THREE.Group(); P.add(mesh(G.cyl, metal(0x2a2e36), 0.12, 2.2, 0.12, 0, 1.1, 0), mesh(G.cyl, glowM(0xbff4ff), 0.07, 1.6, 0.07, 0, 1.2, 0)); stnPut(P, th + 0.05, -W / 2 + 0.5, new V3(1, 0, 0));
       stnPut(makeStnPlanter(), th - 0.08, -W / 2 + 0.8, new V3(1, 0, 0)); }
-    stnPut(makeStnBench(), th + 0.39, W / 2 - 2.0, new V3(1, 0, 0)); } });
+    stnPut(makeStnBench(), th + 0.39, W / 2 - 2.0, new V3(1, 0, 0));
+    /* a lit sign on the wall for each bay — its number and the way back to the hatch — so the long corridor has landmarks (Dot tour S-D02) */
+    { const toHatch = k <= STN_BAYS / 2 ? '舱门 →' : '← 舱门', tex = stnTex((x, w, h) => { x.fillStyle = '#e4f7ff'; x.fillRect(0, 0, w, h); x.strokeStyle = '#3cc8f0'; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10);
+        x.fillStyle = '#26323e'; x.font = 'bold 64px sans-serif'; x.textBaseline = 'middle'; x.fillText(`${k + 1} 区`, 30, h / 2); x.fillStyle = '#1590c0'; x.font = 'bold 44px sans-serif'; x.textAlign = 'right'; x.fillText(toHatch, w - 28, h / 2); }, 512, 160);
+      tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+      const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.6), new THREE.MeshBasicMaterial({ map: tex })); const g = new THREE.Group(); sg.position.set(0, 1.95, 0); g.add(sg); stnPut(g, th + 0.2, -W / 2 + 0.13, new V3(1, 0, 0)); } } });
   sc.add(stnGroup);
   STN.ext = makeStnHull(); STN.ext.visible = false; sc.add(STN.ext);
   // outside: stars, the star, every world — in the system's own frame, moved round the station each frame
@@ -9385,10 +9401,10 @@ function stnMapUpdate() {
   if (!GX.station) { const g = makeStnMapModel(); g.rotation.set(0.72, 0.3, 0); GX.root.add(g); GX.station = g;
     const el = document.createElement('div'); el.className = 'glabel below'; el.innerHTML = '🛰️ 空间站'; $('glabels').appendChild(el); GX.stLabel = el;
     el.addEventListener('click', e => { e.stopPropagation(); stationPick(); }); }
-  const sp = stnMapSpot(), t = state.time, m = Math.min(GX.W, GX.H), s = m * 0.034;
+  const sp = stnMapSpot(), t = state.time, m = Math.min(GX.W, GX.H), s = m * 0.046;   /* a touch bigger: it was easy to miss next to the worlds (Dot tour S-D01) */
   GX.station.position.set(sp.x + Math.sin(t * 0.3) * 4, sp.y + Math.cos(t * 0.23) * 3, 60); GX.station.scale.setScalar(s); GX.station.userData.ring.rotation.z += 0.006;
   GX.station.userData.blink.forEach((b, i) => { b.material.opacity = (Math.sin(t * 3 + i * 3.1) > 0.6) ? 1 : 0.15; });
-  const el = GX.stLabel, hw = (el.offsetWidth || 90) / 2; el.style.left = clamp(GX.station.position.x, hw + 6, GX.W - hw - 6) + 'px'; el.style.top = (GX.H - GX.station.position.y + s * 1.2 + 30) + 'px';
+  const el = GX.stLabel, hw = (el.offsetWidth || 90) / 2; el.style.left = clamp(GX.station.position.x, hw + 6, GX.W - hw - 6) + 'px'; el.style.top = (GX.H - GX.station.position.y + s * 1.1 + 8) + 'px';   /* right under the model, not a gap away */
   const on = !!(state.under && U.kind === 'station') && !traveling; el.className = 'glabel below' + (on ? ' me' : '');   /* like every world's label: plain, yellow while you're here */
   if (el.dataset.on !== String(on)) { el.dataset.on = on; el.innerHTML = '🛰️ 空间站'; }
   if (on) { GX.marker.visible = true; GX.marker.position.copy(GX.station.position).setZ(70); GX.marker.scale.setScalar(s * 1.6 * (1 + 0.06 * Math.sin(t * 4))); }   // and the same yellow ring round you
@@ -11941,6 +11957,7 @@ function gameReady() {
   if (state.galaxy || traveling || document.body.classList.contains('onbPick')) return false;
   if (getComputedStyle($('help')).display !== 'none') return false;
   if (state.time - lastTapT < 6 || WALK.d) return false;
+  if (state.custom) return false;   /* not over 我的 either */
   if (['dex', 'shop', 'fr', 'today'].some(id => { const e = $(id); return e && e.getClientRects().length > 0; })) return false;   /* never over an open panel */   /* the player is busy walking / tapping: don't pop the day's card over where they're going (Dot tour O-B01) */
   if (state.time - (state.landT || -99) < 8) return false;   // just landed: let the view sink in (and the world's intro come and go) before the day's card   // the how-to cards are still up (their fade-in starts at opacity 0, which used to let the greeting slip in on top)
   return !['onb0', 'onb1', 'onb2', 'custom', 'dex', 'friends', 'shop', 'photo', 'album', 'today', 'intro'].some(id => { const e = $(id); if (!e) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05; });   // fixed panels have no offsetParent: read their style instead
@@ -13950,8 +13967,15 @@ function frame(now) {
   let eye, look, cup;
   if (state.mode === 'walk') {
     const base = P.pos.clone().multiplyScalar(P.surf + P.jy * 0.5);
-    eye = base.clone().add(P.pos.clone().multiplyScalar(cam.dist * Math.sin(cam.pitch) + 0.75)).sub(P.camF.clone().multiplyScalar(cam.dist * Math.cos(cam.pitch)));
-    look = base.clone().add(P.pos.clone().multiplyScalar(0.78));
+    /* something tall right ahead (蓝蔷薇星's giant flower stems): step back and look up a little, so its top isn't lost under the top bar (Dot tour R-D02) */
+    if (!(Math.abs(state.time - (cam.tallT || -9)) < 0.3)) { cam.tallT = state.time; cam.tallW = 0;
+      for (const t of trees) { if (!t.obj || !t.obj.visible) continue; const sd = surfDist(t.d, P.pos); if (sd > 5.5) continue;
+        let sp = t.obj.userData.occS; if (!sp) { const bb = new THREE.Box3().setFromObject(t.obj); if (bb.isEmpty()) continue; sp = t.obj.userData.occS = bb.getBoundingSphere(new THREE.Sphere()); }
+        if (sp.radius < 2.4) continue; tmp.copy(t.d).sub(P.pos); const ahead = tmp.dot(P.camF) / (tmp.length() || 1); if (ahead > -0.2) cam.tallW = Math.max(cam.tallW, Math.min(1, (sp.radius - 2.4) / 1.5) * (sd < 3.5 ? 1 : (5.5 - sd) / 2)); } }
+    cam.tallK = (cam.tallK || 0) + ((cam.tallW || 0) - (cam.tallK || 0)) * Math.min(1, dt * 1.5);
+    const cd = cam.dist * (1 + 0.4 * cam.tallK);
+    eye = base.clone().add(P.pos.clone().multiplyScalar(cd * Math.sin(cam.pitch) + 0.75)).sub(P.camF.clone().multiplyScalar(cd * Math.cos(cam.pitch)));
+    look = base.clone().add(P.pos.clone().multiplyScalar(0.78 + 1.2 * cam.tallK));
     cup = P.pos.clone();
     { const ac = actCamera(); if (ac) { eye = ac.eye; look = ac.look; cup = ac.up; } else eye = camClip(look, eye, dt); }
     if (RING.on) { const rc = ringCam(); eye = rc.eye; look = rc.look; cup = rc.up; }   // up a tower or on a ride · otherwise keep the camera out of buildings
