@@ -872,7 +872,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.44</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.45</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -10617,7 +10617,7 @@ function questCheck(delay) {
 // the first-visit keepsake, stuck like a polaroid on top of the world's intro card, over its right edge (only while that card is up)
 let KS_PIN = 0;   // a first-visit photo is on its way: the intro card makes room on its right
 function introNarrow(on) { const it = $('intro'); if (!it) return; if (!on) { it.classList.remove('pinned'); return; }
-  const W = Math.min(330, innerWidth - 136); it.style.setProperty('--pw', W + 'px'); it.style.setProperty('--pl', Math.max(6, (innerWidth - (W - 14 + 116)) / 2) + 'px');   /* card + photo centred together, same margin both sides */ it.classList.add('pinned'); }
+  const W = Math.min(330, innerWidth - 136); it.style.setProperty('--pw', W + 'px'); it.style.setProperty('--pl', Math.max(6, (innerWidth - W) / 2 - 14) + 'px');   /* the card sits about centred; the photo may run off the right edge a little (user, v5.45) */ it.classList.add('pinned'); }
 function introPin(th, title, cap) {
   const it = $('intro'); if (!it || getComputedStyle(it).display === 'none') return false;
   let p = $('introPol'); if (!p) { p = document.createElement('div'); p.id = 'introPol'; document.body.appendChild(p);
@@ -10627,7 +10627,7 @@ function introPin(th, title, cap) {
   const place = () => { if (getComputedStyle(it).display === 'none') { p.style.display = 'none'; clearInterval(p._t); introNarrow(false); return; }
     /* never over the card's words (Dot tour: it hid tips like 「看窗外」): beside the card if there's room, else under it, else above it; only the card's rounded border may be overlapped */
     const r = it.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight; let L, T;
-    if (it.classList.contains('pinned')) { L = Math.min(r.right - 14, innerWidth - w - 4); T = r.top + 120; }   /* the card is narrowed for it: the photo overlaps only the card's right padding */
+    if (it.classList.contains('pinned')) { L = Math.min(r.right - 14, innerWidth - w * 0.86); T = r.top + 120; }   /* the card is narrowed for it: the photo overlaps only the card's right padding */
     else if (innerWidth - r.right >= w * 0.8) { L = Math.min(r.right - w * 0.12, innerWidth - w - 6); T = r.top + 40; }
     else if (innerHeight - r.bottom >= h * 0.9) { L = r.left + 18; T = Math.min(r.bottom - 12, innerHeight - h - 8); }
     else if (r.top >= h * 0.9) { L = r.right - w - 18; T = Math.max(6, r.top - h + 12); }
