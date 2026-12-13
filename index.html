@@ -637,7 +637,8 @@ body.building #views button[data-v="galaxy"] { display: none; }
 .jcPic.wait b { font-size: 34px; opacity: .35; filter: grayscale(.4); }
 .jcPic.wait span { font-size: 11.5px; color: var(--ink2); font-weight: 700; }
 .jcPic.mat.wait { border-style: dashed; }
-.jcPic.mat.wait img { opacity: .32; filter: grayscale(.55) blur(.5px); position: absolute; inset: 0; }
+.jcPic.mat.wait { background: #f4f4f6; border: 2px dashed #d4d4da; }
+.jcPic.mat.wait img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; filter: grayscale(1) contrast(1.05); opacity: .9; }
 .jcPic.mat.wait span { position: relative; background: rgba(255,255,255,.88); padding: 4px 10px; border-radius: 999px; }
 .jcBody { flex: 1; display: flex; flex-direction: column; padding: 8px 3px 0; min-height: 112px; }
 .jcT { font-family: 'ZCOOL KuaiLe', inherit; font-size: 15.5px; color: var(--ink); line-height: 1.3; }
@@ -880,7 +881,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.56</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.57</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8427,7 +8428,8 @@ async function showDex(tab) { questGifts();
       return `<div class="jCard ${done ? 'done' : 'todo'} ${isNow ? 'now' : ''}" ${extra || ''} style="--r:${(h % 2 ? 1 : -1) * (0.4 + h % 3 * 0.3)}deg"><i class="tape" style="background:${TAPE[h % 5]}"></i>${pic}<div class="jcBody">${body}</div></div>`; };
     // a moment along the way (a suggestion that lights no entry): first wood, first visit, a new look…
     const stepCard = ([q, i]) => { const done = QST.done.includes(i), f = q[3], isNow = nextQ && nextQ[1] === i; let pic, body;
-      if (f.mine) pic = `<div class="jcPic mat ${done ? '' : 'wait'}"><img data-mat="${f.mine}" src="${MAT_POSTER[f.mine] || matHi(f.mine) || ''}" alt="">${done ? '' : '<span>完成后，它的小海报会自动贴进来</span>'}</div>`;
+      if (f.mine) pic = done ? `<div class="jcPic mat"><img data-mat="${f.mine}" src="${MAT_POSTER[f.mine] || matHi(f.mine) || ''}" alt=""></div>`
+        : `<div class="jcPic mat wait"><img data-raw="${f.mine}" src="${matHi(f.mine) || ''}" alt=""></div>`;   /* still to do: just the thing itself in grey, sharp, no words over it (user) */
       else if (done) pic = photoPic(PHOTOS.find(p => p.memo === q[5] && !used.has(p.id) && !p.rel), q[0]);
       else pic = `<div class="jcPic wait"><b>${q[0]}</b><span>📷 完成的那一刻会自动拍下来</span></div>`;
       if (done) { const t = (QST.st.doneT && QST.st.doneT[i]) || ((PHOTOS.find(p => p.memo === q[5]) || {}).t), pn = jName(questPl(q));
@@ -8492,6 +8494,7 @@ async function showDex(tab) { questGifts();
     [...$('dexList').querySelectorAll('.dxGo:not(.jClaim)')].forEach(el => el.onclick = ev => { ev.stopPropagation(); const f = ACTS[+el.dataset.a]; if (f) f(); });
     [...$('dexList').querySelectorAll('.jClaim')].forEach(el => el.onclick = ev => { ev.stopPropagation(); if (questClaim(+el.dataset.claim)) { el.outerHTML = `<span class="jGot">✓ 已领取 ${giftStr(QUESTS[+el.dataset.claim][4])}</span>`; } });
     $('dexList').querySelectorAll('img[data-mat]').forEach(im => { if (!MAT_POSTER[im.dataset.mat]) matPoster(im.dataset.mat).then(u => { if (u) im.src = u; }); });
+    $('dexList').querySelectorAll('img[data-raw]').forEach(im => { if (!im.getAttribute('src')) { const u = matHi(im.dataset.raw); if (u) im.src = u; } });
     $('dexList').querySelectorAll('.jCar').forEach(car => { const cl = car.querySelector('.jClaim'), c = (cl && cl.closest('.jCard')) || car.querySelector('.jCard.now') || car.querySelector('.jCard.todo');   /* a gift waiting to be claimed comes first */ car.scrollLeft = c ? c.offsetLeft - car.offsetLeft - 14 : 0; });   /* each row opens on what's next */
     [...$('dexList').querySelectorAll('.jcPic[data-ph]')].forEach(el => el.onclick = () => { const p = PHOTOS.find(x => String(x.id) === el.dataset.ph); if (p) showPhoto(p.url, `${p.icon || '⭐'} ${p.memo}<br>${jIcon(p.pl)} ${jName(p.pl)} · ${new Date(p.t).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`); });
     $('dexList').querySelectorAll('.pol').forEach(el => el.onclick = () => { const p = PHOTOS.find(x => String(x.id) === el.dataset.id); if (!p) return;
