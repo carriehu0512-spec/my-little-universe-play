@@ -882,7 +882,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.63</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.64</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8711,7 +8711,7 @@ function updateUnder(dt) {
     if (age < 0.6) { const x = age / 0.6; o.scale.setScalar(Math.max(0.01, 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2))); } else if (o.scale.x !== 1) o.scale.setScalar(1);
     if (ud.win) ud.win.color.copy(WIN_NIGHT); if (ud.lit) ud.lit.color.copy(ud.lit.userData.dn ? ud.lit.userData.dn[1] : LIT_NIGHT); if (ud.heat) ud.heat.color.setHSL(0.06, 1, 0.5 + 0.12 * Math.sin(t * 3)); }
   // ghost preview on the floor
-  if (ghost && hoverXY) { const h = pickUnder(hoverXY.x, hoverXY.y); if (h && !h.b && !h.jelly) { const ok = checkUnder(ghostType, h.x, h.z, EDIT.moving ? EDIT.b : null).ok; ghostMat.color.set(ok ? 0x6dff8a : 0xff5a5a); ghost.position.set(h.x, floorH(h.x, h.z), h.z); ghost.quaternion.identity(); ghost.rotation.y = EDIT.moving ? EDIT.b.yaw : EDIT.yaw; ghost.visible = true; } else ghost.visible = false; }
+  if (ghost && hoverXY) { const h = pickUnder(hoverXY.x, hoverXY.y); if (h && !h.b && !h.jelly) { const ok = checkUnder(ghostType, h.x, h.z, EDIT.moving ? EDIT.b : null).ok; ghostMat.color.set(ok ? 0x62e67c : 0xff5a5a); ghost.position.set(h.x, floorH(h.x, h.z), h.z); ghost.quaternion.identity(); ghost.rotation.y = EDIT.moving ? EDIT.b.yaw : EDIT.yaw; ghost.visible = true; } else ghost.visible = false; }
   // follow camera
   const tgt = new V3(p.x, gy + p.jy + 0.75, p.z);
   U.cam.position.set(Math.cos(U.yaw) * Math.cos(U.pitch) * U.dist, Math.sin(U.pitch) * U.dist, Math.sin(U.yaw) * Math.cos(U.pitch) * U.dist).add(tgt);
@@ -9435,7 +9435,8 @@ function stationPick() {
   if (state.under && U.kind === 'station') { stnSetView('ground'); return; }   // already aboard: back inside
   if (typeof ONB !== 'undefined' && ONB.pick) {   // straight from the opening map: start on the current planet, and go aboard right away
     ONB.pick = false; document.body.classList.remove('onbPick'); try { localStorage.setItem('xj-onb', '1'); } catch (e) {} onbDone = true;
-    setTimeout(() => toast((FINE_PTR ? '🕹️ WASD / 方向键走路' : '🕹️ 按住左下方拖动走路') + ' · 离开空间站会回到' + PL.name, 4500), 2600); }
+    if (typeof TUT !== 'undefined') { TUT.pending = true; state.landT = state.time; }   /* a first stop aboard gets its own guided steps (29u) */
+    else setTimeout(() => toast((FINE_PTR ? '🕹️ WASD / 方向键走路' : '🕹️ 按住左下方拖动走路') + ' · 离开空间站会回到' + PL.name, 4500), 2600); }
   enterStation();
 }
 function stnLand() {   /* the same beam of light as landing on a world (18-travel), standing where you'll be, then the view sinks down inside */
@@ -9735,6 +9736,9 @@ function walkStop() { WALK.d = null; walkMark.visible = false; }
 const ptrs = new Map();
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
+  /* the green ghost: press on it and drag to move it; let go on a good spot and it's built (a plain tap on it builds too) — what players expected (user) */
+  if (!e.button && PEND && ghost && ghost.visible && !state.under && ghostType && ghostType !== 'path') { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); GRAY.setFromCamera(ndc, camera);
+    if (GRAY.intersectObject(ghost, true).length) { GDRAG = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: 0 }; return; } }
   if (pathTool() && !e.button) { if (ptrs.size === 0) pathDown(e.clientX, e.clientY); else pathCancel(); }   /* painting a path: one finger draws, a second one turns it into a pinch */
   else if (!state.galaxy && !bjShown() && ((state.under && !(U.kind === 'station' && STN.all)) || state.mode === 'walk') && !e.button && joy.id === null && e.clientX < innerWidth * 0.5 && e.clientY > innerHeight * 0.3) {
     joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0; joy.t = performance.now(); joy.far = 0;
@@ -9744,6 +9748,7 @@ canvas.addEventListener('pointerdown', e => {
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: 0 });
 });
 canvas.addEventListener('pointermove', e => {
+  if (GDRAG && e.pointerId === GDRAG.id) { GDRAG.moved = Math.max(GDRAG.moved, Math.hypot(e.clientX - GDRAG.sx, e.clientY - GDRAG.sy)); const q = pick(e.clientX, e.clientY); if (q && !q.b && !q.water) PEND = q.d; return; }
   if (e.pointerId === joy.id) {
     let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const l = Math.hypot(dx, dy), m = 50;
     joy.far = Math.max(joy.far || 0, l);
@@ -9776,7 +9781,9 @@ function pinch() {
   if (pinchD) zoom((pinchD - d) * 0.01);
   pinchD = d;
 }
+let GDRAG = null; const GRAY = new THREE.Raycaster();   // its own ray: the shared one is left aimed and cut short by other code
 function endPtr(e) {
+  if (GDRAG && e.pointerId === GDRAG.id) { const g = GDRAG; GDRAG = null; if (e.type === 'pointerup') { const st = placeState(); if (st && st.ok) confirmPlace(); else if (st && g.moved < 8) toast('⚠️ ' + st.msg); } return; }
   if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; $('joy').style.display = 'none';
     // a quick touch that barely moved was a tap (e.g. on an ore node), not a walk
     if (e.type === 'pointerup' && Math.max(joy.far, Math.hypot(e.clientX - joy.ox, e.clientY - joy.oy)) < 12 && performance.now() - joy.t < 350) tap(e.clientX, e.clientY);
@@ -9804,7 +9811,7 @@ function pick(x, y) {
   return null;
 }
 // ghost preview of the selected building
-const ghostMat = new THREE.MeshBasicMaterial({ color: 0x6dff8a, transparent: true, opacity: 0.45, depthWrite: false });
+const ghostMat = new THREE.MeshBasicMaterial({ color: 0x62e67c, transparent: true, opacity: 0.45, depthWrite: false });
 let ghost = null, ghostType = null, hoverXY = null;
 function setGhost(type) {
   if (ghost) { if (ghost.parent) ghost.parent.remove(ghost); ghost = null; }
@@ -9841,7 +9848,7 @@ function placeUI() {   // the bar under the ghost: why it can't go here, or ✓ 
   const st = placeState() || {}, nm = B[ghostType].icon + ' ' + B[ghostType].name, key = (st.ok ? 1 : 0) + '|' + (st.msg || '') + '|' + ghostType + '|' + EDIT.moving;
   bar.style.display = 'block'; if (bar.dataset.k === key) return; bar.dataset.k = key;
   bar.className = st.ok ? 'ok' : 'no';
-  bar.innerHTML = `<div class="pbT">${st.ok ? `${nm} · ${EDIT.moving ? '可以搬到这里' : '可以放在这里'}` : `⚠️ ${st.msg || '这里放不下'}`}</div><div class="pbH">${st.ok ? '换个地方：点一下地面' : '点一下别的空地试试，绿色就能放'}</div><div class="pbR"><button class="pbNo">✕ 取消</button><button class="pbYes"${st.ok ? '' : ' disabled'}>✓ ${EDIT.moving ? '搬到这里' : '放下'}</button></div>`;
+  bar.innerHTML = `<div class="pbT">${st.ok ? `${nm} · ${EDIT.moving ? '可以搬到这里' : '可以放在这里'}` : `⚠️ ${st.msg || '这里放不下'}`}</div><div class="pbH">${st.ok ? '换个地方：点一下地面，或按住它拖过去' : '点一下别的空地试试，绿色就能放'}</div><div class="pbR"><button class="pbNo">✕ 取消</button><button class="pbYes"${st.ok ? '' : ' disabled'}>✓ ${EDIT.moving ? '搬到这里' : '放下'}</button></div>`;
   bar.querySelector('.pbNo').onclick = e => { e.stopPropagation(); cancelPlace(); };
   bar.querySelector('.pbYes').onclick = e => { e.stopPropagation(); confirmPlace(); };
 }
@@ -9868,7 +9875,7 @@ function updateGhost() {
   if (PEND) p = { d: PEND };
   else { p = pick(hoverXY.x, hoverXY.y); if (!p || p.b) { ghost.visible = false; return; } }
   const ok = PEND ? !!(placeState() || {}).ok : !p.water && checkSite(ghostType, p.d, EDIT.moving ? EDIT.b : null).ok;
-  ghostMat.color.set(ok ? 0x6dff8a : 0xff5a5a);
+  ghostMat.color.set(ok ? 0x62e67c : 0xff5a5a);   /* green with 10% black: plain green vanished on the origin world's grass (user) */
   ghost.position.copy(p.d).multiplyScalar(R + Math.max(0, elevation(p.d)) + 0.1); ghost.quaternion.setFromUnitVectors(Y, p.d); ghost.rotateY(EDIT.moving ? EDIT.b.yaw : EDIT.yaw);
   ghost.visible = true;
 }
@@ -11314,7 +11321,7 @@ const socForG = grp => SOC.filter(s => !s.g || s.g.includes(grp)).sort((a, b) =>
 const sName = (s, hum) => hum || !s.nA ? s.n : s.nA, sIcon = (s, hum) => hum || !s.eA ? s.e : s.eA, sHow = (s, hum, how) => how;
 const unlocked = (s, f) => !s.need || (([p, g]) => p >= g)(s.need(f));
 const SOCIAL = { c: null, waveT: 0, danceT: 0, cardT: 0 };
-function speciesOf(c) { if (c.sp) return c.sp; if (c.sub) return { diver: '海底居民', cfolk: '地心探险家', sfolk: '空间站乘客' }[c.sub] || '居民'; const k = c.g.userData.dex; const e = typeof DEX !== 'undefined' && DEX.find(x => x[1] === k); if (k === 'human' || k === 'astro') return PL.id === 'origin' ? '起源星居民' : '居民'; return e ? e[3] : '小生物'; }
+function speciesOf(c) { if (typeof c.sp === 'string') return c.sp;   /* (a sky jelly's .sp is its drifting speed, not a name: it showed as 0.879… in the friend list) */ if (c.sub) return { diver: '海底居民', cfolk: '地心探险家', sfolk: '空间站乘客' }[c.sub] || '居民'; const k = c.g.userData.dex; const e = typeof DEX !== 'undefined' && DEX.find(x => x[1] === k); if (k === 'human' || k === 'astro') return PL.id === 'origin' ? '起源星居民' : '居民'; return e ? e[3] : '小生物'; }
 const heartsF = f => { const list = socForG(f.g || (f.h ? 'human' : 'alien')).filter(s => s.k !== 'greet'),   // five hearts for everyone: hello is always open, so it isn't one of them
     n = list.filter(s => unlocked(s, f)).length; return '❤️'.repeat(n) + '🤍'.repeat(list.length - n); }, heartsOf = c => heartsF(Object.assign({ g: groupOf(c) }, friendOf(c)));
 const busyOf = c => c.inside || c.seat || c.path || c.spath || (c.g && !c.g.visible);
@@ -11456,7 +11463,7 @@ function showFriends() {
   for (const [fid, f] of list.sort(order)) { const pl = fid.split(':')[0];
     if (pl !== lastPl) { lastPl = pl; $('frList').insertAdjacentHTML('beforeend', `<div class="frPl">${PLANETS[pl] ? PLANETS[pl].icon + ' ' + PLANETS[pl].name : AREA_NAME[pl] || pl}${(pl === here && !state.under) || pl === subArea() ? ' · 你在这里' : ''}</div>`); }
     const row = document.createElement('div'); row.className = 'frRow';
-    row.innerHTML = `<div class="frAv">${f.pic ? `<img src="${f.pic}" alt="">` : { human: '🧑', folk: '🧑', snail: '🐌', deer: '🦌', whale: '🐋', jelly: '🪼', sjelly: '🪼', longneck: '🦕', robot: '🤖' }[f.g] || (f.h ? '🧑' : '🐾')}</div><div class="frTx"><b>${f.n}</b><small>${f.sp || ''}</small><div class="frH">${heartsF(f)}</div>${(f.know || 0) > 0 ? `<small class="frP">${persOf({ fid, g: { userData: {} } }).slice(0, Math.min(2, f.know)).map(p => p.e + ' ' + p.v).join(' · ')}</small>` : ''}</div>`;   /* what you know of them (29p) */
+    row.innerHTML = `<div class="frAv">${f.pic ? `<img src="${f.pic}" alt="">` : { human: '🧑', folk: '🧑', snail: '🐌', deer: '🦌', whale: '🐋', jelly: '🪼', sjelly: '🪼', longneck: '🦕', robot: '🤖' }[f.g] || (f.h ? '🧑' : '🐾')}</div><div class="frTx"><b>${f.n}</b><small>${typeof f.sp === 'string' ? f.sp : f.dx && DEXMAP[f.dx] ? DEXMAP[f.dx][3] : ''}</small><div class="frH">${heartsF(f)}</div>${(f.know || 0) > 0 ? `<small class="frP">${persOf({ fid, g: { userData: {} } }).slice(0, Math.min(2, f.know)).map(p => p.e + ' ' + p.v).join(' · ')}</small>` : ''}</div>`;   /* what you know of them (29p) */
     const ev = friendEvent(f), bt = document.createElement('button'); bt.className = 'btnP frGo';
     if (ev && !EV[ev]) { bt.textContent = '今天不在'; bt.disabled = true; bt.title = '它难得出现，下次出现时「今日」里会告诉你'; }   /* a rare visitor (蜗牛王…) is only around on its day: no 去找 TA on the others */
     else { bt.textContent = '去找 TA'; bt.onclick = e => { e.stopPropagation(); P0.style.display = 'none'; findFriend(fid); }; }
@@ -11470,7 +11477,7 @@ function findFriend(fid) {
   const pl = fid.split(':')[0]; if (AREA_NAME[pl]) { subFindFriend(fid, pl); return; }
   if (state.under) { toast('先坐电梯回到地面，再去找朋友吧'); return; }
   const meet = () => { const v = document.querySelector('#views button[data-v="ground"]'); if (state.mode !== 'walk' || state.galaxy) v && v.click();
-    setTimeout(() => { const c = critters.find(c => c.fid === fid); const f = FRIENDS[fid];
+    setTimeout(() => { const c = critters.concat(typeof floaters !== 'undefined' ? floaters : []).find(c => c.fid === fid); const f = FRIENDS[fid];   /* 霓环星's sky jellies live in floaters, not critters */
       if (!c) { toast(`${f ? f.n : 'TA'}今天好像不在附近，过会儿再来看看吧`); return; }
       c.follow = c.follow || 0; c.inside = null; c.seat = null; c.path = null; c.spath = null; c.goal = null; c.g.visible = true;
       const [u, w] = basis(c.d), bs = new THREE.Box3().setFromObject(c.g).getSize(new V3()), rad = Math.max(bs.x, bs.z, bs.y) / 2;   /* big folk (the cloud whale) : stand clear of their body, so you're not swallowed by it */
@@ -13685,6 +13692,14 @@ const tutFab = name => [...document.querySelectorAll('#fab .fabB')].find(b => b.
 const tutFriends = () => Object.values(FRIENDS).reduce((s, f) => s + (f.greet || 0), 0);
 function tutNearFolk() { let best = null, bd = 1e9; for (const c of critters.concat(typeof floaters !== 'undefined' ? floaters : [])) {   /* floaters: 霓环星's sky jellies, they can be friends too */ if (!c.g || !c.g.parent) continue; const d = surfDist(c.d, P.pos) * (isHuman(c) ? 1 : 1.6); if (d < bd && d < 40) { bd = d; best = c; } } return best; }
 function tutNearNode() { let best = null, bd = 1e9; for (const n of nodes) { if (!n.alive) continue; const d = surfDist(n.d, P.pos); if (d < bd) { bd = d; best = n; } } return best; }
+function tutPick(kind) {   /* the tutorial's two buildings: one that gathers a material by itself, then a building for living in; it tops up what they cost */
+  const here = PL_MATS[AREA()] || [], ok = k => B[k] && B[k].cost && avail(k) && (kind === 'collect' ? !!B[k].mat : B[k].cat === 'life');
+  const L = Object.keys(B).filter(ok).sort((a, b) => (kind === 'collect' ? (here.includes(B[b].mat[0]) - here.includes(B[a].mat[0])) : 0) || Object.values(B[a].cost).reduce((x, y) => x + y, 0) - Object.values(B[b].cost).reduce((x, y) => x + y, 0));
+  const k = L[0]; if (!k) return null; for (const [m, n] of lacking(k)) state.mat[m] = (state.mat[m] || 0) + n; return k; }
+const tutPlaceStep = (kind, text) => ({ mode: 'free', allow: ['placeBar'], cls: 'tutPlace', target: () => document.querySelector('#placeBar .pbYes'), text,
+  enter: s => { s.k = tutPick(kind); s.b0 = built.length; if (!s.k) return; buildMenu = B[s.k].cat || 'cats'; renderBuild(); selectTool(s.k); },
+  skipIf: () => !Object.keys(B).some(k => B[k].cost && avail(k) && (kind === 'collect' ? !!B[k].mat : B[k].cat === 'life')),
+  done: s => { if (built.length > s.b0) return true; if (s.k && !buildMenu && !state.tool && tutNow() - TUT.t0 > 1) { buildMenu = B[s.k].cat || 'cats'; renderBuild(); selectTool(s.k); } return false; } });
 function tutLamp() {   /* a lamp (or else any small decoration) that can stand here; the tutorial tops up what it costs */
   const ok = k => B[k] && B[k].deco && B[k].cost && avail(k);
   const k = Object.keys(LAMPS).find(ok) || Object.keys(B).find(ok); if (!k) return null;
@@ -13702,12 +13717,9 @@ const TUT_STEPS = [
     enter: s => { const n = tutNearNode(); s.m = n.mat; s.n0 = QST.st.mined; guideTo(() => n.alive ? n.d : null, '⛏️', MAT[n.mat].name + '矿点', { near: 2.5, secs: 600 }); },
     done: s => QST.st.mined > s.n0, leave: () => guideOff() },
   { mode: 'mask', target: () => tutFab('建造'), text: () => '🏗️ 有了材料就能建东西。点「建造」', done: () => !!buildMenu },
-  { mode: 'free', allow: ['placeBar'], quiet: true, cls: 'tutPlace', target: () => document.querySelector('#placeBar .pbYes'),   /* no bubble: the bar above the lamp already says what to do, and the view stays clear */
-    text: s => `${B[s.k].icon} 先放一盏${B[s.k].name}：点地面可以换位置，变成绿色后点「✓」放下`,
-    enter: s => { s.k = tutLamp(); s.b0 = built.length; if (!s.k) return; buildMenu = B[s.k].cat || 'cats'; renderBuild(); selectTool(s.k); },
-    skipIf: () => !Object.keys(B).some(k => B[k].deco && avail(k)),
-    done: s => { if (built.length > s.b0) return true; if (s.k && !buildMenu && !state.tool && tutNow() - TUT.t0 > 1) { buildMenu = B[s.k].cat || 'cats'; renderBuild(); selectTool(s.k); } return false; },   /* closed the tray some other way: put the lamp back in hand */
-    leave: () => { setTimeout(() => { const x = tutFab('收起'); if (x) x.click(); }, 900); } },
+  tutPlaceStep('collect', s => `⚡ 除了捡起地上的能源，你也可以建能源采集建筑，让它自动收集能源。\n先放一座${B[s.k].icon} ${B[s.k].name}：点地面或按住它拖动来换位置，变绿后点「放下」`),
+  Object.assign(tutPlaceStep('life', s => `🏠 再建一座生活建筑，${B[s.k].icon} ${B[s.k].name}，居民和朋友都能来这里。\n点地面或按住它拖动来换位置，变绿后点「放下」`),
+    { leave: () => { setTimeout(() => { const x = tutFab('收起'); if (x) x.click(); }, 900); } }),
   { mode: 'free', allow: ['tip'], skipIf: () => !tutNearFolk(),
     text: s => `👋 那边有${s.nm}，走过去点一下，再点「👋 打招呼」`,
     enter: s => { const c = tutNearFolk(), dx = c.g && c.g.userData && DEXMAP[c.g.userData.dex]; s.nm = isHuman(c) ? '一位居民' : dx ? '一只' + dx[3] : '一只小生物'; s.ic = isHuman(c) ? '🧑' : dx ? dx[2] : '🐾'; s.f0 = tutFriends(); guideTo(() => c.g.parent ? c.d : null, s.ic, s.nm.replace(/^一(位|只)/, ''), { near: 3.5, secs: 600 }); },   /* the kind (居民 / 天空水母), not a name the player hasn't heard yet */
@@ -13727,6 +13739,28 @@ const TUT_STEPS = [
   { mode: 'look', delay: 0.9, target: () => $('dex').style.display === 'block' ? $('dex') : null, btn: '开始玩',   /* kept simple (user): the journal is where to look for ideas */
     text: () => '📔 手帐里记着每颗星球可以做、可以找的小事，做完会自动打勾。\n没有灵感的时候，就来翻翻手帐吧 ✨' },
 ];
+/* first stop the space station (user): the same idea in its own steps — walk the corridor, look out of the window, the whole-ring view, then the shared tail (今日, 手帐) */
+const tutAboard = () => state.under && typeof U !== 'undefined' && U && U.kind === 'station';
+let STN_TUT = null;
+function tutSteps() { if (!TUT.stn) return TUT_STEPS; if (STN_TUT) return STN_TUT;
+  const tail = TUT_STEPS.slice(TUT_STEPS.findIndex(x => x.target && String(x.target).includes('dayBtn')));
+  return STN_TUT = [
+    { mode: 'card', text: () => '欢迎来到🛰️ 空间站！\n跟着做几件小事，一分钟就会玩了', btn: '开始' },
+    { mode: 'free', target: () => FINE_PTR ? null : $('joy'), text: () => FINE_PTR ? '🚶 点一下走廊的地板，或用 WASD / 方向键走几步' : '🚶 点一下走廊的地板，或者按住左下角拖动，走几步试试',
+      enter: s => { s.th = STN.p.th; s.x = STN.p.x; }, done: s => Math.abs(STN.p.th - s.th) * 30 + Math.abs(STN.p.x - s.x) > 2.5 },
+    { mode: 'free', text: () => FINE_PTR ? '👀 按住鼠标左右拖动，转一转视角' : '👀 用手指在屏幕右边空白处左右拖动，转一转视角',
+      enter: s => { s.y = STN.yaw; }, done: s => Math.abs(STN.yaw - s.y) > 0.7 },
+    { mode: 'mask', target: () => tutFab('看窗外'), text: () => '🪟 空间站绕着整个星系转，点「看窗外」看看外面', done: () => STN.view },
+    { mode: 'card', delay: 1.4, below: true, btn: '下一步', text: () => '窗外的星球会一颗颗慢慢经过，下一站是哪颗，窗外的提示会告诉你。\n看够了点「回到走廊」就能回去',
+      leave: () => { if (STN.view) stnToggleView(); } },
+    { mode: 'mask', target: () => tutView('globe'), text: () => '🛰️ 点「全站」，看看整个空间站', done: () => STN.all },
+    { mode: 'card', delay: 1.4, below: true, btn: '下一步', text: () => '这是全站视角：整个环一眼就能看到。\n点环上任何地方，就能瞬间到那里' },
+    { mode: 'mask', target: () => tutView('ground'), text: () => '🚶 点「地面」回到走廊里', done: () => !STN.all && !state.galaxy },
+    { mode: 'look', delay: 1.2, target: () => tutFab('拍照'), btn: '下一步', text: () => '📷 看到喜欢的风景或朋友，点「拍照」就能拍下来。\n拍到的照片会自动收进手帐' },
+    { mode: 'mask', target: () => tutView('galaxy'), text: () => '🌌 点「星系」', done: () => state.galaxy },
+    { mode: 'card', delay: 1.6, below: true, text: () => '这是星系：点哪颗星球，就能坐飞船过去。\n每颗星球的风景、生物和特产都不一样。现在先回到空间站', btn: '下一步' },
+    { mode: 'mask', target: () => tutView('ground'), text: () => '🚶 点「地面」回到空间站里', done: () => !state.galaxy && !traveling },
+  ].concat(tail); }
 const tutDoneCard = () => (TUT.qd != null && tutIn(`.jCard.done[data-q="${TUT.qd}"]`)) || tutIn('.jCard.done');   /* the card they just finished */
 function tutNews(img, txt) { TUT.news = { img, txt: String(txt).replace(/\n/g, ' '), t: tutNow() }; }
 const tutView = v => document.querySelector(`#views button[data-v="${v}"]`);
@@ -13738,28 +13772,29 @@ function tutEls() {
   for (let i = 0; i < 4; i++) mk('tutM' + i, 'tutM'); mk('tutH', 'tutM'); mk('tutRing'); mk('tutB');
 }
 function tutStart() {
+  TUT.stn = tutAboard(); STN_TUT = null;
   TUT.pending = false; TUT.on = true; TUT.i = 0; TUT.q0 = null; TUT.qd = null; TUT.news = null; tutEls();
   ['intro', 'dayCard', 'today', 'goal', 'tip'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; });
   tutEnter();
 }
 function tutEnter() {
-  const s = TUT_STEPS[TUT.i]; if (!s) { tutEnd(); return; }
+  const s = tutSteps()[TUT.i]; if (!s) { tutEnd(); return; }
   if (s.skipIf && s.skipIf()) { TUT.i++; tutEnter(); return; }
   TUT.st = {}; TUT.t0 = tutNow(); TUT.lost = 0; if (s.enter) s.enter(TUT.st);
   const b = $('tutB'); b.dataset.k = '';
   document.body.classList.toggle('tutFree', s.mode === 'free' && !s.all); document.body.classList.add('tutOn');
   document.body.dataset.tutAllow = (s.allow || []).join(' '); document.body.classList.toggle('tutPlace', s.cls === 'tutPlace');
 }
-function tutNext() { const s = TUT_STEPS[TUT.i]; if (s && s.leave) s.leave(TUT.st); TUT.i++; tutEnter(); }
+function tutNext() { const s = tutSteps()[TUT.i]; if (s && s.leave) s.leave(TUT.st); TUT.i++; tutEnter(); }
 function tutEnd(skipped) {
-  const s = TUT_STEPS[TUT.i]; if (s && s.leave) s.leave(TUT.st);
+  const s = tutSteps()[TUT.i]; if (s && s.leave) s.leave(TUT.st);
   TUT.on = false; document.body.classList.remove('tutOn', 'tutFree', 'tutPlace');
   for (const id of ['tutM0', 'tutM1', 'tutM2', 'tutM3', 'tutH', 'tutRing', 'tutB']) { const e = $(id); if (e) e.style.display = 'none'; }
   try { localStorage.setItem('xj-tut', '1'); } catch (e) {} if (typeof goalDone === 'function' && !skipped) goalDone();
   if (skipped) toast('好的，随时点「📔 手帐」看看可以做什么', 3200);
 }
 function tutDraw() {
-  const s = TUT_STEPS[TUT.i]; if (!s) return;
+  const s = tutSteps()[TUT.i]; if (!s) return;
   /* one thing on screen at a time: while a keepsake photo or a notice is showing, the next instruction waits until it's gone */
   const busy = $('memo').classList.contains('on') || +getComputedStyle($('toast')).opacity > 0.05 || ($('introPol') && $('introPol').style.display === 'block');
   if (busy) { TUT.calm = tutNow(); } const calming = tutNow() - (TUT.calm || 0) < 0.5;
@@ -13781,9 +13816,9 @@ function tutDraw() {
   let dir = ''; if (GUIDE.get && !state.galaxy && state.mode === 'walk') { const tg = GUIDE.get(); if (tg) { const [a, dist] = bearingTo(tg); if (dist >= GUIDE.near) dir = `<div class="tbDir"><span class="gA" style="transform:rotate(${Math.round(a * 180 / Math.PI / 15) * 15}deg)">⬆</span><span>${GUIDE.icon} ${GUIDE.name} · 在你${sideWord(a)}，约 ${Math.max(5, Math.round(dist / 5) * 5)} 米</span></div>`; } }
   const nw = null, txt = s.text(TUT.st), key = TUT.i + '|' + txt + '|' + dir; b.style.display = 'block';
   if (b.dataset.k !== key) { b.dataset.k = key;
-    b.innerHTML = (nw ? `<div class="tbNews">${nw.img ? `<img src="${nw.img}" alt="">` : ''}<span>${nw.txt}</span></div>` : '') + `<div class="tbT">${txt.replace(/\n/g, '<br>')}</div>${dir}<div class="tbR"><button class="tbSkip">跳过教程</button>${s.btn ? `<button class="tbGo">${s.btn}</button>` : `<span class="tbN">${TUT.i}/${TUT_STEPS.length - 1}</span>`}</div>`;
+    b.innerHTML = (nw ? `<div class="tbNews">${nw.img ? `<img src="${nw.img}" alt="">` : ''}<span>${nw.txt}</span></div>` : '') + `<div class="tbT">${txt.replace(/\n/g, '<br>')}</div>${dir}<div class="tbR"><button class="tbSkip">跳过教程</button>${s.btn ? `<button class="tbGo">${s.btn}</button>` : `<span class="tbN">${TUT.i}/${tutSteps().length - 1}</span>`}</div>`;
     b.querySelector('.tbSkip').onclick = e => { e.stopPropagation(); tutEnd(true); };
-    const g = b.querySelector('.tbGo'); if (g) g.onclick = e => { e.stopPropagation(); if (TUT.i === TUT_STEPS.length - 1) { tutEnd(); toast('✨ 祝你玩得开心！', 2600); } else tutNext(); }; }
+    const g = b.querySelector('.tbGo'); if (g) g.onclick = e => { e.stopPropagation(); if (TUT.i === tutSteps().length - 1) { tutEnd(); toast('✨ 祝你玩得开心！', 2600); } else tutNext(); }; }
   /* where the bubble goes: cards in the middle (or low, over a panel), free steps near the top, masked steps beside the hole */
   let top;
   if (s.all) top = H - b.offsetHeight - 260;   /* out of the way of whatever the journal's button opened */
@@ -13799,7 +13834,7 @@ function tutTick() {
     if (!traveling && !state.galaxy && state.mode === 'walk' && !document.body.classList.contains('onbPick') && state.time - (state.landT || -99) > 6 && getComputedStyle($('intro')).display === 'none' && !$('memo').classList.contains('on') && !($('introPol') && $('introPol').style.display === 'block')) tutStart();   /* only once the world's card and its first photo are both gone */
     return; }
   if (!TUT.on) return;
-  const s = TUT_STEPS[TUT.i]; if (!s) { tutEnd(); return; }
+  const s = tutSteps()[TUT.i]; if (!s) { tutEnd(); return; }
   if (s.done && !(s.delay && tutNow() - TUT.t0 < s.delay) && s.done(TUT.st)) { tutNext(); return; }
   if ((s.mode === 'look' || s.mode === 'mask') && s.target && !(s.delay && tutNow() - TUT.t0 < s.delay + 1.5) && tutNow() - TUT.t0 > 2.5) {
     if (s.target()) TUT.lost = 0; else if (!TUT.lost) TUT.lost = tutNow(); else if (tutNow() - TUT.lost > 2) { TUT.lost = 0; tutNext(); return; } }
