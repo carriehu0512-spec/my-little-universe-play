@@ -637,8 +637,8 @@ body.building #views button[data-v="galaxy"] { display: none; }
 .jcPic.wait b { font-size: 34px; opacity: .35; filter: grayscale(.4); }
 .jcPic.wait span { font-size: 11.5px; color: var(--ink2); font-weight: 700; }
 .jcPic.mat.wait { border-style: dashed; }
-.jcPic.mat.wait { background: #f4f4f6; border: 2px dashed #d4d4da; }
-.jcPic.mat.wait img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; filter: grayscale(1) contrast(1.05); opacity: .9; }
+.jcPic.mat.wait { background: #ececf0; border: 2px dashed #cfcfd6; }
+.jcPic.mat.wait img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; filter: grayscale(1) brightness(.78) contrast(1.35) drop-shadow(0 0 1.2px #4a4a52) drop-shadow(0 0 1.2px #4a4a52); }   /* white ice and pale gas need a dark edge against the paper (user) */
 .jcPic.mat.wait span { position: relative; background: rgba(255,255,255,.88); padding: 4px 10px; border-radius: 999px; }
 .jcBody { flex: 1; display: flex; flex-direction: column; padding: 8px 3px 0; min-height: 112px; }
 .jcT { font-family: 'ZCOOL KuaiLe', inherit; font-size: 15.5px; color: var(--ink); line-height: 1.3; }
@@ -881,7 +881,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.59</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.60</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8445,7 +8445,7 @@ async function showDex(tab) { questGifts();
       if (done) { const t = (QST.st.doneT && QST.st.doneT[i]) || ((PHOTOS.find(p => p.memo === q[5]) || {}).t), pn = jName(questPl(q));
         const txt = f.mine ? `在${pn}捡到了${MAT[f.mine].name}，小心地收进了背包。` : f.bk && f.vis ? `在${B[f.bk].name}旁边待了一会儿：${q[5]}。` : f.go ? `第一次来到${pn}。${PLANETS[questPl(q)] ? PLANETS[questPl(q)].tag + '。' : ''}` : `${q[5]}。`;
         body = `<div class="jcT">${q[0]} ${q[5]}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${txt}</p><div class="jcFoot">${claimBtn(i) || `<span class="jGot">✓ 已领取 ${giftStr(q[4])}</span>`}</div>`; }
-      else { const [have, need] = f(); body = `<div class="jcT">${q[0]} ${q[1]}${need > 1 ? ` <em>${Math.min(have, need)}/${need}</em>` : ''}</div><p class="jcHow">${q[2]}</p><div class="jcFoot">完成后留下一页日记 · 奖励：${giftStr(q[4])}${goBtn(stepAct(q, questPl(q), null))}</div>`; }
+      else { const [have, need] = f(); body = `<div class="jcT">${q[0]} ${q[1]}${need > 1 ? ` <em>${Math.min(have, need)}/${need}</em>` : ''}</div><p class="jcHow">${q[2]}</p><div class="jcFoot">奖励：${giftStr(q[4])}${goBtn(stepAct(q, questPl(q), null))}</div>`; }
       return wrap(q[5] + i, done, isNow, pic, body, `data-q="${i}"`); };
     // something to find or build: lit by a photo of it (or by the step that asks for it)
     const entryCard = e => { const sv = dexSaved[e[1]], qs = qFor[e[1]], isNow = nextQ && qs && nextQ[1] === qs[1], bld = e[6] === 'build'; let pic, body;
