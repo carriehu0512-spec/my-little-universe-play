@@ -880,7 +880,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.50</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.51</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -3739,9 +3739,16 @@ let _pruneT = 0;
 function updateDecorAnim(t) { for (const a of DECOR_ANIM) a(t); for (const a of BLD_ANIM) a(t);
   if (t - _pruneT > 5) { _pruneT = t; for (let i = BLD_ANIM.length - 1; i >= 0; i--) { const o = BLD_ANIM[i].owner; if (o && !o.parent && !(o.userData.bornT > t - 3)) BLD_ANIM.splice(i, 1); } } }   // drop animations of buildings that were removed (or ghost previews)
 // a rising plume: soft puffs that are born small at the vent, swell, drift and fade, then start again — so it reads as gas, not a solid stack
+/* a puff that fades out toward its rim, like real smoke or steam: plain spheres had hard round edges and read as stacked discs (Dot tour L-V01) */
+function softPuffMat(col) {
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { color: { value: new THREE.Color(col) }, opacity: { value: 0 } },
+    vertexShader: 'varying float vF; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vec3 n = normalize(normalMatrix * normal); vF = abs(dot(n, normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 color; uniform float opacity; varying float vF; void main(){ gl_FragColor = vec4(color, opacity * smoothstep(0.0, 0.75, vF)); }' });
+  Object.defineProperty(m, 'opacity', { get() { return this.uniforms.opacity.value; }, set(v) { if (this.uniforms) this.uniforms.opacity.value = v; }, configurable: true });
+  return m; }
 function addPlume(g, o) {
   const grp = new THREE.Group(); grp.position.y = o.y; g.add(grp); const puffs = [];
-  for (let i = 0; i < o.n; i++) { const m = new THREE.MeshBasicMaterial({ color: o.col, transparent: true, opacity: 0, depthWrite: false }), p = new THREE.Mesh(HEAD_GEO_LO(), m); p.castShadow = false; grp.add(p); puffs.push({ p, m, ph: i / o.n }); }
+  for (let i = 0; i < o.n; i++) { const m = softPuffMat(o.col), p = new THREE.Mesh(HEAD_GEO_LO(), m); p.castShadow = false; grp.add(p); puffs.push({ p, m, ph: i / o.n }); }
   animList().push(t => { if (!g.parent) return; for (const q of puffs) { let f = (t * o.rate + q.ph) % 1; if (o.burst) { const c = (t * 0.12 + o.seed) % 1; f = Math.min(f, 1); q.m.opacity = (c < 0.45 ? 1 : c < 0.6 ? (0.6 - c) / 0.15 : 0) * Math.sin(f * Math.PI) * o.op; } else q.m.opacity = Math.sin(f * Math.PI) * o.op;
     const r = o.r0 + f * o.r1; q.p.scale.set(r, r * (o.tall || 1), r); q.p.position.set(f * o.drift + Math.sin(f * 6 + q.ph * 9) * 0.05, f * o.h, Math.cos(q.ph * 9) * 0.04 * f); } });
   return grp; }
@@ -7303,8 +7310,8 @@ function buildClouds() {
       const centre = wide ? 1 - rr / spread : 1, sc = (1 + rng() * 1.1) * (wide ? 0.75 + 0.45 * centre : 1);
       puffs.push([x, rng() * 0.5 * centre, z, sc * 1.3, sc * 0.9, sc * 1.2]);
     }
-    if (wide) { const cm = new THREE.Mesh(cloudGeo(puffs), mat); cm.castShadow = true; cm.receiveShadow = false; c.add(cm); }
-    else for (const [x, y, z, rx, ry, rz] of puffs) { const m = mesh(G.sph, mat, rx, ry, rz, x, y, z); m.receiveShadow = false; c.add(m); }   // the other worlds keep their bubbly puff clouds
+    if (wide) { const cm = new THREE.Mesh(cloudGeo(puffs), mat); cm.castShadow = false; cm.receiveShadow = false; c.add(cm); }   /* sky clouds cast no shadow: from orbit and on the ground they read as hard black blots (Dot tour O-V03, R-V03, C-V03) */
+    else for (const [x, y, z, rx, ry, rz] of puffs) { const m = mesh(G.sph, mat, rx, ry, rz, x, y, z); m.receiveShadow = false; m.castShadow = false; c.add(m); }   // the other worlds keep their bubbly puff clouds
     const d = new V3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize();
     const low = PL.id === 'candy' && i % 2 === 0;   // 棉云星: half the clouds drift low, just above the hills
     if (low) c.scale.setScalar(0.8 + rng() * 0.5);
@@ -11428,8 +11435,9 @@ function findFriend(fid) {
       c.follow = c.follow || 0; c.inside = null; c.seat = null; c.path = null; c.spath = null; c.goal = null; c.g.visible = true;
       const [u, w] = basis(c.d), bs = new THREE.Box3().setFromObject(c.g).getSize(new V3()), rad = Math.max(bs.x, bs.z, bs.y) / 2;   /* big folk (the cloud whale) : stand clear of their body, so you're not swallowed by it */
       let spot = null; const r0 = Math.max(1.6, rad + 1.4);
-      for (let k = 0; k < 48 && !spot; k++) { const d = offsetDir(c.d, u, w, r0 + (k >> 3) * 1.2, rng() * 6.28); if (walkable(d)) spot = d; }   /* on solid ground: under a flying whale there may be only cloud sea */
-      placePlayer(spot || offsetDir(c.d, u, w, r0, rng() * 6.28)); faceEachOther(c); P.camF = P.facing.clone(); c.greetT = 2.5; bubble(c, '👋');
+      /* on solid ground, the nearest shore to it: a whale out over the cloud sea has no ground under it, and you sank out of sight (user, twice) */
+      for (let ring = 0; ring < 40 && !spot; ring++) { const rr = r0 + ring * 1.5, a0 = rng() * 6.28; for (let k = 0; k < 16 && !spot; k++) { const d = offsetDir(c.d, u, w, rr, a0 + k * 0.3927); if (walkable(d) && elevation(d) > 0.05) spot = d; } }
+      placePlayer(spot || landingFor(PL.id)); faceEachOther(c); P.camF = P.facing.clone(); c.greetT = 2.5; bubble(c, '👋');
       toast(`🧭 找到${c.name}啦`); setTimeout(() => showCritterCard(c), 600); }, state.mode === 'walk' ? 50 : 900); };
   if (pl !== PL.id) { if (!PLANETS[pl]) return; travel(pl); const wait = () => { if (traveling || PL.id !== pl) { setTimeout(wait, 300); return; } setTimeout(meet, 600); }; setTimeout(wait, 500); }
   else meet();
