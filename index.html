@@ -874,7 +874,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.46</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.47</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8343,7 +8343,7 @@ async function savePhoto(e) {
 }
 function updateDexDot() { let seen = '', nm = '0'; try { seen = localStorage.getItem('xj-ev') || ''; nm = localStorage.getItem('xj-newmem') || '0'; } catch (e) {} $('dexDot').style.display = seen === String(EV.key) && nm !== '1' && !(QST.st.claim || []).length ? 'none' : 'block'; }
 let PHOTOS = [];
-async function showDex(tab) {
+async function showDex(tab) { questGifts();
   try { localStorage.setItem('xj-ev', String(EV.key)); } catch (e) {} updateDexDot();
   $('photo').style.display = 'none'; $('album').style.display = 'none'; hideIntro();
   PHOTOS = await phAll(); PHOTOS.sort((a, b) => b.t - a.t);
@@ -10605,12 +10605,17 @@ function autoBuildSnap(type) { const id = `b:${AREA()}:${type}`; if (!DEXMAP[id]
     dexSaved[id] = { t: Date.now(), img: null, by: 'build' }; saveDex(); updateDexDot();
     keepsake(['🏗️', '', '', Object.assign(() => [1, 1], { bk: type, pl }), {}, `${B[type].name}落成`]); }, 2600); }
 for (const [k, w] of [['起源星的第一天', 'origin'], ['太空站的第一站', 'station']]) { const iO = QUESTS.findIndex(q => q[5] === k); if (iO >= 0 && QST.st.worlds[w] && !QST.done.includes(iO)) QST.done.push(iO); }
-function questClaim(i) { const L = QST.st.claim || [], k = L.indexOf(i); if (k < 0) return false; L.splice(k, 1); const q = QUESTS[i];
-  for (const [m, n] of Object.entries(q[4])) state.mat[m] = (state.mat[m] || 0) + n; questSave(); try { saveGame(); } catch (e) {} sfx('mine'); toast(`🎁 领到了 ${giftStr(q[4])}`, 1800); updateDexDot(); return true; }
-const claimBtn = i => (QST.st.claim || []).includes(i) ? `<b class="dxGo jClaim" data-claim="${i}">🎁 领取 ${giftStr(QUESTS[i][4])}</b>` : '';
+let QGIFT = false;
+function questGifts() {   /* every journal gift is the specialty of the world the step belongs to (user, v5.47): same amount, that world's own stuff */
+  if (QGIFT) return; QGIFT = true;
+  QUESTS.forEach((q, i) => { const n = Object.values(q[4]).reduce((a, b) => a + b, 0); if (!n) return; const pl = questPl(q), ms = (PL_MATS[pl] || []).filter(k => MAT[k]);
+    if (ms.length) q[4] = { [ms[i % ms.length]]: n }; }); }
+function questClaim(i) { questGifts(); const L = QST.st.claim || [], k = L.indexOf(i); if (k < 0) return false; L.splice(k, 1); const q = QUESTS[i];
+  for (const [m, n] of Object.entries(q[4])) state.mat[m] = (state.mat[m] || 0) + n; questSave(); try { saveGame(); } catch (e) {} sfx('mine'); toast(`领到了 ${giftStr(q[4])}`, 1800); updateDexDot(); return true; }
+const claimBtn = i => (questGifts(), QST.st.claim || []).includes(i) ? `<b class="dxGo jClaim" data-claim="${i}">领取 ${giftStr(QUESTS[i][4])}</b>` : '';
 function questSave() { if (RESETTING) return; try { localStorage.setItem('xj-quest', JSON.stringify({ v: 2, done: QST.done, st: QST.st })); } catch (e) {} }
-const giftStr = r => Object.entries(r).map(([m, n]) => `${MAT[m].icon}+${n}`).join(' ');
-function questCheck(delay) {
+const giftStr = r => Object.entries(r).map(([m, n]) => `${MAT[m].icon}${n}`).join(' ');
+function questCheck(delay) { questGifts();
   QUESTS.forEach((q, i) => { if (q[3].gone) return;
     if (QST.done.includes(i)) return; const [have, need] = q[3](); if (have < need) return;
     QST.done.push(i); (QST.st.doneT = QST.st.doneT || {})[i] = Date.now(); if (Object.keys(q[4]).length) (QST.st.claim = QST.st.claim || []).push(i);   /* the gift waits in the journal: tap 领取 there (user, v5.46) */
