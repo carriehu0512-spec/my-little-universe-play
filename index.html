@@ -783,6 +783,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
   body.tutOn #goal, body.tutOn #dayCard { display: none !important; }
   /* first-visit photo pinned to the intro card; tutorial news line */
   #introPol { position: fixed; z-index: 21; display: none; width: 112px; padding: 6px 6px 8px; background: #fff; border-radius: 4px; box-shadow: 0 6px 18px rgba(30,20,70,.32); text-align: center; transform: rotate(6deg) scale(.5); opacity: 0; transition: transform .5s cubic-bezier(.3,1.6,.5,1), opacity .3s; cursor: pointer; }
+  #intro.pinned { width: var(--pw) !important; left: var(--pl) !important; transform: translate(0, -50%) !important; transition: width .3s, left .3s; }
   #introPol.on { transform: rotate(6deg) scale(1); opacity: 1; }
   #introPol .tape { position: absolute; left: 50%; top: -9px; width: 46px; height: 16px; margin-left: -23px; background: rgba(255,214,120,.75); transform: rotate(-4deg); }
   #introPol img { width: 100px; height: 124px; object-fit: cover; display: block; border-radius: 2px; }
@@ -871,7 +872,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.41</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.42</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8150,7 +8151,7 @@ function introHTML(I, chipL, mats) {
   const tips = allTips.length ? `<div class="inSec">💡 小贴士</div><ul class="inTips">${allTips.map(([e, t]) => `<li><i>${e}</i><span>${t}</span></li>`).join('')}</ul>` : '';
   return `<span class="inDesc">${I.d}</span><span class="inSec">🌡️ 环境</span><span class="inRow">${chips}</span>${matH}${tips}`;
 }
-function showIntro(id) { const c = PLANETS[id], I = INTRO[id]; $('introT').textContent = `${c.icon} ${c.name}`; { const op = $('introPol'); if (op) op.style.display = 'none'; }   /* a pinned photo belongs to one visit's card */
+function showIntro(id) { const c = PLANETS[id], I = INTRO[id]; $('introT').textContent = `${c.icon} ${c.name}`; { const op = $('introPol'); if (op) op.style.display = 'none'; } introNarrow(!!KS_PIN);   /* a pinned photo belongs to one visit's card */
   if (!I) { $('introP').textContent = SHORT[id] || c.info; $('intro').style.display = 'block'; return; }
   const air = HABIT[id] ? '🫁 空气可以呼吸' : id === 'giant' ? '🫧 待在玻璃球里' : '🧑‍🚀 需要穿宇航服';
   $('introP').innerHTML = introHTML(I, [`🪶 引力 ${GRAV[id] || 1}g`, air].concat(I.en), PL_MATS[id]);
@@ -8165,7 +8166,7 @@ const SUB_INTRO = {
   under: () => ['🌊 冰下海洋', { sub: 1, d: '冰卫星冰壳下约 20 公里的海洋。霓环星的潮汐把冰卫星内部揉热，热泉从海底喷出，发光水母在黑暗里慢慢漂。', tips: [['🛗', '坐冰下电梯回到冰面']] },
     ['🧑‍🚀 戴着头盔', '🧊 冰壳下约 20 公里', '♨️ 海底热泉']],
 };
-function showSubIntro(kind) { const f = SUB_INTRO[kind]; if (!f) return; { const op = $('introPol'); if (op) op.style.display = 'none'; } const [t, I, chips] = f(); $('introT').textContent = t; $('introP').innerHTML = introHTML(I, chips); $('intro').style.display = 'block'; }
+function showSubIntro(kind) { const f = SUB_INTRO[kind]; if (!f) return; { const op = $('introPol'); if (op) op.style.display = 'none'; } introNarrow(!!KS_PIN); const [t, I, chips] = f(); $('introT').textContent = t; $('introP').innerHTML = introHTML(I, chips); $('intro').style.display = 'block'; }
 function showBag() {
   $('introT').textContent = '⚡ 能源';
   $('introP').innerHTML = `<div class="bagE"><span>⚡ 电量 ${Math.floor(state.energy)} / ${state.cap}</span><small style="color:${rates.energy >= 0 ? 'var(--green)' : 'var(--red)'}">${rates.energy >= 0 ? '+' : ''}${rates.energy.toFixed(1)}/秒</small></div><div class="bagG">`
@@ -10614,15 +10615,20 @@ function questCheck(delay) {
 }
 // 📸 a keepsake snapshot of the moment, added to the journal (no pop-up in the way: a little polaroid slides in)
 // the first-visit keepsake, stuck like a polaroid on top of the world's intro card, over its right edge (only while that card is up)
+let KS_PIN = 0;   // a first-visit photo is on its way: the intro card makes room on its right
+function introNarrow(on) { const it = $('intro'); if (!it) return; if (!on) { it.classList.remove('pinned'); return; }
+  const W = Math.min(330, innerWidth - 116); it.style.setProperty('--pw', W + 'px'); it.style.setProperty('--pl', Math.max(6, (innerWidth - W - 100) / 2) + 'px'); it.classList.add('pinned'); }
 function introPin(th, title, cap) {
   const it = $('intro'); if (!it || getComputedStyle(it).display === 'none') return false;
   let p = $('introPol'); if (!p) { p = document.createElement('div'); p.id = 'introPol'; document.body.appendChild(p);
     p.addEventListener('pointerdown', e => e.stopPropagation()); p.addEventListener('click', e => { e.stopPropagation(); p.style.display = 'none'; }); }
   p.innerHTML = `<i class="tape"></i><img src="${th}" alt=""><b>${title}</b><small>${cap}</small>`; p.style.display = 'block'; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on');
-  const place = () => { if (getComputedStyle(it).display === 'none') { p.style.display = 'none'; clearInterval(p._t); return; }
+  KS_PIN = 0; introNarrow(true);
+  const place = () => { if (getComputedStyle(it).display === 'none') { p.style.display = 'none'; clearInterval(p._t); introNarrow(false); return; }
     /* never over the card's words (Dot tour: it hid tips like 「看窗外」): beside the card if there's room, else under it, else above it; only the card's rounded border may be overlapped */
     const r = it.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight; let L, T;
-    if (innerWidth - r.right >= w * 0.8) { L = Math.min(r.right - w * 0.12, innerWidth - w - 6); T = r.top + 40; }
+    if (it.classList.contains('pinned')) { L = Math.min(r.right - 14, innerWidth - w - 4); T = r.top + 58; }   /* the card is narrowed for it: the photo overlaps only the card's right padding */
+    else if (innerWidth - r.right >= w * 0.8) { L = Math.min(r.right - w * 0.12, innerWidth - w - 6); T = r.top + 40; }
     else if (innerHeight - r.bottom >= h * 0.9) { L = r.left + 18; T = Math.min(r.bottom - 12, innerHeight - h - 8); }
     else if (r.top >= h * 0.9) { L = r.right - w - 18; T = Math.max(6, r.top - h + 12); }
     else { L = Math.min(r.right - w * 0.45, innerWidth - w - 6); T = r.top + 150; }
@@ -10635,6 +10641,11 @@ function keepsake(q, tries) {
     m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); clearTimeout(m._t); m._t = setTimeout(() => { m.classList.remove('on'); m.classList.remove('matMemo'); }, 4200);
     try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); return; }
   if (state.galaxy || traveling || state.custom || document.body.classList.contains('spacebg')) { if ((tries || 0) < 12) setTimeout(() => keepsake(q, (tries || 0) + 1), 1500); return; }
+  { const it = $('intro'), up = it && getComputedStyle(it).display !== 'none', here = q[3].pl === 'station' ? state.under && U.kind === 'station' : PL.id === q[3].pl;
+    if (q[3].go && !here) { if ((tries || 0) < 200) setTimeout(() => keepsake(q, (tries || 0) + 1), 1500); return; }   /* never photograph another world for this one */
+    if (q[3].go && !up && (tries || 0) < 40) { KS_PIN = 1; introNarrow(true); setTimeout(() => keepsake(q, (tries || 0) + 1), 400); return; }   /* first visit: the photo is taken only once the world's card is up, then pinned beside it */
+    if (!q[3].go && (up || KS_PIN) && (tries || 0) < 80) { setTimeout(() => keepsake(q, (tries || 0) + 1), 1500); return; }   /* any other keepsake waits until the card is closed: one thing at a time */
+    if (q[3].go && !up) { KS_PIN = 0; introNarrow(false); } }
   const ks = keepsakeShot(q); if (ks) { const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = 0.85; requestAnimationFrame(() => { fl.style.transition = 'opacity .5s'; fl.style.opacity = 0; }); }   /* the flash also hides the one frame seen through the photographer's lens */
   const shot = capture(); sfx('shutter');
   if (ks) { ksDevelop(ks, url => { shot.url = url; ksDone(); }); return; } ksDone();
@@ -10699,7 +10710,7 @@ function jShow(t) { jTab = t; for (const b of $('dex').querySelectorAll('.jTabs 
   if (t === 'mem') { try { localStorage.setItem('xj-newmem', '0'); } catch (e) {} updateDexDot(); }
   $('dex').scrollTop = 0; }
 for (const b of $('dex').querySelectorAll('.jTabs button')) b.addEventListener('click', e => { e.stopPropagation(); jShow(b.dataset.t); });
-QST.st.worlds.origin = 1;
+/* (起源星 is no longer marked visited up front: a player who starts elsewhere got its first-visit photo taken on the wrong world) */
 setInterval(() => questCheck(), 2000);
 // ---------- doing things with buildings: you can sit, eat, soak, rest, climb, ride, pick, shop, switch lamps ----------
 // and the people and creatures who visit gather round a place, face it, and do what it's for (and people go home at night).
