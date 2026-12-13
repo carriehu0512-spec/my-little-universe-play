@@ -803,6 +803,8 @@ body.building #views button[data-v="galaxy"] { display: none; }
   #toolbar.catsV .tbS .tool .n { font-size: 10.5px; letter-spacing: -.4px; }
   #toolbar.catsV .tbArr { display: none !important; }
   #toolbar.catsV .tbWrap.canR .tbS { -webkit-mask-image: none; mask-image: none; }
+
+.jcFoot .jClaim { background: #ffb44d !important; box-shadow: 0 2px 0 #e08a1c !important; } .jcFoot .jGot { margin-left: auto; color: #5a8a50; font-weight: 800; font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -872,7 +874,7 @@ body.building #views button[data-v="galaxy"] { display: none; }
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.45</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.46</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -8339,7 +8341,7 @@ async function savePhoto(e) {
   try { const a = document.createElement('a'); a.href = photoURL; a.download = photoFile ? photoFile.name : 'photo.jpg'; a.click(); } catch (err) {}
   toast('如果没有弹出保存，请长按照片选「存储到照片」', 3500);
 }
-function updateDexDot() { let seen = '', nm = '0'; try { seen = localStorage.getItem('xj-ev') || ''; nm = localStorage.getItem('xj-newmem') || '0'; } catch (e) {} $('dexDot').style.display = seen === String(EV.key) && nm !== '1' ? 'none' : 'block'; }
+function updateDexDot() { let seen = '', nm = '0'; try { seen = localStorage.getItem('xj-ev') || ''; nm = localStorage.getItem('xj-newmem') || '0'; } catch (e) {} $('dexDot').style.display = seen === String(EV.key) && nm !== '1' && !(QST.st.claim || []).length ? 'none' : 'block'; }
 let PHOTOS = [];
 async function showDex(tab) {
   try { localStorage.setItem('xj-ev', String(EV.key)); } catch (e) {} updateDexDot();
@@ -8400,7 +8402,7 @@ async function showDex(tab) {
       else pic = `<div class="jcPic wait"><b>${q[0]}</b><span>📷 完成的那一刻会自动拍下来</span></div>`;
       if (done) { const t = (QST.st.doneT && QST.st.doneT[i]) || ((PHOTOS.find(p => p.memo === q[5]) || {}).t), pn = jName(questPl(q));
         const txt = f.mine ? `在${pn}捡到了${MAT[f.mine].name}，小心地收进了背包。` : f.bk && f.vis ? `在${B[f.bk].name}旁边待了一会儿：${q[5]}。` : f.go ? `第一次来到${pn}。${PLANETS[questPl(q)] ? PLANETS[questPl(q)].tag + '。' : ''}` : `${q[5]}。`;
-        body = `<div class="jcT">${q[0]} ${q[5]}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${txt}</p><div class="jcFoot">奖励：${giftStr(q[4])}</div>`; }
+        body = `<div class="jcT">${q[0]} ${q[5]}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${txt}</p><div class="jcFoot">${claimBtn(i) || `奖励：${giftStr(q[4])} · 已领取`}</div>`; }
       else { const [have, need] = f(); body = `<div class="jcT">${q[0]} ${q[1]}${need > 1 ? ` <em>${Math.min(have, need)}/${need}</em>` : ''}</div><p class="jcHow">${q[2]}</p><div class="jcFoot">完成后留下一页日记 · 奖励：${giftStr(q[4])}${goBtn(stepAct(q, questPl(q), null))}</div>`; }
       return wrap(q[5] + i, done, isNow, pic, body, `data-q="${i}"`); };
     // something to find or build: lit by a photo of it (or by the step that asks for it)
@@ -8410,7 +8412,7 @@ async function showDex(tab) {
         if (!ph) ph = PHOTOS.find(p => p.tags && p.tags.includes(e[1]) && !used.has(p.id) && !MINE_MEMO.has(p.memo) && !REL_MEMO.has(p.memo));   /* a 💞 moment photo belongs to its own card */
         pic = ph ? photoPic(ph) : sv.img ? `<div class="jcPic"><img src="${sv.img}" alt=""></div>` : `<div class="jcPic none"><b>${e[2]}</b></div>`;
         const t = sv.t || (qs && QST.st.doneT && QST.st.doneT[qs[1]]);
-        body = `<div class="jcT">${e[2]} ${e[3]}${subTag(e[0])}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${bld ? `亲手盖好了${e[3]}。` : `遇见了${e[3]}！`}${first(e[4])}</p><div class="jcFoot">${qs ? `🎁 ${giftStr(qs[0][4])}` : '🔖 已点亮'}</div>`; }
+        body = `<div class="jcT">${e[2]} ${e[3]}${subTag(e[0])}</div>${t ? `<div class="jcDate">${wk(t)}</div>` : ''}<p class="jcDiary">${bld ? `亲手盖好了${e[3]}。` : `遇见了${e[3]}！`}${first(e[4])}</p><div class="jcFoot">${qs ? claimBtn(qs[1]) || `🎁 ${giftStr(qs[0][4])} · 已领取` : '🔖 已点亮'}</div>`; }
       else { pic = `<div class="jcPic wait"><b>${e[5] ? '⭐' : e[2]}</b><span>${bld ? '📷 建好后会自动拍一张贴在这里' : '📷 拍到它，照片会自动贴在这里'}</span></div>`;
         let how = howLong(e), btn = ''; if (qs) { const [q] = qs, [have, need] = q[3](); how = q[2] + (need > 1 ? `（${Math.min(have, need)}/${need}）` : ''); btn = goBtn(stepAct(q, questPl(q), questTarget(q))); }
         else if (PLANETS[g] && g !== here && !state.under) btn = goBtn(['前往 ›', () => { $('dex').style.display = 'none'; travel(g); }]);
@@ -8457,9 +8459,10 @@ async function showDex(tab) {
     [...$('dexList').querySelectorAll('.jCard[data-id] .jcBody')].forEach(el => el.onclick = () => { const e = DEXMAP[el.parentNode.dataset.id], sv = dexSaved[e[1]];
       if (sv) openAlbum(`${e[2]} ${e[3]}`, (sv.t ? `📅 ${new Date(sv.t).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })} 点亮<br>` : '') + e[4], PHOTOS.filter(p => p.tags && p.tags.includes(e[1])), sv.img);
       else toast(`${e[2]} ${e[3]}\n${howLong(e)}`, 4500); });
-    [...$('dexList').querySelectorAll('.dxGo')].forEach(el => el.onclick = ev => { ev.stopPropagation(); const f = ACTS[+el.dataset.a]; if (f) f(); });
+    [...$('dexList').querySelectorAll('.dxGo:not(.jClaim)')].forEach(el => el.onclick = ev => { ev.stopPropagation(); const f = ACTS[+el.dataset.a]; if (f) f(); });
+    [...$('dexList').querySelectorAll('.jClaim')].forEach(el => el.onclick = ev => { ev.stopPropagation(); if (questClaim(+el.dataset.claim)) { el.outerHTML = '<span class="jGot">✓ 已领取</span>'; } });
     $('dexList').querySelectorAll('img[data-mat]').forEach(im => { if (!MAT_POSTER[im.dataset.mat]) matPoster(im.dataset.mat).then(u => { if (u) im.src = u; }); });
-    $('dexList').querySelectorAll('.jCar').forEach(car => { const c = car.querySelector('.jCard.now') || car.querySelector('.jCard.todo'); car.scrollLeft = c ? c.offsetLeft - car.offsetLeft - 14 : 0; });   /* each row opens on what's next */
+    $('dexList').querySelectorAll('.jCar').forEach(car => { const cl = car.querySelector('.jClaim'), c = (cl && cl.closest('.jCard')) || car.querySelector('.jCard.now') || car.querySelector('.jCard.todo');   /* a gift waiting to be claimed comes first */ car.scrollLeft = c ? c.offsetLeft - car.offsetLeft - 14 : 0; });   /* each row opens on what's next */
     [...$('dexList').querySelectorAll('.jcPic[data-ph]')].forEach(el => el.onclick = () => { const p = PHOTOS.find(x => String(x.id) === el.dataset.ph); if (p) showPhoto(p.url, `${p.icon || '⭐'} ${p.memo}<br>${jIcon(p.pl)} ${jName(p.pl)} · ${new Date(p.t).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`); });
     $('dexList').querySelectorAll('.pol').forEach(el => el.onclick = () => { const p = PHOTOS.find(x => String(x.id) === el.dataset.id); if (!p) return;
       showPhoto(p.url, `${p.memo ? `<b>${p.icon || '⭐'} ${p.memo}</b><br>` : ''}${jIcon(p.pl)} ${jName(p.pl)} · ${new Date(p.t).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` + (p.tags && p.tags.length ? '<br><small>' + p.tags.slice(0, 5).map(dexName).join('、') + '</small>' : '')); });
@@ -10602,12 +10605,15 @@ function autoBuildSnap(type) { const id = `b:${AREA()}:${type}`; if (!DEXMAP[id]
     dexSaved[id] = { t: Date.now(), img: null, by: 'build' }; saveDex(); updateDexDot();
     keepsake(['🏗️', '', '', Object.assign(() => [1, 1], { bk: type, pl }), {}, `${B[type].name}落成`]); }, 2600); }
 for (const [k, w] of [['起源星的第一天', 'origin'], ['太空站的第一站', 'station']]) { const iO = QUESTS.findIndex(q => q[5] === k); if (iO >= 0 && QST.st.worlds[w] && !QST.done.includes(iO)) QST.done.push(iO); }
+function questClaim(i) { const L = QST.st.claim || [], k = L.indexOf(i); if (k < 0) return false; L.splice(k, 1); const q = QUESTS[i];
+  for (const [m, n] of Object.entries(q[4])) state.mat[m] = (state.mat[m] || 0) + n; questSave(); try { saveGame(); } catch (e) {} sfx('mine'); toast(`🎁 领到了 ${giftStr(q[4])}`, 1800); updateDexDot(); return true; }
+const claimBtn = i => (QST.st.claim || []).includes(i) ? `<b class="dxGo jClaim" data-claim="${i}">🎁 领取 ${giftStr(QUESTS[i][4])}</b>` : '';
 function questSave() { if (RESETTING) return; try { localStorage.setItem('xj-quest', JSON.stringify({ v: 2, done: QST.done, st: QST.st })); } catch (e) {} }
 const giftStr = r => Object.entries(r).map(([m, n]) => `${MAT[m].icon}+${n}`).join(' ');
 function questCheck(delay) {
   QUESTS.forEach((q, i) => { if (q[3].gone) return;
     if (QST.done.includes(i)) return; const [have, need] = q[3](); if (have < need) return;
-    QST.done.push(i); (QST.st.doneT = QST.st.doneT || {})[i] = Date.now(); for (const [m, n] of Object.entries(q[4])) state.mat[m] = (state.mat[m] || 0) + n;
+    QST.done.push(i); (QST.st.doneT = QST.st.doneT || {})[i] = Date.now(); if (Object.keys(q[4]).length) (QST.st.claim = QST.st.claim || []).push(i);   /* the gift waits in the journal: tap 领取 there (user, v5.46) */
     { const tg = questTarget(q); if (tg && !dexSaved[tg[1]]) { dexSaved[tg[1]] = { t: Date.now(), img: null, by: 'step' }; saveDex(); updateDexDot(); } }   /* 「完成即可点亮」: the step lights its entry at once; the keepsake photo fills it in */
     setTimeout(() => keepsake(q), delay || 1300);
   });
@@ -10617,7 +10623,7 @@ function questCheck(delay) {
 // the first-visit keepsake, stuck like a polaroid on top of the world's intro card, over its right edge (only while that card is up)
 let KS_PIN = 0;   // a first-visit photo is on its way: the intro card makes room on its right
 function introNarrow(on) { const it = $('intro'); if (!it) return; if (!on) { it.classList.remove('pinned'); return; }
-  const W = Math.min(330, innerWidth - 136); it.style.setProperty('--pw', W + 'px'); it.style.setProperty('--pl', Math.max(6, (innerWidth - W) / 2 - 14) + 'px');   /* the card sits about centred; the photo may run off the right edge a little (user, v5.45) */ it.classList.add('pinned'); }
+  const W = Math.min(330, innerWidth - 136); it.style.setProperty('--pw', W + 'px'); it.style.setProperty('--pl', Math.max(6, Math.min((innerWidth - W) / 2, innerWidth - W - 90)) + 'px');   /* the card sits about centred; the photo may run off the right edge a little (user, v5.45) */ it.classList.add('pinned'); }
 function introPin(th, title, cap) {
   const it = $('intro'); if (!it || getComputedStyle(it).display === 'none') return false;
   let p = $('introPol'); if (!p) { p = document.createElement('div'); p.id = 'introPol'; document.body.appendChild(p);
@@ -10627,7 +10633,7 @@ function introPin(th, title, cap) {
   const place = () => { if (getComputedStyle(it).display === 'none') { p.style.display = 'none'; clearInterval(p._t); introNarrow(false); return; }
     /* never over the card's words (Dot tour: it hid tips like 「看窗外」): beside the card if there's room, else under it, else above it; only the card's rounded border may be overlapped */
     const r = it.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight; let L, T;
-    if (it.classList.contains('pinned')) { L = Math.min(r.right - 14, innerWidth - w * 0.86); T = r.top + 120; }   /* the card is narrowed for it: the photo overlaps only the card's right padding */
+    if (it.classList.contains('pinned')) { L = Math.min(r.right - 14, innerWidth - w + 6); T = r.top + 120; }   /* the card is narrowed for it: the photo overlaps only the card's right padding */
     else if (innerWidth - r.right >= w * 0.8) { L = Math.min(r.right - w * 0.12, innerWidth - w - 6); T = r.top + 40; }
     else if (innerHeight - r.bottom >= h * 0.9) { L = r.left + 18; T = Math.min(r.bottom - 12, innerHeight - h - 8); }
     else if (r.top >= h * 0.9) { L = r.right - w - 18; T = Math.max(6, r.top - h + 12); }
@@ -10637,7 +10643,7 @@ function introPin(th, title, cap) {
 function keepsake(q, tries) {
   if (q[3].mine) {   // a pick-up: the deposit is gone by now, so a snapshot would only show bare ground; the journal shows the thing itself
     const m = $('memo'), im = m.querySelector('img'); im.src = MAT_POSTER[q[3].mine] || matHi(q[3].mine) || ''; matPoster(q[3].mine).then(u => { if (u) im.src = u; }); m.classList.add('matMemo');
-    m.querySelector('.mc').innerHTML = `${q[0]} ${q[5]}<small>👣 贴进手帐 · 小礼物 ${giftStr(q[4])}</small>`;
+    m.querySelector('.mc').innerHTML = `${q[0]} ${q[5]}<small>已贴进手帐</small>`;
     m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); clearTimeout(m._t); m._t = setTimeout(() => { m.classList.remove('on'); m.classList.remove('matMemo'); }, 4200);
     try { localStorage.setItem('xj-newmem', '1'); } catch (e) {} updateDexDot(); return; }
   if (state.galaxy || traveling || state.custom || document.body.classList.contains('spacebg')) { if ((tries || 0) < 12) setTimeout(() => keepsake(q, (tries || 0) + 1), 1500); return; }
@@ -10656,10 +10662,10 @@ function keepsake(q, tries) {
     if (q[3].relId) { REL_PH[q[3].relId] = pid; saveRelPh(); }   // a 💞 card's photo, by id
     let rare = null; { const c = q[3].relC, did = c && c.g && c.g.userData.dex; if (did && DEXMAP[did] && DEXMAP[did][5] && !dexSaved[did]) { dexSaved[did] = { t: pid, img: thumbOf(img, 240, 160), ph: pid }; saveDex(); rare = did; } }   // a photo with a special creature (星夜灯笼鹿, 白色灯笼鹿 …) also lights its own card
     { const tg = questTarget(q); if (tg && dexSaved[tg[1]] && !dexSaved[tg[1]].img) { dexSaved[tg[1]].img = th; saveDex(); } }
-    { const tg = questTarget(q), cap = `${tg ? `🔖 点亮手帐卡片「${tg[3]}」` : rare ? `🔖 点亮手帐卡片「${dexName(rare)}」` : q[3].rel ? '💞 贴进手帐的「交友」' : '👣 贴进手帐的足迹'}${Object.keys(q[4]).length ? ` · 小礼物 ${giftStr(q[4])}` : ''}`;
+    { const tg = questTarget(q), cap = '已贴进手帐';
       const memoShow = () => {
     const m = $('memo'); m.classList.remove('matMemo'); m.querySelector('img').src = th;
-    { const tg = questTarget(q); m.querySelector('.mc').innerHTML = `${q[0]} ${q[5]}<small>${tg ? `🔖 点亮手帐卡片「${tg[3]}」` : rare ? `🔖 点亮手帐卡片「${dexName(rare)}」` : q[3].rel ? '💞 贴进手帐的「交友」' : '👣 贴进手帐的足迹'}${Object.keys(q[4]).length ? ` · 小礼物 ${giftStr(q[4])}` : ''}</small>`; }
+    m.querySelector('.mc').innerHTML = `${q[0]} ${q[5]}<small>已贴进手帐</small>`;
     m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('on'), 4200);
       };
       if (q[3].go) {   /* first visit: the photo is pinned to the world's intro card instead of a second pop-up — waiting for that card if it hasn't come up yet (it now follows the drop from orbit) */
