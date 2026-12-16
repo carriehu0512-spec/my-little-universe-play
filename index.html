@@ -312,6 +312,9 @@
   #edit .sw { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px rgba(60,50,120,.25); cursor: pointer; padding: 0; }
   #edit .sw.on { box-shadow: 0 0 0 3px var(--pri); }
   #edit .swRow { margin-top: 7px; }
+  #edit .eRow.nudge { margin-top: 7px; gap: 5px; }
+  #edit .eB.sm { min-width: 30px; height: 28px; font-size: 13px; padding: 0 8px; }
+  #edit .nL { font-size: 11px; font-weight: 800; color: var(--ink2); margin-right: 2px; }
   #edit .eD { font-size: 11px; color: var(--ink2); opacity: .8; margin: -2px 0 6px; line-height: 1.35; max-width: 340px; }
 
   /* building info card: one left-aligned column — title, a short line, then a two-column table of label / value */
@@ -882,7 +885,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.66</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.67</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -2436,6 +2439,7 @@ function makeDecoBench() {   // a park bench: wooden slats on two dark iron fram
     g.add(RB(0.045, 0.32, 0.045, 0.015, iron, x, 0.16, 0.1), RB(0.045, 0.66, 0.045, 0.015, iron, x, 0.33, -0.17));
     g.add(RB(0.045, 0.045, 0.32, 0.015, iron, x, 0.3, -0.03));
     g.add(RB(0.06, 0.04, 0.34, 0.02, iron, x, 0.45, -0.02), mesh(HEAD_GEO_LO(), iron, 0.035, 0.035, 0.035, x, 0.45, 0.15)); }
+  g.userData.seats = [[-0.22, 0.34, -0.02, 0, 1], [0.22, 0.34, -0.02, 0, 1]]; g.userData.seatWay = [[0, 0, 0.62]];   // two can sit side by side
   return g;
 }
 function makeDecoBush() {   // a neatly clipped round shrub in a terracotta pot
@@ -5653,6 +5657,7 @@ function makeSvSpring() {   // 迷你温泉: a stone ring, warm teal water and s
   g.add(cylY(SVM(0x7fd6cf), 0.52, 0.06, 0, 0.12, 0));
   const steam = []; for (let k = 0; k < 4; k++) { const s = svBall(new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, roughness: 1, depthWrite: false }), 0.12, 0, 0.3, 0); g.add(s); steam.push(s); }
   g.userData.tick = t => steam.forEach((s, i) => { const p = (t * 0.35 + i / 4) % 1; s.position.set(Math.sin(i * 2.3) * 0.25, 0.18 + p * 0.9, Math.cos(i * 1.7) * 0.2); s.scale.setScalar(0.08 + p * 0.14); s.material.opacity = 0.45 * (1 - p); });
+  g.userData.seats = [[0, 0.2, 0.58, 0, -1], [0.5, 0.2, 0.29, -0.87, -0.5], [-0.5, 0.2, 0.29, 0.87, -0.5]]; g.userData.seatWay = [[0, 0, 1.0]];   /* sit on the stones, feet in the water */
   return g;
 }
 function makeSvDeerLamp() {   // 小鹿灯笼架: a post with antler branches, three pink lanterns
@@ -5667,6 +5672,7 @@ function makeSvCloudSofa() {   // 云朵沙发: puffs of cloud you could sink in
   const g = new THREE.Group(), w = SVM(0xfbf8ff), w2 = SVM(0xeef0fb);
   for (const [x, y, z, r] of [[-0.45, 0.22, 0, 0.26], [0, 0.2, 0.05, 0.3], [0.45, 0.22, 0, 0.26], [-0.25, 0.48, -0.22, 0.24], [0.25, 0.48, -0.22, 0.24], [0, 0.55, -0.25, 0.26], [-0.62, 0.42, 0, 0.17], [0.62, 0.42, 0, 0.17]])
     g.add(svBall(Math.abs(x) > 0.5 ? w2 : w, r, x, y, z, 1.15, 0.85, 1));
+  g.userData.seats = [[-0.24, 0.4, 0.08, 0, 1], [0.24, 0.4, 0.08, 0, 1]]; g.userData.seatWay = [[0, 0, 0.75]];
   return g;
 }
 function makeSvGlobe() {   // 霓环星地球仪: a little ringed planet on a brass stand
@@ -6861,7 +6867,7 @@ function spawnPeople(b, n) {
   }
 }
 // ---------- shared places: restaurants, markets, gardens… every species on the world drops by ----------
-const SHARED = { restaurant: '🍜', market: '🛒', diner: '🍽️', hotspring: '♨️', garden: '🌺', ferris: '🎡', slide: '🛝', tower: '🔭', greenhouse: '🥬', blimp: '🎈', lamp: '✨' }; for (const k in LAMPS) SHARED[k] = '✨';
+const SHARED = { restaurant: '🍜', market: '🛒', diner: '🍽️', hotspring: '♨️', garden: '🌺', ferris: '🎡', slide: '🛝', tower: '🔭', greenhouse: '🥬', blimp: '🎈', lamp: '✨', bench: '🪑', sv_cloudsofa: '☁️', sv_spring: '♨️' }; for (const k in LAMPS) SHARED[k] = '✨';
 const emojiTexC = {};
 function emojiTex(e) { if (emojiTexC[e]) return emojiTexC[e]; const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), k = S / 96;   // drawn large so it stays crisp on phone screens
   x.scale(k, k); x.shadowColor = 'rgba(60,40,110,.18)'; x.shadowBlur = 3; x.shadowOffsetY = 1; x.fillStyle = '#fff'; x.beginPath(); x.arc(48, 44, 38, 0, 6.29); x.fill(); x.beginPath(); x.moveTo(39, 77); x.lineTo(48, 91); x.lineTo(57, 77); x.fill(); x.shadowColor = 'transparent';
@@ -9750,7 +9756,7 @@ canvas.addEventListener('pointerdown', e => {
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: 0 });
 });
 canvas.addEventListener('pointermove', e => {
-  if (GDRAG && e.pointerId === GDRAG.id) { GDRAG.moved = Math.max(GDRAG.moved, Math.hypot(e.clientX - GDRAG.sx, e.clientY - GDRAG.sy)); const q = pick(e.clientX, e.clientY); if (q && !q.b && !q.water) PEND = q.d; return; }
+  if (GDRAG && e.pointerId === GDRAG.id) { GDRAG.moved = Math.max(GDRAG.moved, Math.hypot(e.clientX - GDRAG.sx, e.clientY - GDRAG.sy)); const q = pick(e.clientX, e.clientY); if (q && !q.b && !q.water) setPend(q.d); return; }
   if (e.pointerId === joy.id) {
     let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const l = Math.hypot(dx, dy), m = 50;
     joy.far = Math.max(joy.far || 0, l);
@@ -9825,6 +9831,7 @@ let ghost = null, ghostType = null, hoverXY = null;
 function setGhost(type) {
   if (ghost) { if (ghost.parent) ghost.parent.remove(ghost); ghost = null; }
   ghostType = type;
+  SNAPY = null;
   if (!type || type === 'remove' || !B[type]) { PEND = null; if (PLACE_CAM != null) { cam.dist = PLACE_CAM; PLACE_CAM = null; } return; }
   ghost = B[type].make(); ghost.traverse(o => { if (o.isMesh) { o.material = ghostMat; o.castShadow = false; } });
   ghost.add(mesh(G.cyl, ghostMat, B[type].fp, 0.08, B[type].fp, 0, 0.04, 0));
@@ -9833,6 +9840,23 @@ function setGhost(type) {
 }
 // ---- placing (and moving) on a planet: a green/red ghost waits on the ground; tap the ground to move it, ✓ to build ----
 let PLACE_CAM = null;   // the camera distance from before placing (restored afterwards)
+/* fences join up: dropped near the end of another fence panel, a new one snaps post-to-post, carrying on straight or turning a
+   right-angle corner — whichever is nearer where you pointed (Dot: fences never lined up) */
+const FENCES = { fence: 1, cfence: 1, ifence: 1 }, FENCE_HW = 0.75; let SNAPY = null;
+function fenceSnap(type, d, mover) {
+  if (!FENCES[type] || state.under) return null; let best = null, bd = 1.1;
+  for (const b of built) { if (!FENCES[b.type] || b === mover || b.pl !== PL.id || !b.obj || surfDist(b.d, d) > 2.6) continue;
+    b.obj.updateMatrixWorld(true); const o = b.obj.localToWorld(new V3()), ax = b.obj.localToWorld(new V3(1, 0, 0)).sub(o), up = b.d.clone().normalize(); ax.addScaledVector(up, -ax.dot(up)).normalize();
+    const perp = new V3().crossVectors(up, ax).normalize();
+    for (const sE of [-1, 1]) { const E = o.clone().addScaledVector(ax, sE * FENCE_HW);
+      for (const a of [ax, perp]) for (const sg of [-1, 1]) { const C = E.clone().addScaledVector(a, sg * FENCE_HW), Cd = C.clone().normalize();
+        if (surfDist(Cd, b.d) < 0.5) continue;   // that would sit on top of the old panel
+        const dd = surfDist(Cd, d); if (dd < bd) { bd = dd; best = { d: Cd, a: a.clone() }; } } } }
+  if (!best) return null;
+  const q = new THREE.Quaternion().setFromUnitVectors(Y, best.d), x0 = new V3(1, 0, 0).applyQuaternion(q), z0 = new V3(0, 0, 1).applyQuaternion(q);
+  return { d: best.d, yaw: Math.atan2(-best.a.dot(z0), best.a.dot(x0)) };
+}
+function setPend(d) { const t = ghostType || state.tool, sn = fenceSnap(t, d, EDIT.moving ? EDIT.b : null); PEND = sn ? sn.d : d; SNAPY = sn ? sn.yaw : null; }
 let PEND = null;   // the spot the ghost sits on (unit vector), or null
 function findSpot(type, ignore) {
   const up = P.pos.clone().normalize(), f0 = (P.camF || P.facing || new THREE.Vector3(1, 0, 0)).clone().projectOnPlane(up), fp = B[type].fp;
@@ -9863,9 +9887,10 @@ function placeUI() {   // the bar under the ghost: why it can't go here, or ✓ 
 }
 function confirmPlace() {
   if (!PEND) return; const d = PEND, st = placeState(); if (!st || !st.ok) { if (st) toast('⚠️ ' + st.msg); return; }
-  if (EDIT.moving) { reb(EDIT.b, { d }); sfx('build'); EDIT.moving = false; PEND = null; setGhost(null); renderEdit(); placeUI(); return; }
+  const sy = SNAPY; SNAPY = null;
+  if (EDIT.moving) { reb(EDIT.b, sy != null ? { d, yaw: sy } : { d }); sfx('build'); EDIT.moving = false; PEND = null; setGhost(null); renderEdit(); placeUI(); return; }
   const tool = state.tool; if (!tool || !B[tool]) return;
-  PEND = null; const nb = addBuilding(tool, d, false); sfx('build'); qEv('build', tool); toast(`${B[tool].icon} ${B[tool].name}建好了！下面可以旋转、移动${canTintOf(tool, nb.obj) ? '、换配色' : ''}`, 1800);   /* only offer what it has (Dot O-B02) */
+  PEND = null; const nb = addBuilding(tool, d, false, sy != null ? { yaw: sy } : undefined); sfx('build'); qEv('build', tool); toast(`${B[tool].icon} ${B[tool].name}建好了！下面可以旋转、移动${canTintOf(tool, nb.obj) ? '、换配色' : ''}`, 1800);   /* only offer what it has (Dot O-B02) */
   const pc = PLACE_CAM; PLACE_CAM = null; refreshTools(); selectTool(null); openEdit(nb); EDIT.camBack = pc; placeUI();   // placed: now adjust it — from the same step-back view, so it stays in sight (Dot O-D04)
 }
 function cancelPlace() {
@@ -9889,7 +9914,7 @@ function updateGhost() {
   else { p = pick(hoverXY.x, hoverXY.y); if (!p || p.b) { ghost.visible = false; return; } }
   const ok = PEND ? !!(placeState() || {}).ok : !p.water && checkSite(ghostType, p.d, EDIT.moving ? EDIT.b : null).ok;
   ghostMat.color.set(ok ? 0x62e67c : 0xff5a5a);   /* green with 10% black: plain green vanished on the origin world's grass (user) */
-  ghost.position.copy(p.d).multiplyScalar(R + Math.max(0, elevation(p.d)) + 0.1); ghost.quaternion.setFromUnitVectors(Y, p.d); ghost.rotateY(EDIT.moving ? EDIT.b.yaw : EDIT.yaw);
+  ghost.position.copy(p.d).multiplyScalar(R + Math.max(0, elevation(p.d)) + 0.1); ghost.quaternion.setFromUnitVectors(Y, p.d); ghost.rotateY(SNAPY != null ? SNAPY : EDIT.moving ? EDIT.b.yaw : EDIT.yaw);
   ghost.visible = true;
 }
 function hover(x, y) { hoverXY = { x, y }; }
@@ -9910,8 +9935,8 @@ function tap(x, y) {
   const p = pick(x, y); if (!p) return;
   const tool = state.tool; if (tool === 'path') return;
   if (EDIT.moving) {   // moving a building: tap where it should go
-    if (p.b && p.b !== EDIT.b) { toast('⚠️ 这里已经有建筑了'); PEND = p.b.d.clone(); placeUI(); return; }   /* the ghost goes there too, red, so ✓ can't drop it back at the old spot (Dot O-D03) */
-    PEND = p.d; sfx('tap'); return; }   // the ghost hops there; ✓ moves it
+    if (p.b && p.b !== EDIT.b) { toast('⚠️ 这里已经有建筑了'); PEND = p.b.d.clone(); SNAPY = null; placeUI(); return; }   /* the ghost goes there too, red, so ✓ can't drop it back at the old spot (Dot O-D03) */
+    setPend(p.d); sfx('tap'); return; }   // the ghost hops there; ✓ moves it
   if (!tool && buildMenu && p.b) { openEdit(p.b); return; }   // only with the build bar open: tap a building to rotate / move / recolour / remove it
   if (!tool) {
     if (p.b && p.b.type === 'elevator') { enterUnder(); return; }
@@ -9927,9 +9952,9 @@ function tap(x, y) {
     if (!p.b) { toast('点一栋建筑来拆除'); return; }
     toast(`🧹 拆除了${B[p.b.type].name}，返还一半材料`); removeBuilding(p.b); refreshTools(); return;
   }
-  if (p.b) { toast('⚠️ 这里已经有建筑了'); if (B[tool]) { PEND = p.b.d.clone(); placeUI(); } return; }   /* same: the preview follows your tap and shows red (Dot O-D03) */
+  if (p.b) { toast('⚠️ 这里已经有建筑了'); if (B[tool]) { PEND = p.b.d.clone(); SNAPY = null; placeUI(); } return; }   /* same: the preview follows your tap and shows red (Dot O-D03) */
   if (!B[tool]) return;
-  PEND = p.d; sfx('tap');   // the ghost hops to where you tapped; the bar under it says whether it fits, and ✓ builds it
+  setPend(p.d); sfx('tap');   // the ghost hops to where you tapped; the bar under it says whether it fits, and ✓ builds it
 }
 // globe view: tap the ground to beam the explorer straight there
 const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 14, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x9af0ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
@@ -9951,6 +9976,9 @@ function jump() { if (state.under) { if (U.p.jy <= 0.001) U.p.vy = 5.5; return; 
 const PATHS = (() => { try { return JSON.parse(localStorage.getItem('xj-paths') || '{}'); } catch (e) { return {}; } })();
 const PATHT = { erase: false, cur: null, lastUp: 0, hidden: new Map(), sess: 0, px: null };
 const PATH_R = 0.74, ERASE_R = 1.05;   // brush radii (world units): a path about as wide as two people side by side
+const PATH_WS = [['窄', 0.46, '↔️'], ['中', 0.74, '↔️'], ['宽', 1.1, '↔️']];   // brush widths you can pick; a stroke keeps the one it was drawn with
+PATHT.w = (() => { try { const v = +localStorage.getItem('xj-pathw'); return PATH_WS.some(w => w[1] === v) ? v : PATH_R; } catch (e) { return PATH_R; } })();
+const strokeR = s => s.e ? ERASE_R : (s.w || PATH_R);
 const pathCtxs = PATH_CVS.map(c => c.getContext('2d')), pathDirty = new Set();
 const pathBrush = (() => { const g = pathCtxs[0].createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); return g; })();
 const pathOK = () => !state.under && !state.galaxy;
@@ -9994,15 +10022,15 @@ function inBuilding(b, d) {
 // is there path paint here? (read from the copy kept after each stroke)
 function pathAt(d) { const px = PATHT.px; if (!px) return false; const [f, x, y] = pathAtlasXY(d); return px[f][((y | 0) * PATH_S + (x | 0)) * 4 + 3] > 40; }
 // stamp along one segment of a stroke
-function pathSeg(a, b, erase) {
-  const r = erase ? ERASE_R : PATH_R, n = Math.max(1, Math.ceil(surfDist(a, b) / (r * 0.3))), d = new V3();
+function pathSeg(a, b, erase, rr) {
+  const r = rr || (erase ? ERASE_R : PATH_R), n = Math.max(1, Math.ceil(surfDist(a, b) / (r * 0.3))), d = new V3();
   for (let i = 1; i <= n; i++) { d.copy(a).lerp(b, i / n).normalize(); if (erase || pathStampOK(d)) pathStamp(d, r, erase); }
 }
 function pathRasterStroke(s) {
   const p = s.p, e = !!s.e, pt = i => new V3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]), n = p.length / 3;
-  if (n === 1) { const d = pt(0); if (e || pathStampOK(d)) pathStamp(d, e ? ERASE_R : PATH_R, e); return; }
-  let a = pt(0); if (e || pathStampOK(a)) pathStamp(a, e ? ERASE_R : PATH_R, e);
-  for (let i = 1; i < n; i++) { const b = pt(i); pathSeg(a, b, e); a = b; }
+  if (n === 1) { const d = pt(0); if (e || pathStampOK(d)) pathStamp(d, strokeR(s), e); return; }
+  let a = pt(0); if (e || pathStampOK(a)) pathStamp(a, strokeR(s), e);
+  for (let i = 1; i < n; i++) { const b = pt(i); pathSeg(a, b, e, strokeR(s)); a = b; }
 }
 function pathRasterAll() {
   pathCtxs.forEach((c, f) => { c.clearRect(0, 0, PATH_S, PATH_S); pathDirty.add(f); });
@@ -10033,20 +10061,20 @@ function pathsForPlanet() { PATHT.cur = null; pathRasterAll(); }
 // ---- drawing with a finger ----
 function pathPick(x, y) { const p = pick(x, y); return p && !p.b && !p.water ? p.d : null; }
 function pathDown(x, y) {
-  const d = pathPick(x, y); PATHT.cur = { s: { e: PATHT.erase ? 1 : 0, p: [] }, t: performance.now(), last: null, live: false };
+  const d = pathPick(x, y); PATHT.cur = { s: PATHT.erase ? { e: 1, p: [] } : PATHT.w !== PATH_R ? { e: 0, w: PATHT.w, p: [] } : { e: 0, p: [] }, t: performance.now(), last: null, live: false };
   if (d) pathAdd(d);
 }
 function pathAdd(d) {
   const c = PATHT.cur; if (!c) return;
   if (c.last && surfDist(c.last, d) < 0.12) return;
   c.s.p.push(+d.x.toFixed(4), +d.y.toFixed(4), +d.z.toFixed(4));
-  if (c.live) { if (c.last) pathSeg(c.last, d, c.s.e); pathFlush(); }
+  if (c.live) { if (c.last) pathSeg(c.last, d, c.s.e, strokeR(c.s)); pathFlush(); }
   c.last = d.clone();
 }
 function pathFlush() { const now = performance.now(); if (now - PATHT.lastUp > 50) { PATHT.lastUp = now; pathUpload(); } else PATHT.dirty = true; }
 function pathMove(x, y) {
   const c = PATHT.cur; if (!c) return;
-  if (!c.live) { c.live = true; const p = c.s.p; if (p.length) { const d = new V3(p[0], p[1], p[2]); if (c.s.e || pathStampOK(d)) pathStamp(d, c.s.e ? ERASE_R : PATH_R, c.s.e); } }
+  if (!c.live) { c.live = true; const p = c.s.p; if (p.length) { const d = new V3(p[0], p[1], p[2]); if (c.s.e || pathStampOK(d)) pathStamp(d, strokeR(c.s), c.s.e); } }
   const d = pathPick(x, y); if (d) pathAdd(d);
 }
 function pathCancel() {   // a second finger came down: only a stroke that has just begun is taken back (it was the start of a pinch); a longer one is kept
@@ -10174,6 +10202,7 @@ function renderBuild() { recalcCosts(); recalcCosts();
     const b1 = btn('🟫', '画小路', PATHT.erase ? '' : 'sel', () => { PATHT.erase = false; selectTool('path'); renderBuild(); });
     const b2 = btn('🧽', '橡皮擦', PATHT.erase ? 'sel' : '', () => { PATHT.erase = true; selectTool('path'); renderBuild(); });
     btn('↩️', '撤销', PATHT.sess ? '' : 'off', () => pathUndo());
+    if (!PATHT.erase) { const wi = PATH_WS.findIndex(w => w[1] === PATHT.w); btn(PATH_WS[wi][2], '路宽·' + PATH_WS[wi][0], '', () => { PATHT.w = PATH_WS[(wi + 1) % PATH_WS.length][1]; try { localStorage.setItem('xj-pathw', PATHT.w); } catch (e) {} sfx('tap'); toast('🛤️ 路宽：' + PATH_WS[(wi + 1) % PATH_WS.length][0], 900); renderBuild(); }); }   /* 窄 / 中 / 宽 (Dot: a single path width made every lane look the same) */
     requestAnimationFrame(tbHints); return; }
   if (buildMenu === 'cats') {
     for (const [c, i, n] of CATS) if (c !== 'tool' && Object.keys(B).some(k => B[k].cat === c && avail(k))) btn(i, { souv: '纪念' }[c] || n, '', () => { buildMenu = c; renderBuild(); });   /* short labels: all categories fit in one row */
@@ -10200,7 +10229,8 @@ function _renderEdit() {
   const row = document.createElement('div'); row.className = 'eRow'; el.appendChild(row);
   const bt = (txt, title, on, fn) => { const x = document.createElement('button'); x.className = 'eB' + (on ? ' on' : ''); x.textContent = txt; x.title = title; x.onclick = e => { e.stopPropagation(); fn(); }; row.appendChild(x); };
   if (EDIT.moving) { el.style.display = 'none'; return; }   // while moving, the bar under the ghost (✓ 搬到这里 / ✕ 取消) takes over
-  bt('↻', '旋转 90°', false, () => { if (b) reb(b, { yaw: (b.yaw || 0) - Math.PI / 2 }); else EDIT.yaw -= Math.PI / 2; sfx('tap'); renderEdit(); });
+  const stepA = b && B[b.type].deco ? Math.PI / 4 : Math.PI / 2;   /* decorations turn in 45° steps (a fence on the diagonal, a bench at an angle — Dot); buildings keep quarter turns to sit square on their footing */
+  bt(stepA < 1 ? '↻45°' : '↻', stepA < 1 ? '旋转 45°' : '旋转 90°', false, () => { if (b) reb(b, { yaw: (b.yaw || 0) - stepA }); else EDIT.yaw -= stepA; sfx('tap'); renderEdit(); });
   if (b) bt('✥', '移动', false, () => { EDIT.moving = true; setGhost(b.type); b.obj.visible = false; renderEdit(); });
   if (b) { bt('🗑', '拆除', false, () => askConfirm(`拆除${B[b.type].icon} ${B[b.type].name}？`, refundHTML(b.type), '拆除', () => demolish(b))); const del = row.lastChild; del.classList.add('del'); row.insertBefore(del, row.firstChild); }   // 拆除 sits first, at the far left
   const tObj0 = b ? b.obj : (typeof ghost !== 'undefined' ? ghost : null), sc0 = b ? (b.scheme == null ? 0 : b.scheme) : EDIT.scheme, cur = sc0 === 4 && tObj0 ? nativeScheme(tObj0) : sc0;   // 原色 shows as the colour it already is
@@ -10210,6 +10240,16 @@ function _renderEdit() {
     else x.style.background = '#' + SCHEMES[i][1].toString(16).padStart(6, '0');
     x.onclick = e => { e.stopPropagation(); if (b) reb(b, { scheme: i }); else EDIT.scheme = i; sfx('tap'); toast('🎨 ' + nm, 900); renderEdit(); }; row.appendChild(x); });
   if (b) bt('✓', '完成', false, closeEdit);
+  /* 微调: nudge it a hand's width left / right / nearer / further, as you see it (Dot: lining things up along a path) */
+  if (b && b.pl === PL.id && !state.under) { const r2 = document.createElement('div'); r2.className = 'eRow nudge'; el.appendChild(r2);
+    const lb = document.createElement('span'); lb.className = 'nL'; lb.textContent = '微调'; r2.appendChild(lb);
+    [['←', -1, 0], ['↑', 0, 1], ['↓', 0, -1], ['→', 1, 0]].forEach(([tx, sx, sy]) => { const x = document.createElement('button'); x.className = 'eB sm'; x.textContent = tx;
+      x.onclick = e => { e.stopPropagation(); const up = b.d.clone().normalize(), f = P.camF.clone().addScaledVector(up, -P.camF.dot(up)).normalize(), rt = new V3().crossVectors(f, up).normalize();
+        const nd = b.d.clone().multiplyScalar(R).addScaledVector(rt, sx * 0.18).addScaledVector(f, sy * 0.18).normalize();
+        for (const o of built) if (o !== b && o.pl === PL.id && surfDist(o.d, nd) < 0.35) { toast('⚠️ 再挪就碰到别的建筑了', 1200); return; }
+        const c = checkSite(b.type, nd, b); if (!c.ok) { toast('⚠️ ' + c.msg, 1200); return; }
+        reb(b, { d: nd }); sfx('tap'); };
+      r2.appendChild(x); }); }
 }
 // pull a building down (on the surface, under the ice or in the core) and give back half of what it cost
 function demolish(b) {
@@ -10813,10 +10853,11 @@ setInterval(() => questCheck(), 2000);
 // ---------- doing things with buildings: you can sit, eat, soak, rest, climb, ride, pick, shop, switch lamps ----------
 // and the people and creatures who visit gather round a place, face it, and do what it's for (and people go home at night).
 const ACT_OF = { restaurant: 'eat', diner: 'eat', market: 'shop', hotspring: 'soak', house: 'home', gelhut: 'home', igloo: 'home', pod: 'home',
-  tower: 'view', ferris: 'ride', blimp: 'ride', slide: 'ride', lamp: 'lamp', orchard: 'pick', garden: 'pick', greenhouse: 'pick', farm: 'pick' }; for (const k in LAMPS) ACT_OF[k] = 'lamp';
-const ACT_UI = { eat: ['😋', '坐下吃一顿'], shop: ['🛍️', '逛一逛'], soak: ['♨️', '泡一会儿'], home: ['🏠', '回家歇一会儿'], view: ['🔭', '登高远望'], ride: ['🎡', '坐一圈'], lamp: ['💡', '开 / 关灯'], pick: ['🧺', '摘一点'] };
+  tower: 'view', ferris: 'ride', blimp: 'ride', slide: 'ride', lamp: 'lamp', orchard: 'pick', garden: 'pick', greenhouse: 'pick', farm: 'pick',
+  bench: 'sit', sv_cloudsofa: 'sit', sv_spring: 'feet', mailbox: 'mail' };   /* Dot: sit on a bench or the cloud sofa, dip your feet in the mini spring, check the mailbox */ for (const k in LAMPS) ACT_OF[k] = 'lamp';
+const ACT_UI = { eat: ['😋', '坐下吃一顿'], shop: ['🛍️', '逛一逛'], soak: ['♨️', '泡一会儿'], home: ['🏠', '回家歇一会儿'], view: ['🔭', '登高远望'], ride: ['🎡', '坐一圈'], lamp: ['💡', '开 / 关灯'], pick: ['🧺', '摘一点'], sit: ['🪑', '坐一会儿'], feet: ['♨️', '泡泡脚'], mail: ['📮', '看看信箱'] };
 const ACT = { cur: null, cool: new Map(), bub: null };
-const actOK = (b, a) => !(state.under && ['eat', 'soak', 'view', 'ride'].includes(a));   // the sea and the core: no seats or cameras to borrow (yet)
+const actOK = (b, a) => !(state.under && ['eat', 'soak', 'view', 'ride', 'sit', 'feet'].includes(a));   // the sea and the core: no seats or cameras to borrow (yet)
 // tapping a building (not while building) opens a little card with what it is and what you can do there
 function cardX(tip) {   // a ✕ in the corner of a card: close it whenever you like
   const x = document.createElement('button'); x.className = 'bX'; x.textContent = '✕'; x.setAttribute('aria-label', '关闭');
@@ -10847,7 +10888,8 @@ function lampToggle(b) { b.lampOff = !b.lampOff; const ud = b.ud || b.obj.userDa
 function startAct(b, a) {
   if (ACT.cur && ACT.cur.a === 'in') return;   // busy going in or out of a door
   if (traveling) return; socialTogether(b, a); const key = b, now = state.time, cd = ACT.cool.get(key) || 0;
-  if ((a === 'lamp' || a === 'pick' || a === 'shop') && !(a !== 'lamp' && now < cd) && startDo(b, a)) return;   /* walk over and do it (29j) */
+  if ((a === 'lamp' || a === 'pick' || a === 'shop' || a === 'mail') && !((a === 'pick' || a === 'shop') && now < cd) && startDo(b, a)) return;
+  if (a === 'mail') { mailCheck(); return; }   /* walk over and do it (29j) */
   if (a === 'lamp') { lampToggle(b); sfx('click'); toast(b.lampOff ? '💡 关灯了' : '💡 灯亮了'); if (!b.lampOff) moodPop('✨'); return; }
   if (a === 'pick') { if (now < cd) { toast(`🧺 刚摘过了，等 ${Math.ceil(cd - now)} 秒再来`); return; } ACT.cool.set(key, now + 60);
     const n = 2 + (Math.random() * 3 | 0); state.mat.food = (state.mat.food || 0) + n; sfx('build'); toast(`🧺 摘了一些，+${n} 食物`); moodPop('😊'); qEv('visit', b.type); return; }
@@ -10861,8 +10903,8 @@ function startAct(b, a) {
     setTimeout(() => { f.style.opacity = 0; f.style.pointerEvents = 'none'; traveling = false; toast('✨ 睡了个好觉'); qEv('visit', b.type); }, 1600); return; }
   if (state.under || state.mode !== 'walk') return;
   if (a === 'eat' && b.ud && b.ud.ship) { const M = seatsOf(b); b.ud.dockWant = 1; ACT.cur = { a: 'seat', kind: a, b, t: 0, ph: 'dock', lock: true }; toast('🫖 茶船慢慢降下来接你了', 2200); qEv('visit', b.type); return; }
-  if ((a === 'eat' || a === 'soak') && seatsOf(b)) { if (a === 'eat' && b.open === false) { toast('🍎 餐厅没有食材了，能源库里有食物它才会开门'); return; }
-    const sp = seatPath(b, 'me', P.pos); if (!sp) { toast(a === 'eat' ? '🪑 座位都满了，等一会儿再来' : '♨️ 池子里人满了，等一会儿再来'); return; }
+  if ((a === 'eat' || a === 'soak' || a === 'sit' || a === 'feet') && seatsOf(b)) { if (a === 'eat' && b.open === false) { toast('🍎 餐厅没有食材了，能源库里有食物它才会开门'); return; }
+    const sp = seatPath(b, 'me', P.pos); if (!sp) { toast(a === 'soak' || a === 'feet' ? '♨️ 池边坐满了，等一会儿再来' : '🪑 位子都坐满了，等一会儿再来'); return; }
     ACT.cur = { a: 'seat', kind: a, b, t: 0, sp, Q: { way: sp.way, i: 0, b: sp.b }, ph: 'go', lock: true }; qEv('visit', b.type); return; }
   if (a === 'eat') { if (b.open === false) { toast('🍎 餐厅没有食材了，能源库里有食物它才会开门'); return; } seatAt(b, 0.5, true); ACT.cur = { a, b, t: 0 }; actBubble('🍜'); }   // sit at a table out front, facing the view
   else if (a === 'soak') { seatAt(b, -0.6); ACT.cur = { a, b, t: 0 }; actBubble('♨️'); }
@@ -10872,6 +10914,10 @@ function startAct(b, a) {
   else if (a === 'ride') { ACT.cur = { a, b, t: 0, dur: 12 }; toast('🎡 出发啦（动一下摇杆就下来）', 2500); }
   qEv('visit', b.type);
 }
+/* 📮 the mailbox: open it and see what has come (the letters live under 👥 朋友 → 信件) */
+function mailCheck() { const n = LETTERS.filter(l => !l.read || !l.got).length;
+  if (!n) { toast(LETTERS.length ? '📭 信箱是空的，新的信还在路上' : '📭 信箱是空的。交到朋友以后，TA 们会写信给你', 2600); return; }
+  toast(`📬 信箱里有 ${n} 封信`, 1600); setTimeout(() => { showFriends(); frTab('l'); }, 500); }
 function endAct(msg) { if (!ACT.cur) return; const c = ACT.cur; if (c.a === 'climb') { climbEnd(c, false); return; } if (c.a === 'ride2') { rideEnd(c, false); return; } ACT.cur = null; if (c.a === 'do') holdLeft(null); if (c.a === 'seat' && !c.done) { freeSeat(c.b, 'me'); if (c.sp) placePlayer(c.sp.back[c.sp.back.length - 1].d); }
   if (c.a === 'in' && !c.done && c.dp) { placePlayer(c.dp.clear); P.facing.copy(c.dp.fr.out); P.camF.copy(c.dp.fr.out).negate(); } actBubble(null); rig.position.y = 0; player.visible = true; if (msg) toast(msg); const m = ACT_MOOD[c.kind || c.a]; if (m && (c.t > 3 || c.done)) moodPop(m);
   const em = AFTER[c.kind || c.a]; if (em && (c.t > 3 || c.done) && state.mode === 'walk') setTimeout(() => { if (!ACT.cur) emote(em); }, 120); }   /* a little stretch / pat / shiver / cheer to finish (29j) */
@@ -10914,12 +10960,15 @@ function updateAct(dt, inp) {
     if (c.ph === 'go' || c.ph === 'out') { const prev = P.pos.clone(), lift = walkPath(c.Q, P.pos, 1.8, dt); const mv = P.pos.clone().sub(prev);
       P.camF.applyQuaternion(_q.setFromUnitVectors(prev.clone().normalize(), P.pos.clone().normalize())); c.walking = mv.lengthSq() > 1e-12; if (c.walking) P.facing.lerp(mv.normalize(), 1 - Math.exp(-dt * 14));
       if (lift !== null) { rig.position.y = lift; return; }
-      if (c.ph === 'go') { c.ph = 'sit'; c.t = 0; c.walking = false; c.base = (c.kind === 'eat' ? seatTop(c.sp) : c.sp.seat.h) - standH(P.pos); P.facing.copy(c.sp.face); actBubble(c.kind === 'eat' ? '🍜' : '♨️'); }
-      else { freeSeat(c.b, 'me'); c.done = true; if (c.b.ud.ship) { if (!(c.b.ud.riders && c.b.ud.riders.size)) c.b.ud.dockWant = 0; ball.visible = true; } endAct(c.kind === 'eat' ? (c.b.ud.ship ? '🫖 喝完茶了，茶船又飘回天上' : '😋 吃饱了') : '♨️ 泡得暖洋洋的'); return; } }   /* sat down: pose this very frame, not a frame standing inside the seat */
-    const me = outfitCasual ? meCasual : meSuit, L = me.userData.limbs; L.legL.rotation.x = L.legR.rotation.x = c.kind === 'eat' ? -1.5708 : -1.4;   /* on a chair your legs stick straight out, cartoon-style, clear of the seat */
+      if (c.ph === 'go') { c.ph = 'sit'; c.t = 0; c.walking = false; c.base = (c.kind !== 'soak' ? seatTop(c.sp) : c.sp.seat.h) - standH(P.pos); P.facing.copy(c.sp.face); actBubble(SIT_BUB[c.kind] || '♨️'); }
+      else { freeSeat(c.b, 'me'); c.done = true; if (c.b.ud.ship) { if (!(c.b.ud.riders && c.b.ud.riders.size)) c.b.ud.dockWant = 0; ball.visible = true; } endAct(c.kind === 'eat' ? (c.b.ud.ship ? '🫖 喝完茶了，茶船又飘回天上' : '😋 吃饱了') : c.kind === 'sit' ? (c.b.type === 'sv_cloudsofa' ? '☁️ 软软的，差点睡着了' : '🪑 歇够了，接着逛') : c.kind === 'feet' ? '♨️ 脚泡得暖暖的' : '♨️ 泡得暖洋洋的'); return; } }   /* sat down: pose this very frame, not a frame standing inside the seat */
+    const me = outfitCasual ? meCasual : meSuit, L = me.userData.limbs; L.legL.rotation.x = L.legR.rotation.x = c.kind === 'eat' || c.kind === 'sit' ? -1.5708 : c.kind === 'feet' ? -1.15 - Math.sin(c.t * 1.6) * 0.08 : -1.4;   /* feet: dangling into the water, kicking a little */   /* on a chair your legs stick straight out, cartoon-style, clear of the seat */
     if (c.kind === 'eat') { if (c.sd == null || c.sdMe !== me) { c.sdMe = me; c.sd = seatDrop(me); } rig.position.y = c.base - (c.sd != null ? c.sd : 0.3 * HK - 0.04) + 0.006; seatEatPose(c, L, me);   /* the seat of your trousers right on the cushion */ if (!c.ate && c.t > 4) { c.ate = true; actBubble('😋'); } }
+    else if (c.kind === 'sit' || c.kind === 'feet') { if (c.sd == null || c.sdMe !== me) { c.sdMe = me; c.sd = seatDrop(me); } rig.position.y = c.base - (c.sd != null ? c.sd : 0.3 * HK - 0.04) + 0.006;
+      L.armL.rotation.x = L.armR.rotation.x = -0.35; L.armL.rotation.z = 0.12; L.armR.rotation.z = -0.12; L.body.rotation.x = -0.04 + Math.sin(c.t * 0.8) * 0.015;   /* hands resting on the seat, leaning back a touch */
+      if (!c.ate && c.t > 4) { c.ate = true; actBubble(c.kind === 'feet' ? '😌' : c.b.type === 'sv_cloudsofa' ? '😴' : '🎶'); } }
     else { rig.position.y = c.base - 0.3 * HK + Math.sin(c.t * 0.9) * 0.008; soakPose(c, L, me, dt); }
-    if ((getInput().l > 0.3 && c.t > 0.6) || c.t > 14) { c.ph = 'out'; c.t = 0; c.Q = { way: c.sp.back, i: 0, b: c.sp.b, hs: c.kind === 'soak' ? c.sp.seat.h : seatTop(c.sp) }; rig.position.y = c.Q.hs - standH(P.pos); actBubble(null); }
+    if ((getInput().l > 0.3 && c.t > 0.6) || c.t > 14) { c.ph = 'out'; c.t = 0; c.Q = { way: c.sp.back, i: 0, b: c.sp.b, hs: c.kind === 'soak' ? c.sp.seat.h : seatTop(c.sp) }; if (L.body) L.body.rotation.x = 0; rig.position.y = c.Q.hs - standH(P.pos); actBubble(null); }
     return; }
   if (!built.includes(c.b) || state.mode !== 'walk' || state.under) { endAct(); return; }
   if (inp.l > 0.3 && c.t > 0.4) { endAct(c.a === 'eat' && c.t > 4 ? '😋 吃饱了' : c.a === 'soak' && c.t > 4 ? '♨️ 泡得暖洋洋的' : null); return; }
@@ -10938,7 +10987,8 @@ function actCamera() {
     return { eye: base.clone().addScaledVector(out, r + 3.2).addScaledVector(up, 2.1), look: base.clone().addScaledVector(up, 1.0), up }; } if (c && c.a === 'seat' && c.ph === 'sit') {   // sitting or soaking: look at you from across the table / pool, a little above
     const up = P.pos.clone().normalize(), at = up.clone().multiplyScalar(R + standH(P.pos) + (c.base || 0) + 0.35), f = c.sp.face.clone().addScaledVector(up, -c.sp.face.dot(up)).normalize();
     const ctr = c.b.d.clone().multiplyScalar(at.length()), side = ctr.clone().sub(at); side.addScaledVector(up, -side.dot(up)); const away = side.lengthSq() > 1e-4 ? side.normalize() : f;
-    if (!c.b.ud.ship && c.kind === 'eat') { if (!c.camOff) c.camOff = seatCamOff(c, at, f, up); return { eye: at.clone().addScaledVector(f, c.camOff.f).addScaledVector(new V3().crossVectors(up, f).normalize(), c.camOff.s).addScaledVector(up, c.camOff.u), look: at.clone().addScaledVector(up, 0.05), up }; }   /* the first clear view of you (29j) */
+    if (c.kind === 'feet') return { eye: at.clone().addScaledVector(f, 2.4).addScaledVector(new V3().crossVectors(up, f).normalize(), 0.5).addScaledVector(up, 1.25), look: at.clone().addScaledVector(f, 0.35).addScaledVector(up, -0.1), up };   /* from beyond the far rim, a little above: you and the water both in view */
+    if (!c.b.ud.ship && (c.kind === 'eat' || c.kind === 'sit')) { if (!c.camOff) c.camOff = seatCamOff(c, at, f, up); return { eye: at.clone().addScaledVector(f, c.camOff.f).addScaledVector(new V3().crossVectors(up, f).normalize(), c.camOff.s).addScaledVector(up, c.camOff.u), look: at.clone().addScaledVector(up, 0.05), up }; }   /* the first clear view of you (29j) */
     const M = seatsOf(c.b), dr = M && M.userData.dome;
     if (dr) { const cc = c.b.d.clone().multiplyScalar(at.length()), e2 = at.clone().addScaledVector(f, 1.25).addScaledVector(up, 0.5), off = e2.clone().sub(cc); off.addScaledVector(up, -off.dot(up)); const lim = Math.max(0.4, dr - 0.45); if (off.length() > lim) e2.addScaledVector(off.normalize(), lim - off.length());   /* under a dome: stay inside it, across the table from you */
       return { eye: e2, look: at.clone().addScaledVector(up, 0.05), up }; }
@@ -10955,7 +11005,7 @@ function actCamera() {
 
 // ---- visitors: gather round a place, face it, do its thing; people go home at night and come out in the morning ----
 const isNightAt = d => d.dot(sunDir) < -0.06;
-const STAY_POSE = { hotspring: 'soak', restaurant: 'sit', diner: 'sit', market: 'stand', garden: 'stand', lamp: 'stand' }; for (const k in LAMPS) STAY_POSE[k] = 'stand';
+const STAY_POSE = { hotspring: 'soak', restaurant: 'sit', diner: 'sit', bench: 'sit', sv_cloudsofa: 'sit', sv_spring: 'sit', market: 'stand', garden: 'stand', lamp: 'stand' }; for (const k in LAMPS) STAY_POSE[k] = 'stand';
 function pickVisit(c) {
   const human = !!c.g.userData.limbs, night = isNightAt(c.d);
   const near = built.filter(b => b.pl === PL.id && !b.lite && surfDist(b.d, c.d) < 28 && (SHARED[b.type] || (human && ACT_OF[b.type] === 'home')));
@@ -11161,7 +11211,8 @@ const MOODS = { restaurant: ['😋', '😊', '🥰'], diner: ['😋', '🥰', '�
   ferris: ['🤩', '😆'], slide: ['😆', '🤩'], tower: ['😍', '🤩', '✨'], blimp: ['🤩', '🎶'], lamp: ['🥰', '✨', '🌙'], home: ['☀️', '😊', '💪'] };
 const PET_MOODS = ['💕', '🎶', '✨', '😊'];
 function moodFor(type, human) { const k = ACT_OF[type] === 'home' ? 'home' : type, m = MOODS[k] || ['😊']; return !human && rng() < 0.5 ? PET_MOODS[(rng() * PET_MOODS.length) | 0] : m[(rng() * m.length) | 0]; }
-const ACT_MOOD = { seat: '😋', eat: '😋', soak: '😌', home: '☀️', view: '😍', ride: '🤩', pick: '😊', shop: '🥰', lamp: '✨' };
+const SIT_BUB = { eat: '🍜', soak: '♨️', sit: '😌', feet: '♨️' };
+const ACT_MOOD = { seat: '😋', eat: '😋', soak: '😌', sit: '😌', feet: '😌', home: '☀️', view: '😍', ride: '🤩', pick: '😊', shop: '🥰', lamp: '✨' };
 function moodPop(e) { actBubble(e); ACT.moodT = 2.6; }
 
 // ---------- seats: cafés and hot springs you walk into and sit down in (instead of sitting on the ground beside them) ----------
@@ -12008,7 +12059,7 @@ function gameReady() {
   if (state.galaxy || traveling || document.body.classList.contains('onbPick')) return false;
   if (getComputedStyle($('help')).display !== 'none') return false;
   if (state.time - lastTapT < 6 || WALK.d) return false;
-  if (state.custom || buildMenu || state.tool || EDIT.b) return false;   /* not over 我的, nor while building (Dot O-B01) */
+  if (state.custom || buildMenu || state.tool || EDIT.b || (typeof ACT !== "undefined" && ACT.cur)) return false;   /* not over 我的, nor while building (Dot O-B01) */
   if (['dex', 'shop', 'fr', 'today'].some(id => { const e = $(id); return e && e.getClientRects().length > 0; })) return false;   /* never over an open panel */   /* the player is busy walking / tapping: don't pop the day's card over where they're going (Dot tour O-B01) */
   if (state.time - (state.landT || -99) < 8) return false;   // just landed: let the view sink in (and the world's intro come and go) before the day's card   // the how-to cards are still up (their fade-in starts at opacity 0, which used to let the greeting slip in on top)
   return !['onb0', 'onb1', 'onb2', 'custom', 'dex', 'friends', 'shop', 'photo', 'album', 'today', 'intro'].some(id => { const e = $(id); if (!e) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05; });   // fixed panels have no offsetParent: read their style instead
@@ -12353,7 +12404,7 @@ function fxSteam(at, up) { if (!_steamT) _steamT = glowTex('rgba(255,255,255,0.8
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: _steamT, transparent: true, depthWrite: false, opacity: 0 })); const sc = 0.12 + Math.random() * 0.08; s.scale.setScalar(sc); fxPar().add(s); s.position.copy(at);
   EFX.push({ kind: 'steam', m: s, v: up.clone().multiplyScalar(0.22 + Math.random() * 0.12).add(new V3((Math.random() - 0.5) * 0.1, 0, (Math.random() - 0.5) * 0.1)), dur: 2.2, s: sc, t: 0 }); }
 // what you do once an activity is over: stretch after a rest, pat your tummy after a meal, a shiver out of the warm water, a cheer after the view or the ride
-const AFTER = { home: 'stretch', eat: 'pat', soak: 'shake', view: 'cheer', ride: 'hop' };
+const AFTER = { home: 'stretch', eat: 'pat', soak: 'shake', view: 'cheer', ride: 'hop', sit: 'stretch', feet: 'shake' };
 // ---- walking up to a building and doing something there: picking, shopping, switching a lamp ----
 function frontOf(b) { const q = b.obj.getWorldQuaternion(new THREE.Quaternion()), f = new V3(0, 0, 1).applyQuaternion(q); return f.addScaledVector(b.d, -f.dot(b.d)).normalize(); }
 function approachSpot(b, gap, front) {   // the edge of its footprint on your side (or at its front: a stall's counter), a step back
@@ -12386,6 +12437,8 @@ function doScript(c) {
   if (c.kind === 'lamp') { return [[0, () => { faceB(b); emote('tap', 0.85); }],
       [0.42, () => { lampToggle(b); sfx('click'); const lp = lampTop(b); if (!b.lampOff) { fxSparkles(lp, up, 7, 0xfff0b8); actBubble('✨'); } else fxSparkles(lp, up, 3, 0x9a96b8); toast(b.lampOff ? '💡 关灯了，晚安' : '💡 灯亮了'); c.paid = true; }],
       [0.95, () => { if (!b.lampOff) emote('hop', 0.8); }], [1.9, null]]; }
+  if (c.kind === 'mail') { const has = LETTERS.some(l => !l.read || !l.got); return [[0, () => { faceB(b); emote('reach', 1.0); sfx('tap'); if (b.ud && b.ud.flag) b.ud.flagUp = 0; }],
+      [0.6, () => { actBubble(has ? '💌' : '📭'); if (has) fxSparkles(lampTop(b), up, 4, 0xffd0ec); }], [1.4, () => { c.paid = true; mailCheck(); }], [1.8, null]]; }
   return [[0, null]]; }
 function lampTop(b) { const bb = new THREE.Box3(), ud = b.ud || b.obj.userData; b.obj.traverse(o => { if (o.isMesh && o.material && (o.material === ud.lit || o.material.userData.glow || o.material.userData.lampOff || o.material.isMeshBasicMaterial)) bb.expandByObject(o); });
   return bb.isEmpty() ? b.d.clone().multiplyScalar(R + elevation(b.d) + 1) : bb.getCenter(new V3()); }
@@ -13672,7 +13725,8 @@ function occTick() {
   camera.getWorldPosition(_occA); const dir = _occB.clone().sub(_occA), L = dir.length(); if (L < 0.5) return; dir.divideScalar(L);
   const near = trees.filter(t => t.obj && t.obj.visible && t.obj.parent && surfDist(t.d, P.pos) < 11).map(t => t.obj);
   /* your own buildings too: turning the camera round could put a wall or roof right in front of the lens (Dot tour O-V02); they're only faded when the line really passes through them */
-  const blds = built.filter(b => b.obj && b.obj.parent && b.obj.visible && surfDist(b.d, P.pos) < 9).map(b => b.obj);
+  const sitOn = ACT.cur && ACT.cur.a === 'seat' && ACT.cur.b && B[ACT.cur.b.type] && B[ACT.cur.b.type].deco ? ACT.cur.b : null;   /* the little pool or bench you're sitting on stays solid */
+  const blds = built.filter(b => b !== sitOn && b.obj && b.obj.parent && b.obj.visible && surfDist(b.d, P.pos) < 9).map(b => b.obj);
   /* and anyone standing right in front of the lens (a passer-by filled the bottom of the screen on 蓝泪星) */
   const folk = critters.filter(c => c.g && c.g.visible && c.g.parent && !c.mounted && c.g.position.distanceTo(_occA) < 4.2).map(c => c.g); folk.forEach(g => { if (g.userData.occOp === undefined) g.userData.occOp = 0.25; });
   OCC.ray.set(_occA, dir); OCC.ray.far = L - 0.35;
