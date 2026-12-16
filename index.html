@@ -885,7 +885,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.68</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.69</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -10943,7 +10943,7 @@ function updateAct(dt, inp) {
       rig.position.y = dp.lift(P.pos); { const g0 = standH(P.pos), fl = footUp(floorUnder(c.b, P.pos, mv, g0 + rig.position.y), g0); if (fl != null && fl - g0 > rig.position.y) rig.position.y = fl - g0; }   /* up the steps, over the porch, in at the sill — and never through a board or a step edge */
       /* (the camera no longer swings round to the door: it keeps the player's angle) */
       const atDoor = c.ph === 'go' && c.seg === last && dp.sOf && dp.sOf(P.pos) < dp.vanish;   /* into the doorway: gone before anything touches the wall */
-      if (surfDist(P.pos, tgt) < 0.02 || atDoor) { if (c.seg < last && !atDoor) c.seg++; else if (c.ph === 'go') { c.ph = 'inside'; c.t = 0; c.walking = false; player.visible = false; P.camF.copy(dp.fr.out).negate(); bldBubble(c.b, c.kind === 'home' ? '💤' : '🍜', c.dur); }
+      if (surfDist(P.pos, tgt) < 0.02 || atDoor) { if (c.seg < last && !atDoor) c.seg++; else if (c.ph === 'go') { c.ph = 'inside'; c.t = 0; c.walking = false; player.visible = false; /* the camera keeps your angle (user) */ bldBubble(c.b, c.kind === 'home' ? '💤' : '🍜', c.dur); }
         else { c.done = true; c.walking = false; rig.position.y = 0;
           if (c.kind === 'eat') endAct('😋 真好吃');
           else { endAct('✨ 歇了一会儿，精神满满'); } } }
@@ -13725,7 +13725,7 @@ function occTick() {
   camera.getWorldPosition(_occA); const dir = _occB.clone().sub(_occA), L = dir.length(); if (L < 0.5) return; dir.divideScalar(L);
   const near = trees.filter(t => t.obj && t.obj.visible && t.obj.parent && surfDist(t.d, P.pos) < 11).map(t => t.obj);
   /* your own buildings too: turning the camera round could put a wall or roof right in front of the lens (Dot tour O-V02); they're only faded when the line really passes through them */
-  const sitOn = ACT.cur && ACT.cur.a === 'seat' && ACT.cur.b && B[ACT.cur.b.type] && B[ACT.cur.b.type].deco ? ACT.cur.b : null;   /* the little pool or bench you're sitting on stays solid */
+  const sitOn = ACT.cur && ACT.cur.b && ((ACT.cur.a === 'seat' && B[ACT.cur.b.type] && B[ACT.cur.b.type].deco) || ACT.cur.a === 'in') ? ACT.cur.b : null;   /* nor does the house you've gone into */   /* the little pool or bench you're sitting on stays solid */
   const blds = built.filter(b => b !== sitOn && b.obj !== cam.noFade &&   /* the building right at your back: the view stays as it is, side-on, with nothing turned see-through (user) */
     b.obj && b.obj.parent && b.obj.visible && surfDist(b.d, P.pos) < 9).map(b => b.obj);
   /* and anyone standing right in front of the lens (a passer-by filled the bottom of the screen on 蓝泪星) */
@@ -14129,7 +14129,7 @@ function frame(now) {
     { const c = ACT.cur, fo = c && c.rider && c.rider.parent ? c.rider : player.visible ? player : null, dl = new V3();
       if (c && fo) { fo.getWorldPosition(dl).sub(base); if (dl.length() > 40) dl.set(0, 0, 0); }
       cam.actD = cam.actD || new V3(); cam.actD.lerp(dl, Math.min(1, dt * 6)); if (cam.actD.lengthSq() < 1e-8) cam.actD.set(0, 0, 0);
-      eye.add(cam.actD); look.add(cam.actD); if (!c || cam.actD.length() < 0.5) eye = camClip(look, eye, dt); }
+      eye.add(cam.actD); look.add(cam.actD); if (!c || (cam.actD.length() < 0.5 && c.a !== 'in')) eye = camClip(look, eye, dt); }   /* indoors: the camera stays where it was, looking at the house */
     if (RING.on) { const rc = ringCam(); eye = rc.eye; look = rc.look; cup = rc.up; }   // up a tower or on a ride · otherwise keep the camera out of buildings
   } else {
     cam.orbitDist = fitOrbit() * (cam.oz || 1);
