@@ -885,7 +885,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.67</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.68</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -10873,7 +10873,7 @@ function actBubble(e) { if (!ACT.bub) { ACT.bub = new THREE.Sprite(new THREE.Spr
   ACT.bub.visible = !!e; if (e) { ACT.bub.material.map = emojiTex(e); ACT.bub.material.needsUpdate = true; } }
 // stand / sit the player at the edge of a building, facing it
 function seatAt(b, gap, outward) { const toMe = P.pos.clone().sub(b.d), [u, w] = basis(b.d); let dir = toMe.addScaledVector(b.d, -toMe.dot(b.d)); if (dir.lengthSq() < 1e-8) dir = u.clone(); dir.normalize();
-  const a = Math.atan2(dir.dot(w), dir.dot(u)), d = offsetDir(b.d, u, w, b.fp * 0.85 + gap, a); placePlayer(d); P.facing = b.d.clone().sub(d).addScaledVector(d, -b.d.clone().sub(d).dot(d)).normalize(); if (outward) P.facing.negate(); P.camF = P.facing.clone().negate(); }   // the camera looks at you from the building's side when you face out
+  const a = Math.atan2(dir.dot(w), dir.dot(u)), d = offsetDir(b.d, u, w, b.fp * 0.85 + gap, a); placePlayer(d); P.facing = b.d.clone().sub(d).addScaledVector(d, -b.d.clone().sub(d).dot(d)).normalize(); if (outward) P.facing.negate(); }   /* the camera keeps its own angle (user) */   // the camera looks at you from the building's side when you face out
 // switching a lamp swaps its glowing parts for unlit copies (never touching the shared materials, so the lamp next door stays on)
 const _lampOffM = new Map(), _offGlass = new THREE.Color(0x5e5a72);
 function lampOffMat(m) { let c = _lampOffM.get(m); if (c) return c; c = m.clone();   /* the clone drops any glow shader hook */
@@ -10919,7 +10919,7 @@ function mailCheck() { const n = LETTERS.filter(l => !l.read || !l.got).length;
   if (!n) { toast(LETTERS.length ? '📭 信箱是空的，新的信还在路上' : '📭 信箱是空的。交到朋友以后，TA 们会写信给你', 2600); return; }
   toast(`📬 信箱里有 ${n} 封信`, 1600); setTimeout(() => { showFriends(); frTab('l'); }, 500); }
 function endAct(msg) { if (!ACT.cur) return; const c = ACT.cur; if (c.a === 'climb') { climbEnd(c, false); return; } if (c.a === 'ride2') { rideEnd(c, false); return; } ACT.cur = null; if (c.a === 'do') holdLeft(null); if (c.a === 'seat' && !c.done) { freeSeat(c.b, 'me'); if (c.sp) placePlayer(c.sp.back[c.sp.back.length - 1].d); }
-  if (c.a === 'in' && !c.done && c.dp) { placePlayer(c.dp.clear); P.facing.copy(c.dp.fr.out); P.camF.copy(c.dp.fr.out).negate(); } actBubble(null); rig.position.y = 0; player.visible = true; if (msg) toast(msg); const m = ACT_MOOD[c.kind || c.a]; if (m && (c.t > 3 || c.done)) moodPop(m);
+  if (c.a === 'in' && !c.done && c.dp) { placePlayer(c.dp.clear); P.facing.copy(c.dp.fr.out); } actBubble(null); rig.position.y = 0; player.visible = true; if (msg) toast(msg); const m = ACT_MOOD[c.kind || c.a]; if (m && (c.t > 3 || c.done)) moodPop(m);
   const em = AFTER[c.kind || c.a]; if (em && (c.t > 3 || c.done) && state.mode === 'walk') setTimeout(() => { if (!ACT.cur) emote(em); }, 120); }   /* a little stretch / pat / shiver / cheer to finish (29j) */
 // called every frame in walk mode, after movement: poses, timers, and leaving when you push the stick
 function updateAct(dt, inp) {
@@ -10941,7 +10941,7 @@ function updateAct(dt, inp) {
       if (c.walking) P.facing.lerp(climb ? dp.fr.out.clone().negate() : mv.normalize(), 1 - Math.exp(-dt * 14));   // on the ladder you face it, going up or down
       const zone = c.ph === 'go' ? (c.seg === ahead ? 'up' : c.seg > ahead ? 'in' : 'ground') : (c.seg === 1 ? 'in' : 'up');   // the step onto the sill happens between the clear spot and the door
       rig.position.y = dp.lift(P.pos); { const g0 = standH(P.pos), fl = footUp(floorUnder(c.b, P.pos, mv, g0 + rig.position.y), g0); if (fl != null && fl - g0 > rig.position.y) rig.position.y = fl - g0; }   /* up the steps, over the porch, in at the sill — and never through a board or a step edge */
-      if (c.ph === 'go') P.camF.lerp(c.seg >= ahead - 1 ? dp.fr.out.clone().negate() : P.facing, 1 - Math.exp(-dt * (c.seg >= ahead - 1 ? 5 : 2.5)));   // the camera swings round behind you as you walk, then settles looking at the door
+      /* (the camera no longer swings round to the door: it keeps the player's angle) */
       const atDoor = c.ph === 'go' && c.seg === last && dp.sOf && dp.sOf(P.pos) < dp.vanish;   /* into the doorway: gone before anything touches the wall */
       if (surfDist(P.pos, tgt) < 0.02 || atDoor) { if (c.seg < last && !atDoor) c.seg++; else if (c.ph === 'go') { c.ph = 'inside'; c.t = 0; c.walking = false; player.visible = false; P.camF.copy(dp.fr.out).negate(); bldBubble(c.b, c.kind === 'home' ? '💤' : '🍜', c.dur); }
         else { c.done = true; c.walking = false; rig.position.y = 0;
@@ -11812,9 +11812,9 @@ const _cray = new THREE.Raycaster(), _cdir = new V3(); _cray.camera = camera;   
 function camClip(look, eye, dt) {
   const full = eye.distanceTo(look); _cdir.copy(eye).sub(look).normalize();
   const objs = []; for (const b of built) if (b.pl === PL.id && !b.lite && b.obj && b.obj.visible && surfDist(b.d, P.pos) < bldR(b) + cam.dist + 3 && !(B[b.type] && B[b.type].walk)) objs.push(b.obj);
-  let want = full;
+  let want = full; cam.noFade = null;
   if (objs.length) { _cray.set(look, _cdir); _cray.far = full + 0.3;
-    for (const h of _cray.intersectObjects(objs, true)) { const m = h.object; if (!m.isMesh || m.material && (m.material.transparent && m.material.opacity < 0.5)) continue; want = Math.max(0.7, h.distance - 0.35); if (want < 2.6) want = full;   /* the blocker is right at your back (a market awning): pushing in gave a close-up of the back of your head (Dot O-V01) — keep the view and let the fade (29t) see through it */ break; } }
+    for (const h of _cray.intersectObjects(objs, true)) { const m = h.object; if (!m.isMesh || m.material && (m.material.transparent && m.material.opacity < 0.5)) continue; want = Math.max(0.7, h.distance - 0.35); if (want < 2.6) { want = full; let o = m; while (o && !objs.includes(o)) o = o.parent; cam.noFade = o; }   /* the blocker is right at your back (a market awning): pushing in gave a close-up of the back of your head (Dot O-V01) — keep the view and let the fade (29t) see through it */ break; } }
   /* a ridge of the ground itself between you and the lens (a rock bank on 蓝泪星 cut you off at the chest, Dot tour B-V03): come in in front of it */
   if (!state.under) for (let i = 2; i <= 10; i++) { const dd = want * i / 10, pt = look.clone().addScaledVector(_cdir, dd), r = pt.length(), gnd = R + Math.max(PL.liquid === 'water' || PL.liquid === 'lava' ? 0 : -9, elevation(pt.normalize()));
     if (r < gnd + 0.15) { want = Math.max(0.9, dd - 0.6); break; } }
@@ -12514,14 +12514,14 @@ function climbTick(c, dt) {
   if (c.ph === 'up') { if (c.t > 0.5 && !c.onTop) { c.onTop = true;
       const out = P.pos.clone().sub(c.b.d); out.addScaledVector(c.b.d, -out.dot(c.b.d)); if (out.lengthSq() < 1e-10) out.copy(basis(c.b.d)[0]); out.normalize(); c.out0 = out.clone();
       const [u, w] = basis(c.b.d), a = Math.atan2(out.dot(w), out.dot(u)), d = c.deck.r ? offsetDir(c.b.d, u, w, c.deck.r, a) : c.b.d.clone();
-      placePlayer(d); P.facing.copy(out); P.camF.copy(out); c.floorR = deckFloor(c.b, d, c.deck.y); c.base = c.floorR - c.deck.y - P.surf; }
+      placePlayer(d); P.facing.copy(out); c.floorR = deckFloor(c.b, d, c.deck.y); c.base = c.floorR - c.deck.y - P.surf; }
     if (c.t > 0.75) { fadeTo(false); c.ph = 'top'; c.t = 0; toast('🔭 登上了顶层，看看远处（动一下摇杆就下来）', 3000); }
     if (c.onTop) rig.position.y = c.floorR - P.surf; return; }
   if (c.ph === 'top') { rig.position.y = c.floorR - P.surf;
     const turn = Math.sin(c.t * 0.25) * 1.1, o = c.out0.clone().applyAxisAngle(up(), turn); o.addScaledVector(up(), -o.dot(up())).normalize(); P.facing.lerp(o, 1 - Math.exp(-dt * 3)).normalize();   // slowly turning to take it all in
     if (!c.e1 && c.t > 0.8) { c.e1 = 1; emote('look', 2.6); } if (!c.e2 && c.t > 4.4) { c.e2 = 1; emote('wave', 1.8); actBubble('😍'); } if (!c.e3 && c.t > 7.4) { c.e3 = 1; emote('look', 2.4); }
     if ((getInput().l > 0.3 && c.t > 0.8) || c.t > 11) { c.ph = 'down'; c.t = 0; fadeTo(true, '🪜 爬下来…'); sfx('tap'); } return; }
-  if (c.ph === 'down') { rig.position.y = c.floorR - P.surf; if (c.t > 0.5) { const back = c.spot.clone(); placePlayer(back); const f = back.clone().sub(c.b.d); f.addScaledVector(back, -f.dot(back)); P.facing.copy(f.normalize()); P.camF.copy(P.facing).negate(); rig.position.y = 0; fadeTo(false); climbEnd(c, true); } } }
+  if (c.ph === 'down') { rig.position.y = c.floorR - P.surf; if (c.t > 0.5) { const back = c.spot.clone(); placePlayer(back); const f = back.clone().sub(c.b.d); f.addScaledVector(back, -f.dot(back)); P.facing.copy(f.normalize()); rig.position.y = 0; fadeTo(false); climbEnd(c, true); } } }
 function climbEnd(c, done) { if (ACT.cur !== c) return; ACT.cur = null; rig.position.y = 0; if (c.onTop && c.ph !== 'down') { placePlayer(c.spot); } fadeTo(false); actBubble(null);
   if (done) { emote('cheer'); moodPop('😍'); toast('🔭 看够了，下来啦'); } }
 // on the deck the camera stands a little behind and to one side of you, looking out over the land with you in the corner of the view
@@ -12559,7 +12559,7 @@ function rideTick(c, dt) {
   if (c.ph === 'off') { const L = c.M.userData; if (L.lift != null) L.lift = Math.max(0, L.lift - dt * 2); if (c.t > 0.45) { rideEnd(c, true); fadeTo(false); } } }
 function rideEnd(c, done) { if (ACT.cur !== c) return; ACT.cur = null; if (c.rider && c.rider.parent) c.rider.parent.remove(c.rider); c.rider = null; player.visible = true; rig.position.y = 0; fadeTo(false);
   if (c.M && c.M.userData.lift != null) c.M.userData.lift = 0;
-  if (c.ph !== 'go') { placePlayer(c.spot); faceB(c.b); P.camF.copy(P.facing); }
+  if (c.ph !== 'go') { placePlayer(c.spot); faceB(c.b); }
   if (done) { emote('hop'); moodPop('🤩'); toast('🎡 坐完一圈了'); qEv('visit', c.b.type); } }
 // riding: the camera rides along beside your cabin, out to the side of the wheel, so you see yourself and the land falling away
 function rideCamera(c) { if (!c.rider || (c.ph !== 'ride' && c.ph !== 'board' && c.ph !== 'off')) return null;
@@ -13726,7 +13726,8 @@ function occTick() {
   const near = trees.filter(t => t.obj && t.obj.visible && t.obj.parent && surfDist(t.d, P.pos) < 11).map(t => t.obj);
   /* your own buildings too: turning the camera round could put a wall or roof right in front of the lens (Dot tour O-V02); they're only faded when the line really passes through them */
   const sitOn = ACT.cur && ACT.cur.a === 'seat' && ACT.cur.b && B[ACT.cur.b.type] && B[ACT.cur.b.type].deco ? ACT.cur.b : null;   /* the little pool or bench you're sitting on stays solid */
-  const blds = built.filter(b => b !== sitOn && b.obj && b.obj.parent && b.obj.visible && surfDist(b.d, P.pos) < 9).map(b => b.obj);
+  const blds = built.filter(b => b !== sitOn && b.obj !== cam.noFade &&   /* the building right at your back: the view stays as it is, side-on, with nothing turned see-through (user) */
+    b.obj && b.obj.parent && b.obj.visible && surfDist(b.d, P.pos) < 9).map(b => b.obj);
   /* and anyone standing right in front of the lens (a passer-by filled the bottom of the screen on 蓝泪星) */
   const folk = critters.filter(c => c.g && c.g.visible && c.g.parent && !c.mounted && c.g.position.distanceTo(_occA) < 4.2).map(c => c.g); folk.forEach(g => { if (g.userData.occOp === undefined) g.userData.occOp = 0.25; });
   OCC.ray.set(_occA, dir); OCC.ray.far = L - 0.35;
@@ -14124,7 +14125,11 @@ function frame(now) {
     eye = base.clone().add(P.pos.clone().multiplyScalar(cd * Math.sin(cam.pitch) + 0.75)).sub(P.camF.clone().multiplyScalar(cd * Math.cos(cam.pitch)));
     look = base.clone().add(P.pos.clone().multiplyScalar(0.78 + 1.2 * cam.tallK));
     cup = P.pos.clone();
-    { const ac = actCamera(); if (ac) { eye = ac.eye; look = ac.look; cup = ac.up; } else eye = camClip(look, eye, dt); }
+    /* doing something at a building (sitting, riding, climbing, going indoors…): the camera keeps its angle and only slides along with you — turning it is up to the player (user) */
+    { const c = ACT.cur, fo = c && c.rider && c.rider.parent ? c.rider : player.visible ? player : null, dl = new V3();
+      if (c && fo) { fo.getWorldPosition(dl).sub(base); if (dl.length() > 40) dl.set(0, 0, 0); }
+      cam.actD = cam.actD || new V3(); cam.actD.lerp(dl, Math.min(1, dt * 6)); if (cam.actD.lengthSq() < 1e-8) cam.actD.set(0, 0, 0);
+      eye.add(cam.actD); look.add(cam.actD); if (!c || cam.actD.length() < 0.5) eye = camClip(look, eye, dt); }
     if (RING.on) { const rc = ringCam(); eye = rc.eye; look = rc.look; cup = rc.up; }   // up a tower or on a ride · otherwise keep the camera out of buildings
   } else {
     cam.orbitDist = fitOrbit() * (cam.oz || 1);
