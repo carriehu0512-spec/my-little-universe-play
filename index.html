@@ -882,7 +882,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.65</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.66</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -3218,6 +3218,8 @@ function paletteTint(root, obj, pl) {
 const SCHEMES = [['樱粉', 0xff9ec4], ['薄荷', 0x8ee0b8], ['天蓝', 0x8ec0ff], ['奶黄', 0xffd97a], ['原色', null]];   /* 4 (原色) is no longer offered: a building's own colours count as whichever of the four is nearest (nativeScheme); saved 4s show that way */
 function nativeScheme(root) {   // which of the four colours this building already is: the area-weighted hue of its painted (saturated) parts, nearest scheme hue
   if (root.userData.native != null) return root.userData.native; let x = 0, y = 0; const hsl = {}, sc = new V3(); root.updateMatrixWorld(true);
+  if (root.userData.lamp) { let L = null; root.traverse(o => { if (!L && o.userData && o.userData.lit && o.userData.lit.color) L = o.userData.lit; });   /* a lamp is the colour of its light, not of its trim: a cyan lamp with a cream band used to count as 奶黄, so picking 奶黄 left the cyan light on (Dot) */
+    if (L) { const c = (L.userData.dn0 || L.userData.dn || [L.color])[(L.userData.dn0 || L.userData.dn) ? 1 : 0] || L.color; c.getHSL(hsl); if (hsl.s > 0.15) { let bd = 9, best = 0; SCHEMES.slice(0, 4).forEach(([, cc], i) => { if (cc == null) return; const t = {}; new THREE.Color(cc).getHSL(t); let dd = Math.abs(t.h - hsl.h); dd = Math.min(dd, 1 - dd); if (dd < bd) { bd = dd; best = i; } }); return root.userData.native = best; } } }
   root.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material) || !o.geometry || !o.visible) return; const m = o.material; if (m.transparent || m.isMeshBasicMaterial || !m.color || m.userData.glow) return;
     if (m.userData.keep) return; const c = m.color, mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b); c.getHSL(hsl);   /* only the parts a scheme would repaint (same rules as schemeTint: not timber, not leaves, really coloured) */
     const timber = hsl.h > 0.03 && hsl.h < 0.13 && hsl.l < 0.78 && mx - mn < 0.5, leafy = root.userData.washOnly && hsl.h > 0.17 && hsl.h < 0.46 && !m.userData.wash;
@@ -9798,17 +9800,24 @@ canvas.addEventListener('wheel', e => { zoom(e.deltaY * 0.001); e.preventDefault
 function zoom(z) { if (state.galaxy) return; if (state.under && U.kind === 'station' && STN.all) { STN.allZ = clamp(STN.allZ * (1 + z), 0.35, 1.25); return; } if (state.under) { U.dist = clamp(U.dist * (1 + z), 3.5, 30); return; } if (state.mode === 'walk') cam.dist = clamp(cam.dist * (1 + z), 3, 18); else cam.oz = clamp(cam.oz * (1 + z), Math.max(0.32, (R + 6) / fitOrbit()), 1.8); }
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); ray.camera = camera;   // sprites (glows, sparkles) need the camera to be hit-tested
+/* open frames (a ferris wheel's empty middle, a lookout tower's legs) are hard to tap: a tap through their outline counts as them (Dot O-D05) */
+const HOLLOW = { ferris: 1, tower: 1 }, _hbx = new THREE.Box3(), _hc = new V3(), _hs = new V3();
+function hollowHit(far) { let best = null, bd = 1e9;
+  for (const b of built) { if (!HOLLOW[b.type] || b.pl !== PL.id || !b.obj || !b.obj.visible) continue;
+    _hbx.setFromObject(b.obj); _hbx.getCenter(_hc); _hbx.getSize(_hs); const r = Math.max(_hs.x, _hs.y, _hs.z) * 0.42, t = _hc.clone().sub(ray.ray.origin).dot(ray.ray.direction);
+    if (t < 0 || t > far + r) continue; const dd = ray.ray.distanceSqToPoint(_hc); if (dd < r * r && t < bd) { bd = t; best = b; } }
+  return best; }
 function pick(x, y) {
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   const hits = ray.intersectObjects([terrain, water, buildingRoots], true);
   for (const h of hits) {
-    if (h.object === terrain) return { d: h.point.clone().normalize() };
+    if (h.object === terrain) { const hb = hollowHit(h.distance); return hb ? { b: hb } : { d: h.point.clone().normalize() }; }
     if (h.object === water) { const d = h.point.clone().normalize(); return elevation(d) > 0 ? { d } : { d, water: true }; }
     let o = h.object; while (o && !o.userData.b) o = o.parent;
     if (o && !o.visible) continue;   // a building being moved: look through it to the ground underneath
     if (o) return { b: o.userData.b };
   }
-  return null;
+  const hb = hollowHit(1e4); return hb ? { b: hb } : null;   // sky showing through the wheel
 }
 // ghost preview of the selected building
 const ghostMat = new THREE.MeshBasicMaterial({ color: 0x62e67c, transparent: true, opacity: 0.45, depthWrite: false });
@@ -9856,8 +9865,8 @@ function confirmPlace() {
   if (!PEND) return; const d = PEND, st = placeState(); if (!st || !st.ok) { if (st) toast('⚠️ ' + st.msg); return; }
   if (EDIT.moving) { reb(EDIT.b, { d }); sfx('build'); EDIT.moving = false; PEND = null; setGhost(null); renderEdit(); placeUI(); return; }
   const tool = state.tool; if (!tool || !B[tool]) return;
-  PEND = null; const nb = addBuilding(tool, d, false); sfx('build'); qEv('build', tool); toast(`${B[tool].icon} ${B[tool].name}建好了！下面可以旋转、移动、换配色`, 1800);
-  refreshTools(); selectTool(null); openEdit(nb); placeUI();   // placed: now adjust it
+  PEND = null; const nb = addBuilding(tool, d, false); sfx('build'); qEv('build', tool); toast(`${B[tool].icon} ${B[tool].name}建好了！下面可以旋转、移动${canTintOf(tool, nb.obj) ? '、换配色' : ''}`, 1800);   /* only offer what it has (Dot O-B02) */
+  const pc = PLACE_CAM; PLACE_CAM = null; refreshTools(); selectTool(null); openEdit(nb); EDIT.camBack = pc; placeUI();   // placed: now adjust it — from the same step-back view, so it stays in sight (Dot O-D04)
 }
 function cancelPlace() {
   PEND = null;
@@ -9866,6 +9875,10 @@ function cancelPlace() {
   placeUI();
 }
 function updateGhost() {
+  /* while adjusting what you just placed, keep it in the picture: if it drifts off screen, the view turns toward it (Dot O-D04) */
+  if (EDIT.b && EDIT.b.obj && !EDIT.moving && state.mode === 'walk' && !state.under && EDIT.b.d) { const v = EDIT.b.obj.getWorldPosition(new V3()).project(camera);
+    if (v.z > 1 || Math.abs(v.x) > 0.7 || v.y > 0.55 || v.y < -0.75) EDIT.trk = true; else if (Math.abs(v.x) < 0.2) EDIT.trk = false;   /* once it slips toward the edge, turn until it is back near the middle */
+    if (EDIT.trk) { const t = EDIT.b.d.clone().sub(P.pos); t.addScaledVector(P.pos, -t.dot(P.pos) / P.pos.lengthSq()); if (t.lengthSq() > 1e-8) { t.normalize(); P.camF.lerp(t, 0.08).addScaledVector(P.pos, -P.camF.dot(P.pos) / P.pos.lengthSq()).normalize(); } } }
   if (typeof updateGuide === 'function') { updateGuide(); updateSocQ(); }
   if (typeof bldHide === 'function') bldHide(!!buildMenu);
   placeUI();
@@ -9897,7 +9910,7 @@ function tap(x, y) {
   const p = pick(x, y); if (!p) return;
   const tool = state.tool; if (tool === 'path') return;
   if (EDIT.moving) {   // moving a building: tap where it should go
-    if (p.b && p.b !== EDIT.b) { toast('⚠️ 这里已经有建筑了'); return; }
+    if (p.b && p.b !== EDIT.b) { toast('⚠️ 这里已经有建筑了'); PEND = p.b.d.clone(); placeUI(); return; }   /* the ghost goes there too, red, so ✓ can't drop it back at the old spot (Dot O-D03) */
     PEND = p.d; sfx('tap'); return; }   // the ghost hops there; ✓ moves it
   if (!tool && buildMenu && p.b) { openEdit(p.b); return; }   // only with the build bar open: tap a building to rotate / move / recolour / remove it
   if (!tool) {
@@ -9914,7 +9927,7 @@ function tap(x, y) {
     if (!p.b) { toast('点一栋建筑来拆除'); return; }
     toast(`🧹 拆除了${B[p.b.type].name}，返还一半材料`); removeBuilding(p.b); refreshTools(); return;
   }
-  if (p.b) { toast('⚠️ 这里已经有建筑了'); return; }
+  if (p.b) { toast('⚠️ 这里已经有建筑了'); if (B[tool]) { PEND = p.b.d.clone(); placeUI(); } return; }   /* same: the preview follows your tap and shows red (Dot O-D03) */
   if (!B[tool]) return;
   PEND = p.d; sfx('tap');   // the ghost hops to where you tapped; the bar under it says whether it fits, and ✓ builds it
 }
@@ -10191,7 +10204,7 @@ function _renderEdit() {
   if (b) bt('✥', '移动', false, () => { EDIT.moving = true; setGhost(b.type); b.obj.visible = false; renderEdit(); });
   if (b) { bt('🗑', '拆除', false, () => askConfirm(`拆除${B[b.type].icon} ${B[b.type].name}？`, refundHTML(b.type), '拆除', () => demolish(b))); const del = row.lastChild; del.classList.add('del'); row.insertBefore(del, row.firstChild); }   // 拆除 sits first, at the far left
   const tObj0 = b ? b.obj : (typeof ghost !== 'undefined' ? ghost : null), sc0 = b ? (b.scheme == null ? 0 : b.scheme) : EDIT.scheme, cur = sc0 === 4 && tObj0 ? nativeScheme(tObj0) : sc0;   // 原色 shows as the colour it already is
-  const tObj = b ? b.obj : (typeof ghost !== 'undefined' ? ghost : null), canTint = !tObj || schemeTint(tObj, 0, true) > 0;   /* things with nothing to repaint (a wooden bench, a fern) don't offer colours */
+  const tObj = b ? b.obj : (typeof ghost !== 'undefined' ? ghost : null), canTint = canTintOf(b ? b.type : state.tool, tObj, b);   /* things with nothing to repaint (a wooden bench, a fern) don't offer colours */
   if (canTint) SCHEMES.slice(0, 4).forEach(([nm], i) => { const x = document.createElement('button'); x.className = 'sw' + (i === cur ? ' on' : ''); x.title = nm;
     if (SCHEMES[i][1] == null) { x.style.background = 'conic-gradient(#ff9ec4 0 25%, #8ee0b8 0 50%, #8ec0ff 0 75%, #ffd97a 0)'; x.textContent = '原'; x.style.fontSize = '11px'; x.style.color = '#fff'; x.style.fontWeight = '800'; x.style.textShadow = '0 1px 2px rgba(0,0,0,.35)'; }   /* 原色: as designed */
     else x.style.background = '#' + SCHEMES[i][1].toString(16).padStart(6, '0');
@@ -10217,8 +10230,15 @@ function askConfirm(title, body, okLabel, fn) {
   c.querySelector('.cfYes').onclick = e => { e.stopPropagation(); c.style.display = 'none'; fn(); };
   c.style.display = 'block';
 }
+/* can this kind of thing be repainted? Decided once, on its own colours: after a repaint the check looked at the new colours, found nothing it knew, and the swatches vanished mid-edit (Dot O-B03: 花丛 after 薄荷, 风铃, 温泉 after 奶黄) */
+const CAN_TINT = {};
+function canTintOf(type, obj, b) { if (!type) return true; if (CAN_TINT[type] != null) return CAN_TINT[type];   // once any one of a kind took paint, all of that kind can (a mint-seeded 花丛 looked unpaintable on its own)
+  if (b && b.scheme != null && b.scheme !== 4 && b.scheme !== 0) return true;   // it has been repainted, so it can be
+  let ok = !!obj && schemeTint(obj, 0, true) > 0;
+  if (!ok && CAN_TINT[type] !== false) { for (let i = 0; i < 3 && !ok; i++) { try { ok = schemeTint(B[type].make(), 0, true) > 0; } catch (e) {} } if (!ok) CAN_TINT[type] = false; }   // a fresh one or two of its kind decide
+  if (ok) CAN_TINT[type] = true; return ok; }
 function openEdit(b) { if (EDIT.b && EDIT.b.obj) EDIT.b.obj.visible = true; EDIT.b = b; EDIT.moving = false; setGhost(null); renderEdit(); }
-function closeEdit() { if (EDIT.b && EDIT.b.obj) EDIT.b.obj.visible = true; EDIT.b = null; EDIT.moving = false; if (!state.tool) setGhost(null); renderEdit(); }
+function closeEdit() { if (EDIT.camBack != null) { cam.dist = EDIT.camBack; EDIT.camBack = null; } if (EDIT.b && EDIT.b.obj) EDIT.b.obj.visible = true; EDIT.b = null; EDIT.moving = false; if (!state.tool) setGhost(null); renderEdit(); }
 function selectTool(k) {
   if (EDIT.b) closeEdit();
   state.tool = k; setGhost(k); renderEdit(); document.body.classList.toggle('placing', !!k && k !== 'remove');   // while placing, the one-line tip replaces the category label
@@ -10722,7 +10742,7 @@ function keepsake(q, tries) {
     if (q[3].go && !here) { if ((tries || 0) < 200) setTimeout(() => keepsake(q, (tries || 0) + 1), 1500); return; }   /* never photograph another world for this one */
     const ground = state.under || (state.mode === 'walk' && state.modeT < 0.04); if (up) q._up = 1;
     if (q[3].go && (!ground || (!up && !q._up)) && (tries || 0) < 80) {   /* and only once we're down on the ground: a shot from orbit had the dark space sky (Dot tour C-V01) */ KS_PIN = 1; introNarrow(true); setTimeout(() => keepsake(q, (tries || 0) + 1), 400); return; }   /* first visit: the photo is taken only once the world's card is up, then pinned beside it */
-    if (!q[3].go && (up || KS_PIN) && (tries || 0) < 80) { setTimeout(() => keepsake(q, (tries || 0) + 1), 1500); return; }   /* any other keepsake waits until the card is closed: one thing at a time */
+    if (!q[3].go && (up || KS_PIN || EDIT.b) && (tries || 0) < 80) { setTimeout(() => keepsake(q, (tries || 0) + 1), 1500); return; }   /* any other keepsake waits until the card is closed: one thing at a time */
     if (q[3].go && !up) { KS_PIN = 0; introNarrow(false); } }
   const ks = keepsakeShot(q); if (ks) { const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = 0.85; requestAnimationFrame(() => { fl.style.transition = 'opacity .5s'; fl.style.opacity = 0; }); }   /* the flash also hides the one frame seen through the photographer's lens */
   const shot = capture(); sfx('shutter');
@@ -11743,7 +11763,7 @@ function camClip(look, eye, dt) {
   const objs = []; for (const b of built) if (b.pl === PL.id && !b.lite && b.obj && b.obj.visible && surfDist(b.d, P.pos) < bldR(b) + cam.dist + 3 && !(B[b.type] && B[b.type].walk)) objs.push(b.obj);
   let want = full;
   if (objs.length) { _cray.set(look, _cdir); _cray.far = full + 0.3;
-    for (const h of _cray.intersectObjects(objs, true)) { const m = h.object; if (!m.isMesh || m.material && (m.material.transparent && m.material.opacity < 0.5)) continue; want = Math.max(0.7, h.distance - 0.35); break; } }
+    for (const h of _cray.intersectObjects(objs, true)) { const m = h.object; if (!m.isMesh || m.material && (m.material.transparent && m.material.opacity < 0.5)) continue; want = Math.max(0.7, h.distance - 0.35); if (want < 2.6) want = full;   /* the blocker is right at your back (a market awning): pushing in gave a close-up of the back of your head (Dot O-V01) — keep the view and let the fade (29t) see through it */ break; } }
   /* a ridge of the ground itself between you and the lens (a rock bank on 蓝泪星 cut you off at the chest, Dot tour B-V03): come in in front of it */
   if (!state.under) for (let i = 2; i <= 10; i++) { const dd = want * i / 10, pt = look.clone().addScaledVector(_cdir, dd), r = pt.length(), gnd = R + Math.max(PL.liquid === 'water' || PL.liquid === 'lava' ? 0 : -9, elevation(pt.normalize()));
     if (r < gnd + 0.15) { want = Math.max(0.9, dd - 0.6); break; } }
@@ -11988,7 +12008,7 @@ function gameReady() {
   if (state.galaxy || traveling || document.body.classList.contains('onbPick')) return false;
   if (getComputedStyle($('help')).display !== 'none') return false;
   if (state.time - lastTapT < 6 || WALK.d) return false;
-  if (state.custom) return false;   /* not over 我的 either */
+  if (state.custom || buildMenu || state.tool || EDIT.b) return false;   /* not over 我的, nor while building (Dot O-B01) */
   if (['dex', 'shop', 'fr', 'today'].some(id => { const e = $(id); return e && e.getClientRects().length > 0; })) return false;   /* never over an open panel */   /* the player is busy walking / tapping: don't pop the day's card over where they're going (Dot tour O-B01) */
   if (state.time - (state.landT || -99) < 8) return false;   // just landed: let the view sink in (and the world's intro come and go) before the day's card   // the how-to cards are still up (their fade-in starts at opacity 0, which used to let the greeting slip in on top)
   return !['onb0', 'onb1', 'onb2', 'custom', 'dex', 'friends', 'shop', 'photo', 'album', 'today', 'intro'].some(id => { const e = $(id); if (!e) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05; });   // fixed panels have no offsetParent: read their style instead
@@ -13668,6 +13688,10 @@ function occTick() {
   for (const ob of near) { let sp = ob.userData.occS; if (!sp) { const bb = new THREE.Box3().setFromObject(ob); if (bb.isEmpty()) continue; sp = ob.userData.occS = bb.getBoundingSphere(new THREE.Sphere()); }
     const t = Math.max(0, Math.min(1, sp.center.clone().sub(_occA).dot(dir) / L)), cp = _occA.clone().addScaledVector(dir, t * L);
     if (t < 0.97 && cp.distanceTo(sp.center) < sp.radius * 0.7) hit.add(ob); }
+  /* drifting sky puffs: when the camera rises past the shore one could sit right in front of the lens as a big white wall (Dot O-V02) — fade any the lens is in or close behind */
+  if (typeof clouds !== 'undefined' && clouds.visible) for (const c of clouds.children) { if (!c.visible) continue; const sp = new THREE.Box3().setFromObject(c).getBoundingSphere(new THREE.Sphere()); if (sp.radius <= 0) continue;
+    const dc = sp.center.distanceTo(_occA); if (dc > sp.radius * 2.2 + 6) continue; const t = sp.center.clone().sub(_occA).dot(dir) / L, cp = _occA.clone().addScaledVector(dir, Math.max(0, Math.min(1, t)) * L);
+    if (dc < sp.radius * 1.3 || (t > -0.1 && t < 1 && cp.distanceTo(sp.center) < sp.radius * 1.1)) { if (c.userData.occOp === undefined) c.userData.occOp = 0.12; hit.add(c); } }
   for (const r of OCC.on) if (!hit.has(r)) { occFade(r, false); OCC.on.delete(r); }
   for (const r of hit) if (!OCC.on.has(r)) {
     /* low, wide things (a crater rim, a vent, crystals) only half-fade, so the ground's shape stays readable (Dot tour L-V02); tall crowns fade most */
@@ -13681,6 +13705,9 @@ setInterval(() => {
   const open = ['today', 'friends', 'dex', 'shop'].some(id => { const e = $(id); return e && e.getClientRects().length > 0; }) || (() => { const t = $('tip'); return t && t.classList.contains('bCard') && t.getClientRects().length > 0; })();
   document.body.classList.toggle('panelUp', open);
 }, 200);
+
+// ---------- any ray that meets a sprite (a glow, a 💤 bubble) without being told the camera uses the game's own (Dot O-B04: the console kept warning) ----------
+{ const _sr = THREE.Sprite.prototype.raycast; THREE.Sprite.prototype.raycast = function (rc, out) { if (!rc.camera) rc.camera = camera; return _sr.call(this, rc, out); }; }
 // ---------- 🎓 first-game tutorial (user request, v5.14) ----------
 // Right after a new player picks a starting world: a few short guided steps, each with the screen locked to the one thing
 // to press (a dark mask with a hole round it), or — for walking about in the world — the buttons greyed out so only
