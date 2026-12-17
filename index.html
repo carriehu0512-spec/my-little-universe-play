@@ -816,6 +816,9 @@ body.panelUp #fab { opacity: 0; pointer-events: none !important; transition: opa
 #fab { transition: opacity .2s; }
 /* in 我的 the little preview stands near the top: notes like 「戴上了…」 go to the very top instead of over its face (汇总 #45) */
 body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important; }
+
+#placeBar .pbNear { flex-basis: 100%; order: -1; margin-bottom: 6px; background: #fff3d6; color: #8a5a00; border: 0; border-radius: 12px; padding: 8px 10px; font-weight: 800; font-size: 13px; }
+#placeBar .pbR { flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -885,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.69</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.70</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -2262,7 +2265,7 @@ function makeOffice() {
   return g;
 }
 function makeSolar() {   // two tilted solar panels on rounded stands, with a gridded cell texture and a tiny meter box
-  const g = new THREE.Group(), frame = SM(0xf2f2f6), cell = softMat(0xffffff, { map: SOLAR_TEX, roughness: 0.6 });
+  const g = new THREE.Group(), frame = SM(0xd4e3f4), cell = softMat(0xffffff, { map: SOLAR_TEX, roughness: 0.6 });   /* a pale sky-blue frame: it takes the paint, so a colour choice shows on the panels too, not only on the little meter box (Dot) */
   for (const x of [-0.72, 0.72]) {
     g.add(RB(0.12, 0.9, 0.12, 0.05, SM(0xd8dde6), x, 0.45, 0), mesh(G.cyl, SM(0xc8ccd6), 0.2, 0.06, 0.2, x, 0.03, 0));
     const p = new THREE.Group(); p.position.set(x, 0.95, 0); p.rotation.x = -0.5;
@@ -2510,13 +2513,16 @@ function makeDecoCrystalLamp() {   // a squat basalt stump with a cluster of glo
   for (const [x, z, r, h, tx, tz] of [[0, 0, 0.065, 0.34, 0, 0.05], [0.09, 0.03, 0.045, 0.22, 0.1, -0.5], [-0.08, 0.04, 0.05, 0.24, 0.2, 0.45], [0.02, -0.08, 0.04, 0.18, -0.5, -0.1], [-0.03, 0.09, 0.035, 0.14, 0.55, 0.2]])
     g.add(dCrystal(glow, r, h, x, 0.36, z, tx, tz));
   g.add(dCrystal(glow, 0.035, 0.1, 0.16, 0.0, 0.12, 0.3, -0.6));
+  /* a carved cream-stone collar round its foot: the same pale trim as the houses and stalls, so from afar it reads as a lamp someone set down, not one more wild crystal (Dot lava) */
+  { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.33, 0.07, 20), SM(0xe6d3c8)); c.position.y = 0.035; c.castShadow = c.receiveShadow = true; g.add(c); }
   return g;
 }
 function makeDecoBasaltWall() {   // a low wall of rounded basalt blocks, a ribbon of pink moss along the top
   const g = new THREE.Group(), r1 = SM(0x553a4e), r2 = SM(0x4a3346), moss = SM(0xd27a96);
   for (let k = 0; k < 4; k++) g.add(RB(0.36, 0.22, 0.3, 0.07, k % 2 ? r1 : r2, -0.57 + k * 0.38, 0.11, (rng() - 0.5) * 0.03));
   for (let k = 0; k < 3; k++) g.add(RB(0.36, 0.2, 0.28, 0.07, k % 2 ? r2 : r1, -0.38 + k * 0.38, 0.32, (rng() - 0.5) * 0.03));
-  for (let k = 0; k < 6; k++) g.add(dball(moss, 0.09, 0.04, 0.09, -0.5 + k * 0.2 + (rng() - 0.5) * 0.05, 0.43, (rng() - 0.5) * 0.1));
+  g.add(RB(1.18, 0.06, 0.32, 0.03, SM(0xe2cfc4), 0, 0.445, 0));   /* a continuous pale coping stone along the top: the wall reads as one wall from afar, not a scatter of rubble (Dot lava) */
+  for (let k = 0; k < 5; k++) g.add(dball(moss, 0.08, 0.035, 0.08, -0.44 + k * 0.22 + (rng() - 0.5) * 0.05, 0.48, (rng() - 0.5) * 0.1));
   return g;
 }
 function makeDecoSucculent() {   // a big rosette succulent with pink-tipped leaves in a rough basalt bowl
@@ -3219,7 +3225,7 @@ function paletteTint(root, obj, pl) {
 }
 // colour schemes for a building (each new building starts on one of them at random): each washes the painted parts
 // (walls, roofs, doors, awnings…) toward one soft colour family, leaving stone, wood, white trim and glowing bits alone
-const SCHEMES = [['樱粉', 0xff9ec4], ['薄荷', 0x8ee0b8], ['天蓝', 0x8ec0ff], ['奶黄', 0xffd97a], ['原色', null]];   /* 4 (原色) is no longer offered: a building's own colours count as whichever of the four is nearest (nativeScheme); saved 4s show that way */
+const SCHEMES = [['樱粉', 0xff9ec4], ['薄荷', 0x6cd4c0], ['天蓝', 0x8ec0ff], ['奶黄', 0xffd97a], ['原色', null]];   /* 4 (原色) is no longer offered: a building's own colours count as whichever of the four is nearest (nativeScheme); saved 4s show that way */
 function nativeScheme(root) {   // which of the four colours this building already is: the area-weighted hue of its painted (saturated) parts, nearest scheme hue
   if (root.userData.native != null) return root.userData.native; let x = 0, y = 0; const hsl = {}, sc = new V3(); root.updateMatrixWorld(true);
   if (root.userData.lamp) { let L = null; root.traverse(o => { if (!L && o.userData && o.userData.lit && o.userData.lit.color) L = o.userData.lit; });   /* a lamp is the colour of its light, not of its trim: a cyan lamp with a cream band used to count as 奶黄, so picking 奶黄 left the cyan light on (Dot) */
@@ -3306,8 +3312,7 @@ function addBuilding(type, d, free, opt) {
     if (deco) hi = mean + 0.03;   // small things with no levelled pad: sit on the average ground under them (just set into it), so they never hover on a slope
     root.position.addScaledVector(d, hi); lo -= hi;   // now the highest ground point under the building is at local y = 0
     root.position.addScaledVector(d, -0.06); obj.position.y = 0; root.add(obj);
-    if (!deco && lo < -0.16 && SOLID()) { const w = bb.max.x - bb.min.x - 0.04, dd = bb.max.z - bb.min.z - 0.04, h = -lo + 0.3;   // the ground falls away under part of it: a matte stone footing runs down to meet the slope
-      const sk = RB(w, h, dd, 0.06, softMat(FOOT_COL[PL.id] || 0xd8d2c8), (bb.min.x + bb.max.x) / 2, 0.06 - h / 2, (bb.min.z + bb.max.z) / 2); sk.userData.footing = true; obj.add(sk); } }   // the building's own base is its foundation: it simply sits a little into the levelled ground
+    if (!deco && lo < -0.16 && SOLID()) addFooting(obj, bb, -lo + 0.3); }   // the ground falls away under part of it: a matte stone footing runs down to meet the slope   // the building's own base is its foundation: it simply sits a little into the levelled ground
   root.userData.dex = 'b:' + PL.id + ':' + type; root.userData.washOnly = deco; root.userData.lamp = !!LAMPS[type]; paletteTint(root, obj, PL.id); schemeTint(root, scheme);
   if (deco && B[type].fp <= 0.5) decoShade(root, B[type].fp); if (root.userData.lamp) lampPool(root, obj);
   if (PL.id === 'giant' && !obj.userData.native && !deco) {   // only buildings not designed for the giant need a glass bubble to float in
@@ -3363,6 +3368,11 @@ function rebuildBuilding(b, ch) {
   const ne = built.pop(); const keepPeople = b.people; Object.assign(b, ne, { born: -99 }); if (keepPeople) b.people = keepPeople; ne.obj.userData.b = b; ne.obj.scale.setScalar(1); built.push(b);
   if (typeof reseatNodes === 'function') reseatNodes();
 }
+/* a stepped retaining wall in the world's own stone, never repainted: one tall block in the building's colour read as a plastic plinth that out-shouted the house (Dot lava L-M01) */
+function addFooting(obj, bb, h) { const w = bb.max.x - bb.min.x - 0.04, dd = bb.max.z - bb.min.z - 0.04;
+  const n = h > 0.7 ? 3 : 2, cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2, base = new THREE.Color(FOOT_COL[PL.id] || 0xd8d2c8);
+  for (let i = 0; i < n; i++) { const th = h / n + (i < n - 1 ? 0.04 : 0), grow = (n - 1 - i) * 0.13, m = softMat(base.clone().multiplyScalar(0.86 + 0.07 * i).getHex(), { roughness: 1 }); m.userData.keep = true;
+    const sk = RB(w + grow, th, dd + grow, 0.07, m, cx, 0.06 - h + h / n * i + th / 2, cz); sk.userData.footing = true; obj.add(sk); } }
 function removeBuilding(b) {
   buildingRoots.remove(b.obj);
   if (b.pad) { built.splice(built.indexOf(b), 1); setPads(padsFromBuilt()); built.push(b); { const r1 = padWide(b.pad, b.fp).r1; refreshTerrainNear(b.d, r1 + 0.3); setTimeout(() => reseatDecorNear(b.d, r1 + 3.5), 0); } }
@@ -5705,11 +5715,15 @@ function makeSvTent() {   // 星空帐篷: a navy tent dotted with stars, a lant
   g.userData.lit = null; return g;
 }
 function makeSvHourglass() {   // 潮汐沙漏: a wooden frame, two glass bulbs, blue sand
-  const g = new THREE.Group(), wood = SVM(0x9a6a4a), sand = SVM(0x7ab8e8);
-  g.add(RB(0.5, 0.06, 0.5, 0.03, wood, 0, 0.03, 0), RB(0.5, 0.06, 0.5, 0.03, wood, 0, 1.0, 0));
-  for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) g.add(cylY(wood, 0.025, 0.94, x, 0.52, z));
-  g.add(cylY(SVGLASS(0xdff2ff), 0.16, 0.42, 0, 0.27, 0, 0.03), cylY(SVGLASS(0xdff2ff), 0.03, 0.42, 0, 0.77, 0, 0.16));
-  g.add(cylY(sand, 0.14, 0.12, 0, 0.12, 0, 0.1), cylY(sand, 0.06, 0.1, 0, 0.64, 0, 0.11), cylY(sand, 0.008, 0.38, 0, 0.36, 0));
+  /* honey wood, round curved bulbs and bright sand, so the hourglass shape reads at a glance even small and at night — the old dark
+     frame with straight glass cones looked like an empty stand (Dot lava) */
+  const g = new THREE.Group(), wood = SVM(0xc8946a), sand = SVG(0x8fd0f4, 0x2a6a9a, 0.25), brass = SVM(0xe0b860);
+  g.add(RB(0.52, 0.07, 0.52, 0.035, wood, 0, 0.035, 0), RB(0.52, 0.07, 0.52, 0.035, wood, 0, 1.0, 0));
+  for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) { g.add(cylY(wood, 0.03, 0.94, x, 0.52, z)); g.add(svBall(wood, 0.045, x, 1.06, z)); }
+  const bulb = new THREE.LatheGeometry([[0.001, 0], [0.12, 0.03], [0.175, 0.14], [0.15, 0.3], [0.05, 0.42], [0.03, 0.46]].map(([x, y]) => new THREE.Vector2(x, y)), 20), glass = SVGLASS(0xe6f6ff);
+  const b1 = new THREE.Mesh(bulb, glass); b1.position.y = 0.07; const b2 = new THREE.Mesh(bulb, glass); b2.rotation.x = Math.PI; b2.position.y = 0.97; g.add(b1, b2);
+  g.add(cylY(brass, 0.04, 0.05, 0, 0.52, 0));   // a brass collar at the waist
+  g.add(cylY(sand, 0.15, 0.1, 0, 0.13, 0, 0.11), cylY(sand, 0.07, 0.09, 0, 0.66, 0, 0.12), cylY(sand, 0.01, 0.36, 0, 0.36, 0));
   return g;
 }
 function makeSvCoral() {   // 夜光珊瑚盆景: a round pot, branching coral that glows a little
@@ -6995,12 +7009,12 @@ const NODE_MAKERS = {
     const b = RB(0.22, 0.22, 0.22, 0.06, gel, 0.14, 0.58, -0.04); b.rotation.set(0.3, 0.9, -0.2); g.add(b);
     g.userData.anim = t => { b.position.y = 0.58 + Math.sin(t * 1.1) * 0.035; b.rotation.y = 0.9 + Math.sin(t * 0.6) * 0.2; }; },
   // 水冰 · water ice: a few angular chunks of blue ice broken out of the crust, a crust of snow on top
-  ice(g) {
-    const ice = softMat(0x8ed6ff, { emissive: 0x24506a, roughness: 0.15, flatShading: true }), ice2 = softMat(0xbfe9ff, { emissive: 0x2a5068, roughness: 0.2, flatShading: true }), snow = softMat(0xffffff, { roughness: 1 }); setPulse(g, ice);
-    const geo = new THREE.BoxGeometry(1, 1, 1);
-    for (const [x, y, z, sx, sy, sz, rx, ry, rz, m] of [[0, 0.2, 0, 0.36, 0.42, 0.32, 0.12, 0.4, -0.1, ice], [0.3, 0.1, 0.12, 0.24, 0.2, 0.22, -0.3, 0.9, 0.4, ice2], [-0.26, 0.09, -0.1, 0.22, 0.18, 0.2, 0.4, -0.3, 0.2, ice2], [0.05, 0.05, 0.3, 0.16, 0.12, 0.14, 0.2, 0.2, -0.5, ice]]) {
-      const c = mesh(geo, m, sx, sy, sz, x, y, z); c.rotation.set(rx, ry, rz); g.add(c); }
-    for (const [x, z, s] of [[-0.2, 0.26, 0.12], [0.34, -0.16, 0.1], [-0.36, 0.06, 0.08]]) g.add(mesh(HEAD_GEO_LO(), snow, s * 1.4, s * 0.45, s, x, 0.0, z));   /* a little snow drifted round its foot */ },
+  ice(g) {   /* a cluster of slim ice blades like the moon's own penitentes, a touch brighter and softly pulsing so you can tell it's ore —
+               the old saturated blue blocks looked like toy bricks dropped among the natural ice (Dot tour I-D02) */
+    const ice = softMat(0xb4e2f8, { emissive: 0x1d4a66, roughness: 0.25 }), snow = softMat(0xffffff, { roughness: 1 }); ice.vertexColors = true; setPulse(g, ice);
+    for (const [a, r, h, w, tx, tz] of [[0, 0, 0.78, 0.15, 0.05, -0.04], [0.9, 0.24, 0.52, 0.12, 0.16, 0.1], [2.3, 0.27, 0.6, 0.11, -0.1, 0.14], [3.6, 0.22, 0.42, 0.1, -0.15, -0.08], [5.0, 0.28, 0.48, 0.11, 0.12, -0.16]]) {
+      const b = mesh(CRYSTAL_GRAD, ice, w, h, w * 0.78, Math.cos(a) * r, -0.04, Math.sin(a) * r); b.rotation.set(tx, a * 1.7, tz); g.add(b); }
+    for (const [x, z, s] of [[-0.2, 0.26, 0.12], [0.34, -0.16, 0.1], [-0.36, 0.06, 0.08], [0.1, 0.3, 0.09]]) g.add(mesh(HEAD_GEO_LO(), snow, s * 1.5, s * 0.45, s, x, 0.0, z));   /* a little snow drifted round its foot */ },
 };
 // ---------- ore nodes: glowing deposits of each world's own material, mined by hand with the explorer's collector ----------
 const nodeG = new THREE.Group(); scene.add(nodeG); const nodes = [];
@@ -9842,14 +9856,14 @@ function setGhost(type) {
 let PLACE_CAM = null;   // the camera distance from before placing (restored afterwards)
 /* fences join up: dropped near the end of another fence panel, a new one snaps post-to-post, carrying on straight or turning a
    right-angle corner — whichever is nearer where you pointed (Dot: fences never lined up) */
-const FENCES = { fence: 1, cfence: 1, ifence: 1 }, FENCE_HW = 0.75; let SNAPY = null;
+const FENCES = { fence: 0.75, cfence: 0.7, ifence: 0.7 }; let SNAPY = null;   // half a panel's width, post to post
 function fenceSnap(type, d, mover) {
   if (!FENCES[type] || state.under) return null; let best = null, bd = 1.1;
   for (const b of built) { if (!FENCES[b.type] || b === mover || b.pl !== PL.id || !b.obj || surfDist(b.d, d) > 2.6) continue;
     b.obj.updateMatrixWorld(true); const o = b.obj.localToWorld(new V3()), ax = b.obj.localToWorld(new V3(1, 0, 0)).sub(o), up = b.d.clone().normalize(); ax.addScaledVector(up, -ax.dot(up)).normalize();
     const perp = new V3().crossVectors(up, ax).normalize();
-    for (const sE of [-1, 1]) { const E = o.clone().addScaledVector(ax, sE * FENCE_HW);
-      for (const a of [ax, perp]) for (const sg of [-1, 1]) { const C = E.clone().addScaledVector(a, sg * FENCE_HW), Cd = C.clone().normalize();
+    for (const sE of [-1, 1]) { const E = o.clone().addScaledVector(ax, sE * FENCES[b.type]);
+      for (const a of [ax, perp]) for (const sg of [-1, 1]) { const C = E.clone().addScaledVector(a, sg * FENCES[type]), Cd = C.clone().normalize();
         if (surfDist(Cd, b.d) < 0.5) continue;   // that would sit on top of the old panel
         const dd = surfDist(Cd, d); if (dd < bd) { bd = dd; best = { d: Cd, a: a.clone() }; } } } }
   if (!best) return null;
@@ -9881,10 +9895,20 @@ function placeUI() {   // the bar under the ghost: why it can't go here, or ✓ 
   const st = placeState() || {}, nm = B[ghostType].icon + ' ' + B[ghostType].name, key = (st.ok ? 1 : 0) + '|' + (st.msg || '') + '|' + ghostType + '|' + EDIT.moving;
   bar.style.display = 'block'; if (bar.dataset.k === key) return; bar.dataset.k = key;
   bar.className = st.ok ? 'ok' : 'no';
-  bar.innerHTML = `<div class="pbT">${st.ok ? `${nm} · ${EDIT.moving ? '可以搬到这里' : '可以放在这里'}` : `⚠️ ${st.msg || '这里放不下'}`}</div><div class="pbH">${st.ok ? '换个地方：点一下地面，或按住它拖过去' : '点一下别的空地试试，绿色就能放'}</div><div class="pbR"><button class="pbNo">✕ 取消</button><button class="pbYes"${st.ok ? '' : ' disabled'}>✓ ${EDIT.moving ? '搬到这里' : '放下'}</button></div>`;
+  bar.innerHTML = `<div class="pbT">${st.ok ? `${nm} · ${EDIT.moving ? '可以搬到这里' : '可以放在这里'}` : `⚠️ ${st.msg || '这里放不下'}`}</div><div class="pbH">${st.ok ? '换个地方：点一下地面，或按住它拖过去' : '点一下别的空地试试，绿色就能放'}</div><div class="pbR"><button class="pbNo">✕ 取消</button>${st.ok ? '' : '<button class="pbNear">📍 挪到最近能放的地方</button>'}<button class="pbYes"${st.ok ? '' : ' disabled'}>✓ ${EDIT.moving ? '搬到这里' : '放下'}</button></div>`;
   bar.querySelector('.pbNo').onclick = e => { e.stopPropagation(); cancelPlace(); };
   bar.querySelector('.pbYes').onclick = e => { e.stopPropagation(); confirmPlace(); };
+  const nb = bar.querySelector('.pbNear'); if (nb) nb.onclick = e => { e.stopPropagation(); const d = nearestOK(ghostType, PEND, EDIT.moving ? EDIT.b : null); if (d) { setPend(d); sfx('tap'); placeUI(); } else toast('附近没有能放的地方，换一片空地试试', 2000); };
 }
+/* the closest spot to where you pointed that this building really fits — rings outward from your tap, so a 'too steep' or
+   'too close' doesn't leave you poking the ground one point at a time (Dot lava L-D02) */
+function nearestOK(type, d0, mover) { if (!type || !B[type] || !d0) return null; const [u, w] = basis(d0);
+  for (let r = 0.25; r <= 6; r += 0.25) { const n = Math.max(8, Math.round(r * 10)); let best = null, bd = 1e9;
+    for (let i = 0; i < n; i++) { const d = offsetDir(d0, u, w, r, i / n * Math.PI * 2);
+      if (built.some(b => b !== mover && b.pl === PL.id && surfDist(b.d, d) < 0.35)) continue; const c = checkSite(type, d, mover); if (!c.ok) continue;
+      const pd = P.pos ? surfDist(d, P.pos) : 0; if (pd < bd) { bd = pd; best = d; } }   // of the spots on this ring, the one nearer you
+    if (best) return best; }
+  return null; }
 function confirmPlace() {
   if (!PEND) return; const d = PEND, st = placeState(); if (!st || !st.ok) { if (st) toast('⚠️ ' + st.msg); return; }
   const sy = SNAPY; SNAPY = null;
@@ -9914,7 +9938,7 @@ function updateGhost() {
   else { p = pick(hoverXY.x, hoverXY.y); if (!p || p.b) { ghost.visible = false; return; } }
   const ok = PEND ? !!(placeState() || {}).ok : !p.water && checkSite(ghostType, p.d, EDIT.moving ? EDIT.b : null).ok;
   ghostMat.color.set(ok ? 0x62e67c : 0xff5a5a);   /* green with 10% black: plain green vanished on the origin world's grass (user) */
-  ghost.position.copy(p.d).multiplyScalar(R + Math.max(0, elevation(p.d)) + 0.1); ghost.quaternion.setFromUnitVectors(Y, p.d); ghost.rotateY(SNAPY != null ? SNAPY : EDIT.moving ? EDIT.b.yaw : EDIT.yaw);
+  ghost.position.copy(p.d).multiplyScalar(R + Math.max(0, elevation(p.d)) + (B[ghostType] && B[ghostType].deco ? 0.02 : 0.1));   /* small things sit on the ground in preview too, not hovering over their shadow (Dot: the bench ghost looked afloat) */ ghost.quaternion.setFromUnitVectors(Y, p.d); ghost.rotateY(SNAPY != null ? SNAPY : EDIT.moving ? EDIT.b.yaw : EDIT.yaw);
   ghost.visible = true;
 }
 function hover(x, y) { hoverXY = { x, y }; }
@@ -9982,7 +10006,7 @@ const strokeR = s => s.e ? ERASE_R : (s.w || PATH_R);
 const pathCtxs = PATH_CVS.map(c => c.getContext('2d')), pathDirty = new Set();
 const pathBrush = (() => { const g = pathCtxs[0].createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); return g; })();
 const pathOK = () => !state.under && !state.galaxy;
-const pathTool = () => state.tool === 'path' && pathOK();
+const pathTool = () => state.tool === 'path' && pathOK() && state.mode === 'walk';   /* over the globe a drag always turns the planet: a swipe meant to spin it used to paint a road across town (Dot L-D04) */
 const PATH_FACES = [[0, 1, 'zy'], [0, -1, 'zy'], [1, 1, 'xz'], [1, -1, 'xz'], [2, 1, 'xy'], [2, -1, 'xy']];
 const _sA = new V3(), _sB = new V3();
 function pathStamp(d, r, erase) {
@@ -10099,7 +10123,7 @@ function pathUndo() {   // only the strokes drawn since you opened 小路 this t
   const L = PATHS[PL.id]; if (!L || !L.length || !PATHT.sess) { toast('这次画的都撤销完了'); return; }
   L.pop(); PATHT.sess--; pathSave(); pathRasterAll(); sfx('tap'); renderBuild();
 }
-function pathTick() { if (PATHT.dirty && performance.now() - PATHT.lastUp > 50) { PATHT.dirty = false; PATHT.lastUp = performance.now(); pathUpload(); } }
+function pathTick() { pathEdges(); if (PATHT.dirty && performance.now() - PATHT.lastUp > 50) { PATHT.dirty = false; PATHT.lastUp = performance.now(); pathUpload(); } }
 
 // ---------- build-mode sticks: always on screen while building; left moves, right turns the view ----------
 const BJ = { L: { x: 0, y: 0, id: null }, R: { x: 0, y: 0, id: null } };
@@ -10155,6 +10179,20 @@ function viewDrag(dx, dy) {
 }
 var pathsReady = true;
 pathsForPlanet(); pathClearTrees(); buildNodes();   // deposits are placed again now that the paths are known (they keep off them)
+
+/* while the path brush is out, every building shows the outline its path stops at — a soft rope on the ground —
+   so you see before you paint where a road will break off (Dot lava L-D01: the market's edge split a road in two) */
+const PATH_EDGE = { on: false, list: [] }, _peMat = new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: 0.75, depthWrite: false });
+function pathEdges() {
+  const want = state.tool === 'path' && !state.under && state.mode === 'walk';
+  if (want === PATH_EDGE.on && (!want || PATH_EDGE.n === built.length)) return;
+  for (const m of PATH_EDGE.list) if (m.parent) m.parent.remove(m); PATH_EDGE.list = []; PATH_EDGE.on = want; PATH_EDGE.n = built.length; if (!want) return;
+  for (const b of built) { if (b.pl !== PL.id || !b.obj) continue; const g = new THREE.Group(); g.userData.noTint = true;
+    if (b.box) { const [x0, x1, z0, z1] = b.box, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0 + 0.1, d = z1 - z0 + 0.1, t = 0.06;
+      for (const [x, z, sx, sz] of [[cx, z0 - 0.05, w, t], [cx, z1 + 0.05, w, t], [x0 - 0.05, cz, t, d], [x1 + 0.05, cz, t, d]]) { const m = new THREE.Mesh(G.box, _peMat); m.scale.set(sx, 0.03, sz); m.position.set(x, 0.07, z); m.renderOrder = 4; g.add(m); } }
+    else { const r = b.fp * 0.92 / (b.obj.scale.x || 1), m = new THREE.Mesh(new THREE.RingGeometry(r - 0.04, r + 0.03, 40), _peMat); m.rotation.x = -Math.PI / 2; m.position.y = 0.07; m.renderOrder = 4; g.add(m); }
+    b.obj.add(g); PATH_EDGE.list.push(g); }
+}
 // ---------- UI ----------
 let toastTimer = 0;
 function toast(msg, ms) { const el = $('toast'); el.textContent = msg; el.style.opacity = 1; el.onclick = null; el.classList.remove('tap'); clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.opacity = 0; el.onclick = null; el.classList.remove('tap'); }, ms || 2600); }
@@ -10200,9 +10238,10 @@ function renderBuild() { recalcCosts(); recalcCosts();
     const n = document.createElement('div'); n.className = 'rmNote'; n.innerHTML = '<b>点一栋建筑把它拆掉</b><span>会返还一半材料 · 点 ‹ 回去继续建造</span>'; tbS.appendChild(n); requestAnimationFrame(tbHints); return; }
   if (buildMenu === 'path') {   // the path tools: brush, rubber, undo
     const b1 = btn('🟫', '画小路', PATHT.erase ? '' : 'sel', () => { PATHT.erase = false; selectTool('path'); renderBuild(); });
+    if (!PATHT.erase) {   /* right after the brush, clear of the scroll arrow at the bar's end (Dot O-D06) */
+      const wi = PATH_WS.findIndex(w => w[1] === PATHT.w); btn(PATH_WS[wi][2], '路宽·' + PATH_WS[wi][0], '', () => { PATHT.w = PATH_WS[(wi + 1) % PATH_WS.length][1]; try { localStorage.setItem('xj-pathw', PATHT.w); } catch (e) {} sfx('tap'); toast('🛤️ 路宽：' + PATH_WS[(wi + 1) % PATH_WS.length][0], 900); renderBuild(); }); }   /* 窄 / 中 / 宽 (Dot: a single path width made every lane look the same) */
     const b2 = btn('🧽', '橡皮擦', PATHT.erase ? 'sel' : '', () => { PATHT.erase = true; selectTool('path'); renderBuild(); });
     btn('↩️', '撤销', PATHT.sess ? '' : 'off', () => pathUndo());
-    if (!PATHT.erase) { const wi = PATH_WS.findIndex(w => w[1] === PATHT.w); btn(PATH_WS[wi][2], '路宽·' + PATH_WS[wi][0], '', () => { PATHT.w = PATH_WS[(wi + 1) % PATH_WS.length][1]; try { localStorage.setItem('xj-pathw', PATHT.w); } catch (e) {} sfx('tap'); toast('🛤️ 路宽：' + PATH_WS[(wi + 1) % PATH_WS.length][0], 900); renderBuild(); }); }   /* 窄 / 中 / 宽 (Dot: a single path width made every lane look the same) */
     requestAnimationFrame(tbHints); return; }
   if (buildMenu === 'cats') {
     for (const [c, i, n] of CATS) if (c !== 'tool' && Object.keys(B).some(k => B[k].cat === c && avail(k))) btn(i, { souv: '纪念' }[c] || n, '', () => { buildMenu = c; renderBuild(); });   /* short labels: all categories fit in one row */
@@ -10338,6 +10377,7 @@ function fitOrbit() { const hf = Math.atan(Math.tan(30 * Math.PI / 180) * camera
 function toggleMode() {
   if (RING.on) { ringExit(); return; }   // on the rings this button takes you back down to the cloud tops
   if (state.mode === 'walk') {
+    if (state.tool === 'path') toast('🌍 全球视角里拖动是转星球；回到「地面」再画路', 2400);
     state.mode = 'build';
     cam.orbitDir.copy(P.pos).sub(P.camF.clone().multiplyScalar(0.5)).normalize(); cam.orbitUp.copy(P.camF);
     cam.orbitUp.sub(cam.orbitDir.clone().multiplyScalar(cam.orbitUp.dot(cam.orbitDir))).normalize();
@@ -11403,6 +11443,11 @@ function tapCritter(x, y) {
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObjects(list.map(c => c.g), true)[0];
   let c = null; if (hit) { const o = hit.object; c = list.find(c => { let p = o; while (p) { if (p === c.g) return true; p = p.parent; } return false; }); }
+  /* a building you tapped right on (the hot-spring door, the café, a bench) beats someone just standing near it: Dot kept getting the snail's card at the spring door (L-D03).
+     Only a tap squarely on the person — and in front of the building — still picks them. */
+  const pb = (typeof pick === 'function') ? (() => { const r = pick(x, y); return r && r.b && ACT_OF[r.b.type] ? r.b : null; })() : null;
+  if (pb && c) { const bh = (ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), ray.setFromCamera(ndc, camera), ray.intersectObject(pb.obj, true)[0]); if (!bh || !hit || bh.distance < hit.distance + 0.3) c = null; }
+  if (pb && !c) return false;   // the building takes the tap
   if (!c) {   /* small or moving folk (the lava snail, Dot tour L-B02): a tap close to them on screen counts too */
     let bd = 1e9; const v = new V3();
     for (const k of list) { k.g.getWorldPosition(v); const dc = v.distanceTo(camera.position); if (dc > 40) continue; v.project(camera); if (v.z > 1) continue;
@@ -13951,6 +13996,7 @@ WADE.rings[0].onBeforeRender = () => {
 // ---------- 👤 look studio: you on a tiny planet floating among the stars ----------
 const ST = { scene: null, yaw: 0, yawV: 0 };
 const _pSl = new V3();
+const NEAR_L = new THREE.PointLight(0xffe2c4, 0, 5.5, 2);
 function buildStudio() {
   const sc = new THREE.Scene(); sc.background = null;
   const cam = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 400);
@@ -14178,6 +14224,11 @@ function frame(now) {
   const nightK = 1 - day * (1 - state.modeT) - state.modeT * 0.5;
   hemi.color.copy(HEMI_SKY_DAY).lerp(HEMI_SKY_NIGHT, clamp(nightK, 0, 1)); hemi.groundColor.copy(HEMI_GND_DAY).lerp(HEMI_GND_NIGHT, clamp(nightK, 0, 1));
   hemi.intensity = PL.hemiInt - 0.1 * clamp(nightK, 0, 1);
+  /* a small warm glow that walks with you after dark: the bench, the spring's rim and the wind chime beside you show their shape,
+     and you can find yourself on the sofa — the rest of the night stays dark (Dot lava L-V01). Always in the scene, so no shader rebuilds. */
+  if (!NEAR_L.parent) scene.add(NEAR_L);
+  { const k = state.under || state.mode !== 'walk' ? 0 : clamp((nightK - 0.35) / 0.5, 0, 1); NEAR_L.intensity = k * 0.7; NEAR_L.visible = true;
+    NEAR_L.position.copy(P.pos).multiplyScalar(P.surf + 1.6).sub(P.camF.clone().multiplyScalar(0.9)); }
   CHAR_U.value = state.under ? 0 : clamp(nightK, 0, 1) * (PL.id === 'blue' ? 0.26 : 0.2);   /* dark boots and trousers get a small lift too, so feet don't merge into dark ground (Dot tour B-V04) */   // people's moonlit fill (08, #32)
   starMat.opacity = Math.max(1 - day, spF, PL.starMin) * 0.95;
   sunGlow.material.opacity = 0.6 + day * 0.4;
