@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.72</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.73</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -3862,6 +3862,8 @@ const SNAIL_SHELL_GEO = (() => surfGeo(64, 12, (u, v) => {   // a log spiral of 
   return [Math.sin(ph) * r * 1.05, cy + nY * Math.cos(ph) * r, cz + nZ * Math.cos(ph) * r, 0.86 + 0.14 * Math.cos(ph)]; }))();
 SNAIL_SHELL_GEO.computeVertexNormals();
 let SNAIL_SH = null;
+function snailShTex() { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);   // solid in the middle, a soft edge
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv); }
 function makeSnail() {
   const g = new THREE.Group(), pal = [[0xffb0cc, 0xff7aa8], [0xffc8a0, 0xff9a6a], [0xe0b8ff, 0xb98aff]][rng() * 3 | 0], body = softMat(pal[0], { emissive: new THREE.Color(pal[0]).multiplyScalar(0.18) });
   const shellM = glowMat(pal[1], 0.32); shellM.vertexColors = true;
@@ -3878,9 +3880,9 @@ function makeSnail() {
   g.userData.anim = (t, mv) => { const k = mv ? Math.sin(t * 3) : 0; bd.children[0].scale.z = 0.5 * (1 + k * 0.07); head.position.z = 0.42 + k * 0.03; head.rotation.x = Math.sin(t * 0.9) * 0.08; };
   /* a soft dark contact shadow right under the foot: the sun's shadow falls off to one side, and with the glowing foot on top
      the snail looked as if it hovered (user) */
-  { if (!SNAIL_SH) SNAIL_SH = new THREE.MeshBasicMaterial({ color: 0x1e1430, map: poolTex(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), SNAIL_SH); sh.rotation.x = -Math.PI / 2; sh.scale.set(0.5, 0.95, 1); sh.position.set(0, 0.005, 0.04); sh.userData.contactShade = true; sh.castShadow = false; sh.renderOrder = 1; bd.add(sh); }
-  g.traverse(o => { if (o.isMesh) o.castShadow = false; });   /* its long sun shadow, thrown off to one side by the low lava sun, read as a gap under it: the contact shadow stands in */
+  { if (!SNAIL_SH) SNAIL_SH = new THREE.MeshBasicMaterial({ color: 0x1a1028, map: snailShTex(), transparent: true, opacity: 0.72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), SNAIL_SH); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.5, 2.05, 1); sh.position.set(0, 0.02, 0.0); g.userData.cshade = sh;   /* lifted each frame by however far the snail settles into a slope (11-shared-places), so it never hides under the ground */ sh.userData.contactShade = true; sh.castShadow = false; sh.renderOrder = 1; bd.add(sh); }
+  /* (keeps its sun shadow too: without it the snail looked shadowless — user) */
   g.scale.setScalar(1.25 * 0.45); return g;   // knee-to-hip high next to a person (it used to stand taller than them)
 }
 
@@ -6937,6 +6939,7 @@ function updateCritters(dt) {
       _xr.crossVectors(c.d, c.f); const er = elevation(_slV.copy(c.d).addScaledVector(_xr, a).normalize()), el = elevation(_slV.copy(c.d).addScaledVector(_xr, -a).normalize());
       sl = Math.max(-0.3, Math.min(0.3, (ef - eb) / 0.9 * 0.7)); sk = Math.min(0.12, Math.abs(er - el) * 0.35 + Math.abs((ef - eb) / 0.9) * 0.08); }
     c.g.position.copy(c.d).multiplyScalar(R + h - sk);
+    if (c.g.userData.cshade) c.g.userData.cshade.position.y = (sk + 0.015) / (c.g.scale.y || 1);   // the snail's contact shadow stays on top of the ground
     _slF.copy(c.f).addScaledVector(c.d, sl).normalize(); _slU.copy(c.d).addScaledVector(c.f, -sl).normalize();
     _xr.crossVectors(_slU, _slF); _m4.makeBasis(_xr, _slU, _slF); c.g.quaternion.setFromRotationMatrix(_m4);
     c.g.userData.anim && c.g.userData.anim(t + c.t0, c.mv && c.moved !== false, c);   // no walking on the spot
