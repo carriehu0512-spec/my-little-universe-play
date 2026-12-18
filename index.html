@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.70</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.71</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -7009,12 +7009,12 @@ const NODE_MAKERS = {
     const b = RB(0.22, 0.22, 0.22, 0.06, gel, 0.14, 0.58, -0.04); b.rotation.set(0.3, 0.9, -0.2); g.add(b);
     g.userData.anim = t => { b.position.y = 0.58 + Math.sin(t * 1.1) * 0.035; b.rotation.y = 0.9 + Math.sin(t * 0.6) * 0.2; }; },
   // 水冰 · water ice: a few angular chunks of blue ice broken out of the crust, a crust of snow on top
-  ice(g) {   /* a cluster of slim ice blades like the moon's own penitentes, a touch brighter and softly pulsing so you can tell it's ore —
-               the old saturated blue blocks looked like toy bricks dropped among the natural ice (Dot tour I-D02) */
-    const ice = softMat(0xb4e2f8, { emissive: 0x1d4a66, roughness: 0.25 }), snow = softMat(0xffffff, { roughness: 1 }); ice.vertexColors = true; setPulse(g, ice);
-    for (const [a, r, h, w, tx, tz] of [[0, 0, 0.78, 0.15, 0.05, -0.04], [0.9, 0.24, 0.52, 0.12, 0.16, 0.1], [2.3, 0.27, 0.6, 0.11, -0.1, 0.14], [3.6, 0.22, 0.42, 0.1, -0.15, -0.08], [5.0, 0.28, 0.48, 0.11, 0.12, -0.16]]) {
-      const b = mesh(CRYSTAL_GRAD, ice, w, h, w * 0.78, Math.cos(a) * r, -0.04, Math.sin(a) * r); b.rotation.set(tx, a * 1.7, tz); g.add(b); }
-    for (const [x, z, s] of [[-0.2, 0.26, 0.12], [0.34, -0.16, 0.1], [-0.36, 0.06, 0.08], [0.1, 0.3, 0.09]]) g.add(mesh(HEAD_GEO_LO(), snow, s * 1.5, s * 0.45, s, x, 0.0, z));   /* a little snow drifted round its foot */ },
+  ice(g) {
+    const ice = softMat(0x8ed6ff, { emissive: 0x24506a, roughness: 0.15, flatShading: true }), ice2 = softMat(0xbfe9ff, { emissive: 0x2a5068, roughness: 0.2, flatShading: true }), snow = softMat(0xffffff, { roughness: 1 }); setPulse(g, ice);
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    for (const [x, y, z, sx, sy, sz, rx, ry, rz, m] of [[0, 0.2, 0, 0.36, 0.42, 0.32, 0.12, 0.4, -0.1, ice], [0.3, 0.1, 0.12, 0.24, 0.2, 0.22, -0.3, 0.9, 0.4, ice2], [-0.26, 0.09, -0.1, 0.22, 0.18, 0.2, 0.4, -0.3, 0.2, ice2], [0.05, 0.05, 0.3, 0.16, 0.12, 0.14, 0.2, 0.2, -0.5, ice]]) {
+      const c = mesh(geo, m, sx, sy, sz, x, y, z); c.rotation.set(rx, ry, rz); g.add(c); }
+    for (const [x, z, s] of [[-0.2, 0.26, 0.12], [0.34, -0.16, 0.1], [-0.36, 0.06, 0.08]]) g.add(mesh(HEAD_GEO_LO(), snow, s * 1.4, s * 0.45, s, x, 0.0, z));   /* a little snow drifted round its foot */ },
 };
 // ---------- ore nodes: glowing deposits of each world's own material, mined by hand with the explorer's collector ----------
 const nodeG = new THREE.Group(); scene.add(nodeG); const nodes = [];
