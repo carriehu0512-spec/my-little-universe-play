@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.71</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.72</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -3861,6 +3861,7 @@ const SNAIL_SHELL_GEO = (() => surfGeo(64, 12, (u, v) => {   // a log spiral of 
   const nY = Math.sin(a), nZ = Math.cos(a), ph = v * 6.283;
   return [Math.sin(ph) * r * 1.05, cy + nY * Math.cos(ph) * r, cz + nZ * Math.cos(ph) * r, 0.86 + 0.14 * Math.cos(ph)]; }))();
 SNAIL_SHELL_GEO.computeVertexNormals();
+let SNAIL_SH = null;
 function makeSnail() {
   const g = new THREE.Group(), pal = [[0xffb0cc, 0xff7aa8], [0xffc8a0, 0xff9a6a], [0xe0b8ff, 0xb98aff]][rng() * 3 | 0], body = softMat(pal[0], { emissive: new THREE.Color(pal[0]).multiplyScalar(0.18) });
   const shellM = glowMat(pal[1], 0.32); shellM.vertexColors = true;
@@ -3875,6 +3876,11 @@ function makeSnail() {
   const shell = new THREE.Mesh(SNAIL_SHELL_GEO, shellM); shell.scale.setScalar(0.72); shell.position.set(0, 0.36, -0.12); shell.rotation.x = Math.PI / 2 + 0.25; bd.add(shell);   // the open end tucks down into the body
   const cm = glowMat(0xfff0f8, 0.5); for (const [x, y, z, h] of [[0.04, 0.6, -0.14, 0.15], [-0.05, 0.56, -0.06, 0.1]]) { const c = mesh(CRYSTAL_GEO, cm, 0.05, h, 0.05, x, y, z); c.rotation.z = x * 4; bd.add(c); }
   g.userData.anim = (t, mv) => { const k = mv ? Math.sin(t * 3) : 0; bd.children[0].scale.z = 0.5 * (1 + k * 0.07); head.position.z = 0.42 + k * 0.03; head.rotation.x = Math.sin(t * 0.9) * 0.08; };
+  /* a soft dark contact shadow right under the foot: the sun's shadow falls off to one side, and with the glowing foot on top
+     the snail looked as if it hovered (user) */
+  { if (!SNAIL_SH) SNAIL_SH = new THREE.MeshBasicMaterial({ color: 0x1e1430, map: poolTex(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), SNAIL_SH); sh.rotation.x = -Math.PI / 2; sh.scale.set(0.5, 0.95, 1); sh.position.set(0, 0.005, 0.04); sh.userData.contactShade = true; sh.castShadow = false; sh.renderOrder = 1; bd.add(sh); }
+  g.traverse(o => { if (o.isMesh) o.castShadow = false; });   /* its long sun shadow, thrown off to one side by the low lava sun, read as a gap under it: the contact shadow stands in */
   g.scale.setScalar(1.25 * 0.45); return g;   // knee-to-hip high next to a person (it used to stand taller than them)
 }
 
@@ -6830,11 +6836,11 @@ makeOddRock = dexTag(makeOddRock, 'oddrock'); makeBasalt = dexTag(makeBasalt, 'b
 if (EV.opalspire) { const base = makeIceSpire, pal = [0xfff4fb, 0xe8f0ff, 0xf8eaff]; let n = 0;
   makeIceSpire = () => { const g = base(); if (n++ % 5) return g; g.traverse(o => { if (o.isMesh && o.material && o.material.color && !o.material.isMeshBasicMaterial) { o.material = o.material.clone(); o.material.color.set(pal[(Math.random() * 3) | 0]); o.material.emissive = new THREE.Color([0xffc8e8, 0xb8e0ff, 0xd8c0ff][(Math.random() * 3) | 0]).multiplyScalar(0.35); } });
     g.scale.multiplyScalar(1.5); g.userData.dex = 'opalspire'; return g; }; }
-function gild(g, white) { g.traverse(o => { if (o.isMesh && o.material && o.material.color) { o.material = o.material.clone(); if (o.material.isMeshBasicMaterial) o.material.color.set(0xffd84a); else { o.material.color.lerp(new THREE.Color(white ? 0xffffff : 0xffcf4a), white ? 0.75 : 0.8); if (o.material.emissive) o.material.emissive.copy(o.material.color).multiplyScalar(0.25); } } }); return g; }
+function gild(g, white) { g.traverse(o => { if (o.isMesh && o.material && o.material.color && !o.userData.contactShade) { o.material = o.material.clone(); if (o.material.isMeshBasicMaterial) o.material.color.set(0xffd84a); else { o.material.color.lerp(new THREE.Color(white ? 0xffffff : 0xffcf4a), white ? 0.75 : 0.8); if (o.material.emissive) o.material.emissive.copy(o.material.color).multiplyScalar(0.25); } } }); return g; }
 // recolour a model: soft parts lean toward `body`, glowing parts take `glow`; shading is kept so it still looks like the same creature
 function tint(g, body, amt, glow, scale) {
   const B = new THREE.Color(body);
-  g.traverse(o => { if (!o.isMesh || !o.material || !o.material.color || o.userData.keepCol) return; const c0 = o.material.color; if (c0.r + c0.g + c0.b < 0.75 || (c0.r > 0.95 && c0.g < 0.7 && c0.b > 0.6)) return;   // keep eyes and blush
+  g.traverse(o => { if (!o.isMesh || !o.material || !o.material.color || o.userData.keepCol || o.userData.contactShade) return; const c0 = o.material.color; if (c0.r + c0.g + c0.b < 0.75 || (c0.r > 0.95 && c0.g < 0.7 && c0.b > 0.6)) return;   // keep eyes and blush
     o.material = o.material.clone();
     if (o.material.isMeshBasicMaterial) { if (glow != null) o.material.color.set(glow); }
     else { o.material.color.lerp(B, amt); if (o.material.emissive && o.material.emissive.getHex()) o.material.emissive.copy(o.material.color).multiplyScalar(0.3); } });
