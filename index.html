@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.73</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.74</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -911,6 +911,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+const GLB_DATA = {};
 (function () {
 'use strict';
 // ?phone (or ?phone=390x844): show the game inside a phone-sized frame whatever the window size, for testing the phone layout on a computer.
@@ -3145,6 +3146,50 @@ function installVariants() {
     Object.defineProperty(b, 'desc', { get: () => { const v = vOf(k); return v && v.about ? v.about : b.baseDesc; }, set: v => { b.baseDesc = v; }, configurable: true });
     Object.defineProperty(b, 'make', { get: () => { const v = vOf(k); return v && v.make ? (() => { ANIM_SINK = BLD_ANIM; const n0 = BLD_ANIM.length; try { const o = bakeGroup(dressFoundation(v.make())); o.userData.native = true; for (let i = n0; i < BLD_ANIM.length; i++) BLD_ANIM[i].owner = o; return o; } finally { ANIM_SINK = null; } }) : hereArea() === 'origin' ? (() => { SOFT_ON = true; try { return b.baseMake(); } finally { SOFT_ON = false; } }) : b.baseMake; }, set: v => { b.baseMake = v; }, configurable: true }); }
 }
+// ===== Blender models (glTF binary) =====
+/* A small reader for the .glb files made in Blender (tools/blender/*.py) and packed into the page by build.py as GLB_DATA.
+   It handles what our models use — nodes with position/rotation/scale, meshes with normals (and colours/uvs if present),
+   named materials — so the game needs no extra library and works offline. Each mesh remembers its material's name in
+   userData.mat; the maker that uses the model swaps in the game's own materials by that name. */
+const GLB_CACHE = {};
+function glbScene(name) {
+  if (GLB_CACHE[name] !== undefined) return GLB_CACHE[name];
+  const b64 = GLB_DATA[name]; if (!b64) return GLB_CACHE[name] = null;
+  try {
+    const raw = atob(b64), bin = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+    const dv = new DataView(bin.buffer); if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a glb');
+    let off = 12, json = null, buf = null;
+    while (off < bin.length) { const len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true), body = bin.subarray(off + 8, off + 8 + len);
+      if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(body)); else if (type === 0x004E4942) buf = body; off += 8 + len; }
+    const N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, CT = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+    const acc = i => { const a = json.accessors[i], bv = json.bufferViews[a.bufferView], n = N[a.type], C = CT[a.componentType], es = C.BYTES_PER_ELEMENT,
+        st = bv.byteStride || n * es, start = (bv.byteOffset || 0) + (a.byteOffset || 0), out = new C(a.count * n), src = new DataView(buf.buffer, buf.byteOffset + start);
+      const rd = { 1: o => src.getInt8(o), 2: o => (C === Uint16Array ? src.getUint16(o, true) : src.getInt16(o, true)), 4: o => (C === Float32Array ? src.getFloat32(o, true) : src.getUint32(o, true)) }[es],
+        rdu = C === Uint8Array ? (o => src.getUint8(o)) : rd;
+      for (let k = 0; k < a.count; k++) for (let c = 0; c < n; c++) out[k * n + c] = rdu(k * st + c * es);
+      if (a.normalized && C !== Float32Array) { const m = C === Uint8Array ? 255 : C === Uint16Array ? 65535 : 32767, f = new Float32Array(out.length); for (let k = 0; k < out.length; k++) f[k] = out[k] / m; return { arr: f, n }; }
+      return { arr: out, n }; };
+    const mats = (json.materials || []).map(m => { const f = (m.pbrMetallicRoughness || {}).baseColorFactor || [1, 1, 1, 1], c = new THREE.Color(f[0], f[1], f[2]);
+      if (c.convertLinearToSRGB) c.convertLinearToSRGB(); const mm = softMat(c.getHex()); mm.name = m.name || ''; return mm; });
+    const meshes = (json.meshes || []).map(me => me.primitives.map(pr => { const g = new THREE.BufferGeometry(), at = pr.attributes;
+      const put = (k, nm) => { if (at[k] === undefined) return; const a = acc(at[k]); g.setAttribute(nm, new THREE.BufferAttribute(a.arr instanceof Float32Array ? a.arr : Float32Array.from(a.arr), a.n)); };
+      put('POSITION', 'position'); put('NORMAL', 'normal'); put('TEXCOORD_0', 'uv'); put('COLOR_0', 'color');
+      if (pr.indices !== undefined) g.setIndex(new THREE.BufferAttribute(acc(pr.indices).arr, 1)); if (at.NORMAL === undefined) g.computeVertexNormals();
+      g.computeBoundingSphere(); return { g, m: pr.material }; }));
+    const node = i => { const nd = json.nodes[i], prims = nd.mesh !== undefined ? meshes[nd.mesh] : null; let o;
+      if (prims && prims.length === 1 && !nd.children) o = glbMesh(prims[0], mats); else { o = new THREE.Group(); if (prims) for (const p of prims) o.add(glbMesh(p, mats)); }
+      o.name = nd.name || ''; if (nd.matrix) new THREE.Matrix4().fromArray(nd.matrix).decompose(o.position, o.quaternion, o.scale);
+      if (nd.translation) o.position.fromArray(nd.translation); if (nd.rotation) o.quaternion.fromArray(nd.rotation); if (nd.scale) o.scale.fromArray(nd.scale);
+      for (const c of nd.children || []) o.add(node(c)); return o; };
+    const root = new THREE.Group(), sc = json.scenes[json.scene || 0]; for (const i of sc.nodes) root.add(node(i));
+    return GLB_CACHE[name] = root;
+  } catch (e) { console.warn('glb ' + name + ':', e.message); return GLB_CACHE[name] = null; }
+}
+function glbMesh(p, mats) { const mm = p.m !== undefined ? mats[p.m] : softMat(0xcccccc), o = new THREE.Mesh(p.g, mm); o.userData.mat = mm.name; o.castShadow = o.receiveShadow = true; return o; }
+/* a fresh copy (shared geometry) with each mesh's material chosen by its Blender material name; names not in the map keep the file's colour */
+function glbModel(name, matByName) { const s = glbScene(name); if (!s) return null; const g = s.clone(true);
+  g.traverse(o => { if (o.isMesh && matByName && matByName[o.userData.mat]) o.material = matByName[o.userData.mat]; }); return g; }
+const glbFind = (g, name) => { let r = null; g.traverse(o => { if (!r && o.name === name) r = o; }); return r; };
 // ---------- world state ----------
 const state = { galaxy: false, under: false, mat: { wood: 120, quartz: 100, food: 60 }, energy: 60, cap: 100, mode: 'walk', modeT: 0, tool: null, time: 0, ratio: 1 };
 const built = [];
@@ -3867,6 +3912,17 @@ function snailShTex() { const cv = document.createElement('canvas'); cv.width = 
 function makeSnail() {
   const g = new THREE.Group(), pal = [[0xffb0cc, 0xff7aa8], [0xffc8a0, 0xff9a6a], [0xe0b8ff, 0xb98aff]][rng() * 3 | 0], body = softMat(pal[0], { emissive: new THREE.Color(pal[0]).multiplyScalar(0.18) });
   const shellM = glowMat(pal[1], 0.32); shellM.vertexColors = true;
+  /* modelled in Blender (tools/blender/snail.py → assets/models/snail.glb): one soft fused body, a real spiral shell with a pale band.
+     Same size, colours, glow and contact shadow as the hand-built one below, which stays as the fallback. */
+  if (glbScene('snail')) { const shM = glowMat(pal[1], 0.32), stM = glowMat(new THREE.Color(pal[1]).lerp(new THREE.Color(0xffffff), 0.55).getHex(), 0.3);
+    const m = glbModel('snail', { body, shell: shM, stripe: stM, eye_white: MM(0xffffff), eye_dark: MM(0x3a2a4a), blush: FACE_BLUSH, crystal: glowMat(0xfff0f8, 0.5) });
+    const bd = new THREE.Group(); g.add(bd); const kids = [...m.children]; for (const k of kids) bd.add(k);
+    const bod = glbFind(bd, 'body'), head = glbFind(bd, 'head'), hz = head ? head.position.z : 0;
+    if (bod) bd.children.unshift(bd.children.splice(bd.children.indexOf(bod), 1)[0]);   // body first: the mint snail recolours the first mesh it meets as the body
+    g.userData.anim = (t, mv) => { const k = mv ? Math.sin(t * 3) : 0; if (bod) bod.scale.z = 1 + k * 0.06; if (head) { head.position.z = hz + k * 0.03; head.rotation.x = Math.sin(t * 0.9) * 0.08; } };
+    if (!SNAIL_SH) SNAIL_SH = new THREE.MeshBasicMaterial({ color: 0x1a1028, map: snailShTex(), transparent: true, opacity: 0.72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), SNAIL_SH); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.5, 2.05, 1); sh.position.set(0, 0.02, 0); g.userData.cshade = sh; sh.userData.contactShade = true; sh.castShadow = false; sh.renderOrder = 1; bd.add(sh);
+    g.scale.setScalar(1.25 * 0.45); return g; }
   const bd = new THREE.Group(); g.add(bd);
   bd.add(mesh(HEAD_GEO, body, 0.2, 0.13, 0.5, 0, 0.11, 0.02));   // soft foot
   const head = new THREE.Group(); head.position.set(0, 0.19, 0.42); bd.add(head);
