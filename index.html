@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.83</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.84</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -2858,6 +2858,9 @@ function makeOrchard() {   // a little orchard: three round fruit trees in a law
 function makeRestaurant() {   // a modern little café: concrete plinth, a white box with a full-height glass shopfront, a timber-slat canopy, a lightbox sign, a terrace with a square parasol
   const g = new THREE.Group(), win = glassMat(); g.userData.win = win;
   const render = softMat(0xfff3e2); render.userData.wash = true; const slats = texMat(0xc99a6e, SLAT_TEX, 3, 1), frame = SM(0x4a4652), conc = texMat(0xd6d1ca, CONC_TEX, 2, 1), gap = SM(0x6a6470), red = 0xf06b62, roofEdge = SM(0xf4f1ec), deck = texMat(0xd2a679, SLAT_TEX, 1, 3);
+  /* modelled in Blender (tools/blender/restaurant.py): vault-roofed café, glass shopfront with a little interior behind it, striped
+     awning, deck with two tables, bay tree, noodle sign and menu board; 'door' is the sliding glass leaf */
+  { const m = glbModel('restaurant', { render, glass: win }); if (m) { for (const k of [...m.children]) { if (k.name === 'pendant_bulbs') k.castShadow = false; g.add(k); } const dr = glbFind(g, 'door'); if (dr) markDoor(g, dr, 'slide', 0.56); return g; } }
   const B = 0.2, W = 2.4, D = 1.8, H = 1.55, z0 = -0.2, zf = z0 + D / 2;
   g.add(RB(W + 0.26, B + 0.34, D + 1.2, 0.035, conc, 0, (B - 0.34) / 2, z0 + 0.5));
   g.add(RB(W - 0.06, 0.05, D - 0.06, 0.01, gap, 0, B + 0.02, z0));
@@ -2890,6 +2893,9 @@ function makeRestaurant() {   // a modern little café: concrete plinth, a white
 function makeMarket() {   // three modern kiosks: timber counters on slim dark steel frames under flat canopies in soft colours, produce in crates; string lights between two posts
   const g = new THREE.Group(), cols = [0xff9ec8, 0x8ec8f0, 0xffc96a], frame = SM(0x4a4652), slats = texMat(0xc99a6e, SLAT_TEX, 1, 1), conc = texMat(0xd6d1ca, CONC_TEX, 2, 1);
   const goods = [[0xf0524f, 0xffa333, 0xffd04a], [0x7cc95e, 0xb5e36a, 0x5aa84a], [0xff8fb1, 0xb79bff, 0xffffff]];
+  /* modelled in Blender (tools/blender/market.py): three kiosks with board counters, striped barrel canopies and scalloped valances,
+     fruit / vegetables / flowers with a scale, carrot basket and jars, chalk board, stools, string lights */
+  { const m = glbModel('market'); if (m) { for (const k of [...m.children]) { if (k.name === 'light_bulbs') k.castShadow = false; g.add(k); } return g; } }
   g.add(RB(3.6, 0.3, 1.9, 0.03, conc, 0, 0.0, -0.05));
   const SW = 0.98, SD = 0.62, H = 1.5;
   for (let i = 0; i < 3; i++) { const st = new THREE.Group(); st.position.set((i - 1) * 1.12, 0.15, 0); g.add(st);
@@ -14416,10 +14422,10 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 requestAnimationFrame(frame);
 })();
 }
-var GLB_DATA = {}, GLB_NAMES = ["battery", "corelift", "deer", "ferris", "fusion", "geo", "house", "lamp", "lumber", "robot", "snail", "solar", "tower", "whale"];
+var GLB_DATA = {}, GLB_NAMES = ["battery", "corelift", "deer", "ferris", "fusion", "geo", "house", "lamp", "lumber", "market", "restaurant", "robot", "snail", "solar", "tower", "whale"];
 (function () { var run = function () { __GAME__(); }; if (!GLB_NAMES.length || location.protocol === "file:") return run();
   var left = GLB_NAMES.length, done = function () { if (--left === 0) run(); };
-  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=b3f27c21").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=949b2d0c").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
     .then(function (b) { if (b) GLB_DATA[n] = new Uint8Array(b); done(); }, done); }); })();
 
 </script>
