@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.82</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.83</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -2163,6 +2163,11 @@ function makeHouse() {   // a cosy modern home: poured-concrete plinth with a sh
   const g = new THREE.Group(), win = glassMat(); g.userData.win = win;
   const wallC = [0xfff6ea, 0xfbefdc, 0xeaf3e4, 0xfbe6df, 0xe6eef8][rng() * 5 | 0], woodC = [0xd8b187, 0xcba17b, 0xdfbb94][rng() * 3 | 0], accent = [0x8fb8d8, 0xf0a6a0, 0x9cc9a4, 0xf2c46a, 0xb9a6e6][rng() * 5 | 0], curtain = [0xffffff, 0xf7e6c8, 0xe6eef8][rng() * 3 | 0];
   const render = softMat(wallC); render.userData.wash = true; const wood = texMat(woodC, SLAT_TEX, 2, 1), frame = SM(0x95806d), roofEdge = SM(0xffeacb), conc = texMat(0xd6d1ca, CONC_TEX, 2, 1), gap = SM(0xa08e7c), deck = texMat(0xd2a679, SLAT_TEX, 1, 3);
+  /* modelled in Blender (tools/blender/house.py), same plan: render box + board-and-batten timber box under a ribbed barrel vault,
+     sliding terrace door with striped awning, bay window, sun screen, canopy over a swinging door ('door' empty is the leaf) */
+  if (PL.id === 'origin') { const wd = SM(woodC), bt = SM(new THREE.Color(woodC).multiplyScalar(0.86).getHex());
+    const m = glbModel('house', { render, wood: wd, oak: wd, batten: bt, accent: SM(accent), glass: win, conc: softMat(0xd6d1ca) });
+    if (m) { for (const k of [...m.children]) g.add(k); const dr = glbFind(g, 'door'); if (dr) markDoor(g, dr, 'swing', 0.56); return g; } }
   const B = 0.2, W = 2.7, D = 2.0, wA = 1.62, wB = W - wA, hA = 1.45, hB = 1.85, xA = -W / 2 + wA / 2, xB = W / 2 - wB / 2, zf = D / 2;
   // plinth: poured concrete running into the ground, a dark shadow gap so the house seems to float a hair above it
   g.add(RB(W + 0.26, B + 0.34, D + 0.86, 0.035, conc, 0, (B - 0.34) / 2, 0.3));   // the plinth runs out in front as a little terrace
@@ -2792,6 +2797,9 @@ function makeWormhole() {   // a standing glowing ring with a slowly turning swi
 }
 function makeLumber() {   // a modern timber workshop: concrete slab, a slatted box with a single-pitch metal roof, an open bay full of stacked logs, a chopping stump
   const g = new THREE.Group(), slats = texMat(0xc99a6e, SLAT_TEX, 2, 1), frame = SM(0x4a4652), conc = texMat(0xd6d1ca, CONC_TEX, 2, 1), roofM = SM(0x5f6b78);
+  /* modelled in Blender (tools/blender/lumber.py): board-and-batten workshop, open bay under a ribbed vault on braced posts, log pile on
+     chocks, stump with axe, sawhorse and bow saw, chips, planter, gable vent; 'vane' is the spinning weather vane */
+  { const wm = glassMat(), m = glbModel('lumber', { glass: wm }); if (m) { g.userData.win = wm; for (const k of [...m.children]) g.add(k); g.userData.spin = glbFind(g, 'vane'); return g; } }
   g.add(RB(2.7, 0.3, 2.1, 0.03, conc, 0, 0.0, 0));
   // closed half: slatted walls; open bay: two slim dark steel posts. One sloping roof over both.
   g.add(RB(1.0, 1.5, 1.7, 0.03, slats, -0.75, 0.9, -0.05));
@@ -14408,10 +14416,10 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 requestAnimationFrame(frame);
 })();
 }
-var GLB_DATA = {}, GLB_NAMES = ["battery", "corelift", "deer", "ferris", "fusion", "geo", "lamp", "robot", "snail", "solar", "tower", "whale"];
+var GLB_DATA = {}, GLB_NAMES = ["battery", "corelift", "deer", "ferris", "fusion", "geo", "house", "lamp", "lumber", "robot", "snail", "solar", "tower", "whale"];
 (function () { var run = function () { __GAME__(); }; if (!GLB_NAMES.length || location.protocol === "file:") return run();
   var left = GLB_NAMES.length, done = function () { if (--left === 0) run(); };
-  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=91d18510").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=b3f27c21").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
     .then(function (b) { if (b) GLB_DATA[n] = new Uint8Array(b); done(); }, done); }); })();
 
 </script>
