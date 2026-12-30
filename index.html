@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.85</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.86</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -2428,6 +2428,8 @@ function decoFlower(g, x, y, z, s, cols) {   // a little cosmos: a stem, two lea
 }
 function makeDecoFence() {   // a picket fence panel: two square posts with ball caps, two rails behind, rounded pickets
   const g = new THREE.Group(), paint = decoPaint(0xfff6ea), W = 1.5;
+  /* modelled in Blender (tools/blender/deco_origin.py d_fence) */
+  { const m = glbModel('d_fence', { paint }); if (m) { for (const k of [...m.children]) g.add(k); return g; } }
   for (const x of [-W / 2, W / 2]) { g.add(RB(0.1, 0.62, 0.1, 0.025, paint, x, 0.31, 0)); g.add(mesh(HEAD_GEO_LO(), paint, 0.06, 0.06, 0.06, x, 0.66, 0)); }
   for (const y of [0.17, 0.41]) g.add(RB(W, 0.06, 0.035, 0.012, paint, 0, y, -0.045));
   const n = 6; for (let k = 0; k < n; k++) { const x = -W / 2 + (k + 0.5) * W / n;
@@ -2437,10 +2439,13 @@ function makeDecoFence() {   // a picket fence panel: two square posts with ball
 }
 function makeDecoPlanter() {   // a slatted wooden planter box full of cosmos
   const g = new THREE.Group(), wood = texMat(0xc99a6e, SLAT_TEX, 2, 1), trim = decoPaint(0xf4eadc);
+  /* the box is modelled in Blender (tools/blender/deco_origin.py d_planter); the cosmos below are still planted by code (same rng use) */
+  const pm = glbModel('d_planter', { paint: trim }); if (pm) for (const k of [...pm.children]) g.add(k); else {
   g.add(RB(0.92, 0.3, 0.4, 0.03, wood, 0, 0.15, 0));
   g.add(RB(0.98, 0.05, 0.46, 0.015, trim, 0, 0.31, 0));
   for (const x of [-0.42, 0.42]) for (const z of [-0.17, 0.17]) g.add(RB(0.07, 0.06, 0.07, 0.015, SM(0x8a6a4e), x, 0.02, z));
   g.add(RB(0.84, 0.03, 0.32, 0.01, SM(0x7a5a40), 0, 0.31, 0));
+  }
   const cols = FLOWER_COLS[(rng() * FLOWER_COLS.length) | 0], cols2 = FLOWER_COLS[(rng() * FLOWER_COLS.length) | 0];
   for (let k = 0; k < 8; k++) { const x = -0.35 + k * 0.1, z = (k % 2 ? 0.06 : -0.06) + (rng() - 0.5) * 0.03;
     g.add(mesh(HEAD_GEO_LO(), SM(0x7ccf62), 0.08, 0.06, 0.08, x, 0.34, z)); decoFlower(g, x, 0.25, z + (k % 2 ? 0.03 : -0.03), 1.25 + rng() * 0.2, k % 3 ? cols : cols2); }
@@ -2448,6 +2453,8 @@ function makeDecoPlanter() {   // a slatted wooden planter box full of cosmos
 }
 function makeDecoBench() {   // a park bench: wooden slats on two dark iron frames with rounded arms
   const g = new THREE.Group(), slat = texMat(0xc99a6e, SLAT_TEX, 1, 1), iron = SM(0x4a4652), W = 1.0;
+  /* modelled in Blender (tools/blender/deco_origin.py d_bench): slats on curly iron frames with rolled arms */
+  { const m = glbModel('d_bench'); if (m) { for (const k of [...m.children]) g.add(k); g.userData.seats = [[-0.22, 0.34, -0.02, 0, 1], [0.22, 0.34, -0.02, 0, 1]]; g.userData.seatWay = [[0, 0, 0.62]]; return g; } }
   for (let k = 0; k < 3; k++) g.add(RB(W, 0.04, 0.09, 0.015, slat, 0, 0.32, -0.1 + k * 0.1));
   for (let k = 0; k < 2; k++) { const b = RB(W, 0.08, 0.035, 0.015, slat, 0, 0.47 + k * 0.12, -0.2 - k * 0.02); b.rotation.x = -0.18; g.add(b); }
   for (const x of [-W / 2 + 0.06, W / 2 - 0.06]) {
@@ -2459,6 +2466,8 @@ function makeDecoBench() {   // a park bench: wooden slats on two dark iron fram
 }
 function makeDecoBush() {   // a neatly clipped round shrub in a terracotta pot
   const g = new THREE.Group(), pot = SM(0xd98a62), lip = SM(0xe6a07a);
+  /* modelled in Blender (tools/blender/deco_origin.py d_bush) */
+  { const m = glbModel('d_bush'); if (m) { for (const k of [...m.children]) g.add(k); return g; } }
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.12, 0.24, 22), pot); body.position.y = 0.12; body.castShadow = true; g.add(body);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.03, 8, 24), lip); rim.rotation.x = Math.PI / 2; rim.position.y = 0.245; g.add(rim);
   g.add(mesh(G.cyl, SM(0x7a5a40), 0.16, 0.02, 0.16, 0, 0.245, 0), mesh(G.cyl, SM(0x8a6a4e), 0.025, 0.1, 0.025, 0, 0.29, 0));
@@ -2470,6 +2479,8 @@ function makeDecoBush() {   // a neatly clipped round shrub in a terracotta pot
 }
 function makeDecoLantern() {   // a garden lamp on a small solar cap: stone foot, slim post, a little glass box with a peaked roof
   const g = new THREE.Group(), glass = new THREE.MeshBasicMaterial({ color: LIT_DAY }); g.userData.lit = glass; const iron = SM(0x4a4652);
+  /* modelled in Blender (tools/blender/deco_origin.py d_lantern); lit_glass is the night-lit glass */
+  { const m = glbModel('d_lantern', { lit_glass: glass }); if (m) { for (const k of [...m.children]) { if (k.name === 'glass') k.castShadow = false; g.add(k); } return g; } }
   g.add(RB(0.26, 0.1, 0.26, 0.03, texMat(0xd6d1ca, CONC_TEX, 0.5, 0.3), 0, 0.05, 0));
   g.add(RB(0.07, 0.62, 0.07, 0.02, iron, 0, 0.4, 0));
   g.add(RB(0.22, 0.03, 0.22, 0.01, iron, 0, 0.72, 0));
@@ -2481,6 +2492,8 @@ function makeDecoLantern() {   // a garden lamp on a small solar cap: stone foot
 }
 function makeDecoSign() {   // a wooden signpost with two pointed boards, each with a painted arrow
   const g = new THREE.Group(), wood = texMat(0xb8875c, SLAT_TEX, 1, 1), board = texMat(0xe8c99a, SLAT_TEX, 1, 1), ink = SM(0x7a5a40);
+  /* modelled in Blender (tools/blender/deco_origin.py d_sign) */
+  { const m = glbModel('d_sign'); if (m) { for (const k of [...m.children]) g.add(k); return g; } }
   g.add(RB(0.08, 1.0, 0.08, 0.025, wood, 0, 0.5, 0), mesh(HEAD_GEO_LO(), wood, 0.055, 0.045, 0.055, 0, 1.01, 0));
   const pointShape = w => { const sh = new THREE.Shape(), h = 0.085, t = 0.09; sh.moveTo(-w / 2 + 0.02, -h); sh.lineTo(w / 2 - t, -h); sh.lineTo(w / 2, 0); sh.lineTo(w / 2 - t, h); sh.lineTo(-w / 2 + 0.02, h); sh.quadraticCurveTo(-w / 2 - 0.02, 0, -w / 2 + 0.02, -h);
     const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 }); geo.translate(0, 0, -0.0175); return geo; };
@@ -2494,6 +2507,8 @@ function makeDecoSign() {   // a wooden signpost with two pointed boards, each w
 }
 function makeDecoMailbox() {   // a rounded mailbox on a post: a little door at the front and a red flag at the side
   const g = new THREE.Group(), paint = decoPaint(0x8ec0ff), wood = texMat(0xb8875c, SLAT_TEX, 1, 1), trim = SM(0xf4eadc), iron = SM(0x4a4652);
+  /* modelled in Blender (tools/blender/deco_origin.py d_mailbox) */
+  { const m = glbModel('d_mailbox', { paint }); if (m) { for (const k of [...m.children]) g.add(k); return g; } }
   g.add(RB(0.08, 0.66, 0.08, 0.02, wood, 0, 0.33, 0), RB(0.2, 0.035, 0.3, 0.012, wood, 0, 0.675, 0));
   g.add(RB(0.24, 0.26, 0.36, 0.1, paint, 0, 0.82, 0));
   g.add(RB(0.19, 0.2, 0.02, 0.07, trim, 0, 0.81, 0.18), mesh(HEAD_GEO_LO(), iron, 0.018, 0.018, 0.018, 0, 0.84, 0.195));
@@ -2841,6 +2856,11 @@ function makeSandpit() {   // a sand quarry: a crisp concrete-rimmed bed of pale
 }
 function makeOrchard() {   // a little orchard: three round fruit trees in a lawn edged with concrete, a low slatted timber fence, a crate of apples
   const g = new THREE.Group(), conc = texMat(0xd6d1ca, CONC_TEX, 2, 0.5), slat = SM(0xc99a6e), frame = SM(0x4a4652);
+  /* modelled in Blender (tools/blender/orchard.py): lawn, kerb, board fence, arched gate with sign, hanging apples, crate, ladder, basket.
+     The three trees still come from makeTree('round') (same rng use as before). */
+  { const m = glbModel('orchard'); if (m) { for (const k of [...m.children]) g.add(k);
+    for (const [x, z] of [[-0.65, -0.45], [0.65, -0.45], [0, 0.4]]) { const t = makeTree('round'); t.scale.setScalar(0.48); t.position.set(x, 0.05, z); g.add(t); }
+    return g; } }
   g.add(RB(2.5, 0.1, 2.3, 0.03, SM(0x8ccf62), 0, 0.05, 0));
   for (const [w, d, x, z] of [[2.6, 0.1, 0, 1.2], [2.6, 0.1, 0, -1.2], [0.1, 2.5, 1.3, 0], [0.1, 2.5, -1.3, 0]]) g.add(RB(w, 0.16, d, 0.02, conc, x, 0.06, z));
   for (const [x, z] of [[-0.65, -0.45], [0.65, -0.45], [0, 0.4]]) { const t = makeTree('round'); t.scale.setScalar(0.48); t.position.set(x, 0.05, z); g.add(t);
@@ -14427,10 +14447,10 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 requestAnimationFrame(frame);
 })();
 }
-var GLB_DATA = {}, GLB_NAMES = ["battery", "corelift", "deer", "ferris", "fusion", "garden", "geo", "house", "lamp", "lumber", "market", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "whale"];
+var GLB_DATA = {}, GLB_NAMES = ["battery", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "house", "lamp", "lumber", "market", "orchard", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "whale"];
 (function () { var run = function () { __GAME__(); }; if (!GLB_NAMES.length || location.protocol === "file:") return run();
   var left = GLB_NAMES.length, done = function () { if (--left === 0) run(); };
-  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=a2a67579").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=fb8ac06b").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
     .then(function (b) { if (b) GLB_DATA[n] = new Uint8Array(b); done(); }, done); }); })();
 
 </script>
