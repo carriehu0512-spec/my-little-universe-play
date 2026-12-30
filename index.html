@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.84</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.85</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -2823,6 +2823,8 @@ function makeLumber() {   // a modern timber workshop: concrete slab, a slatted 
 }
 function makeSandpit() {   // a sand quarry: a crisp concrete-rimmed bed of pale sand with blue quartz peeking out, a steel sieve table, bucket and spade
   const g = new THREE.Group(), conc = texMat(0xd6d1ca, CONC_TEX, 2, 0.6), sand = SM(0xf0dfb0), frame = SM(0x4a4652), wood = SM(0xc99a6e);
+  /* modelled in Blender (tools/blender/sandpit.py): concrete rim, rippled sand mound with pebbles, quartz clusters, sieve table with sifted heap, bucket, spade */
+  { const m = glbModel('sandpit'); if (m) { for (const k of [...m.children]) g.add(k); return g; } }
   for (const [w, d, x, z] of [[2.24, 0.14, 0, 0.86], [2.24, 0.14, 0, -0.86], [0.14, 1.86, 1.05, 0], [0.14, 1.86, -1.05, 0]]) g.add(RB(w, 0.42, d, 0.03, conc, x, 0.18, z));
   { const IX = 0.98, IZ = 0.79, sg = new THREE.PlaneGeometry(2 * IX, 2 * IZ, 24, 20); sg.rotateX(-Math.PI / 2); const sp = sg.attributes.position;
     for (let i = 0; i < sp.count; i++) { const x = sp.getX(i) / IX, z = sp.getZ(i) / IZ, r = Math.min(1, Math.hypot(x * 0.9, z)); sp.setY(i, 0.33 + 0.2 * Math.pow(Math.cos(r * Math.PI / 2), 1.5) + 0.02 * Math.sin(x * 7 + z * 5)); }
@@ -2984,6 +2986,9 @@ function makeHotSpring() {
 }
 function makeGarden() {   // a modern pocket garden: square concrete stepping slabs, rectangular raised beds of soft blooms, a slim timber pergola, a slatted bench
   const g = new THREE.Group(), conc = texMat(0xe2ded8, CONC_TEX, 0.4, 0.4), frame = SM(0x4a4652), slat = SM(0xc99a6e);
+  /* modelled in Blender (tools/blender/garden.py): lawn pad, stepping slabs, three raised beds of five-petal blooms, arched timber
+     pergola with a climbing rose, bench, watering can, bird house */
+  { const m = glbModel('garden'); if (m) { for (const k of [...m.children]) g.add(k); return g; } }
   g.add(RB(2.5, 0.1, 2.2, 0.03, SM(0x8ccf62), 0, 0.05, 0));
   for (let k = 0; k < 5; k++) g.add(RB(0.36, 0.05, 0.36, 0.012, conc, -1.0 + k * 0.5, 0.11, 0.8 - (k % 2) * 0.05));
   const beds = [[-0.55, -0.45, 1.0, [0xb79bff, 0xd9c6ff]], [0.65, -0.45, 0.9, [0xff8fb1, 0xffc6d8]], [-0.2, 0.18, 0.8, [0xffd84d, 0xffffff]]];
@@ -14422,10 +14427,10 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 requestAnimationFrame(frame);
 })();
 }
-var GLB_DATA = {}, GLB_NAMES = ["battery", "corelift", "deer", "ferris", "fusion", "geo", "house", "lamp", "lumber", "market", "restaurant", "robot", "snail", "solar", "tower", "whale"];
+var GLB_DATA = {}, GLB_NAMES = ["battery", "corelift", "deer", "ferris", "fusion", "garden", "geo", "house", "lamp", "lumber", "market", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "whale"];
 (function () { var run = function () { __GAME__(); }; if (!GLB_NAMES.length || location.protocol === "file:") return run();
   var left = GLB_NAMES.length, done = function () { if (--left === 0) run(); };
-  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=949b2d0c").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=a2a67579").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
     .then(function (b) { if (b) GLB_DATA[n] = new Uint8Array(b); done(); }, done); }); })();
 
 </script>
