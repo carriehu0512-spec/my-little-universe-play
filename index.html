@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.86</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.87</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -9257,6 +9257,9 @@ const mossCap = (g, r, y, sx, sz) => { const m = mesh(HEMI_GEO, softMat(KB.moss)
 // 苔顶小屋 · moss-roof cottage: a round house of warm golden stone, a thick domed moss roof with a little flower on top, a round wooden door, amber-lit windows
 function makeCoreHome() {
   const g = new THREE.Group(), warm = glowMat(KB.warm, 0.8);
+  /* modelled in Blender (tools/blender/core.py c_home); the arched door still comes from archDoor */
+  { const m = glbModel('c_home', { glow_warm: warm }); if (m) { for (const k of [...m.children]) g.add(k); const d = new THREE.Group(); d.position.set(0, 0, 1.1); g.add(d);
+    archDoor(g, d, { w: 0.64, h: 1.04, t: 0.12, depth: 0.32, frame: softMat(KB.stone2), leaf: softMat(KB.wood), knob: warm }); return g; } }
   g.add(mesh(G.cyl, softMat(KB.stone2), 1.25, 0.3, 1.25, 0, 0.05, 0), mesh(G.cyl, softMat(KB.stone), 1.1, 1.0, 1.1, 0, 0.65, 0));
   for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { const a = (i + r * 0.5) / 9 * 6.283; g.add(mesh(HEAD_GEO_LO(), softMat([KB.stone, KB.stone2, 0xe6d4b0][(i + r) % 3]), 0.2, 0.12, 0.08, Math.cos(a) * 1.1, 0.35 + r * 0.32, Math.sin(a) * 1.1).rotateY(-a + Math.PI / 2)); }   // stones set in the wall
   mossCap(g, 1.3, 1.12, 1, 1);
@@ -9270,6 +9273,8 @@ function makeCoreHome() {
 // 向日集光花 · sun-catcher flower: the little sun never sets, so a giant golden sunflower turns its face to it and makes power all day and night
 function makeSunBloom() {
   const g = new THREE.Group(), stem = softMat(0x7ab85a), petal = softMat(0xffd04a, { side: THREE.DoubleSide }), face = softMat(0xffffff, { map: SOLAR_TEX, emissive: 0x3a2a10, roughness: 0.7 });
+  /* modelled in Blender (tools/blender/core.py c_bloom) */
+  { const m = glbModel('c_bloom', { face }); if (m) { for (const k of [...m.children]) g.add(k); return g; } }
   g.add(mesh(G.cyl, softMat(KB.stone2), 0.7, 0.3, 0.7, 0, 0.1, 0));
   const pts = [new V3(0, 0, 0), new V3(0.1, 1.0, 0), new V3(-0.05, 1.8, 0.1), new V3(0, 2.3, 0.15)]; g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 14, 0.08, 7), stem));
   for (const [y, s] of [[0.7, 1], [1.4, -1]]) { const l = mesh(HEAD_GEO_LO(), stem, 0.45, 0.04, 0.18, s * 0.3, y, 0); l.rotation.z = s * 0.3; g.add(l); }
@@ -9280,6 +9285,8 @@ function makeSunBloom() {
 // 琥珀储能石 · amber store: a big glowing amber crystal set in a ring of standing stones, moss at their feet
 function makeAmberStore() {
   const g = new THREE.Group(), am = amberMat();
+  /* modelled in Blender (tools/blender/core.py c_amber) */
+  { const m = glbModel('c_amber', { amber: am }); if (m) { for (const k of [...m.children]) g.add(k); animList().push(t => am.emissive.setHSL(0.1, 1, 0.3 + 0.05 * Math.sin(t * 1.2))); return g; } }
   g.add(mesh(G.cyl, softMat(KB.stone2), 1.1, 0.25, 1.1, 0, 0.05, 0));
   const c = mesh(CRYSTAL_GEO, am, 0.4, 1.4, 0.4, 0, 0.1, 0); g.add(c); for (const [x, z, h] of [[0.35, 0.1, 0.7], [-0.3, 0.2, 0.55], [0.05, -0.35, 0.6]]) { const k = mesh(CRYSTAL_GEO, am, 0.18, h, 0.18, x, 0.1, z); k.rotation.z = x * 0.8; k.rotation.x = -z * 0.8; g.add(k); }
   for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; g.add(RB(0.22, 0.75 + (i % 2) * 0.25, 0.18, 0.08, softMat(KB.stone), Math.cos(a) * 0.95, 0.45, Math.sin(a) * 0.95).rotateY(-a), mesh(HEAD_GEO_LO(), softMat(KB.moss), 0.2, 0.08, 0.2, Math.cos(a) * 0.95, 0.12, Math.sin(a) * 0.95)); }
@@ -9288,6 +9295,9 @@ function makeAmberStore() {
 // 金果园 · golden orchard: three round trees heavy with golden fruit inside a low ring of mossy stones
 function makeCoreOrchard() {
   const g = new THREE.Group(), gold = softMat(0xffc84a, { emissive: 0x4a3008 });
+  /* modelled in Blender (tools/blender/core.py c_orchard); the trees still come from makeTree (same rng use) */
+  { const m = glbModel('c_orchard', { glow_gold: gold }); if (m) { for (const k of [...m.children]) g.add(k);
+    for (const [x, z] of [[-0.55, -0.35], [0.6, -0.3], [0, 0.5]]) { const t = makeTree('round'); t.scale.setScalar(0.48); t.position.set(x, 0, z); g.add(t); } return g; } }
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.add(mesh(HEAD_GEO_LO(), softMat(i % 2 ? KB.stone : KB.stone2), 0.22, 0.16, 0.18, Math.cos(a) * 1.25, 0.05, Math.sin(a) * 1.25)); }
   for (const [x, z] of [[-0.55, -0.35], [0.6, -0.3], [0, 0.5]]) { const t = makeTree('round'); t.scale.setScalar(0.48); t.position.set(x, 0, z); g.add(t);
     for (let k = 0; k < 6; k++) { const a = k * 1.05 + x * 3; g.add(mesh(HEAD_GEO, gold, 0.07, 0.07, 0.07, x + Math.cos(a) * 0.36, 0.62 + (k % 2) * 0.12, z + Math.sin(a) * 0.36)); } }
@@ -9296,6 +9306,9 @@ function makeCoreOrchard() {
 // 苔石茶亭 · moss tea pavilion: four stone pillars under a fat moss roof, a round stone table with tea, mushroom stools, amber lanterns
 function makeCoreTea() {
   const g = new THREE.Group(), warm = glowMat(KB.warm, 0.85);
+  /* modelled in Blender (tools/blender/core.py c_tea) */
+  { const m = glbModel('c_tea', { glow_warm: warm }); if (m) { for (const k of [...m.children]) { if (k.name === 'lanterns') k.castShadow = false; g.add(k); }
+    g.userData.seats = [[0.67, 0.48, 0.21, -0.96, -0.30], [-0.51, 0.48, 0.48, 0.73, -0.68]]; g.userData.seatWay = [[0, 0, 1.65], [0, 0.15, 0.95]]; return g; } }
   g.add(mesh(G.cyl, softMat(KB.stone2), 1.35, 0.2, 1.35, 0, 0.05, 0));
   for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + 0.78; g.add(mesh(G.cyl, softMat(KB.stone), 0.12, 1.3, 0.12, Math.cos(a) * 1.0, 0.8, Math.sin(a) * 1.0)); }
   g.add(mesh(G.cyl, softMat(KB.wood), 1.3, 0.12, 1.3, 0, 1.5, 0)); mossCap(g, 1.45, 1.55, 1, 1);
@@ -9307,15 +9320,20 @@ function makeCoreTea() {
 // 萤火灯笼 · firefly lantern: a curled vine post hanging a glass jar full of glowing fireflies
 function makeFireflyLamp() {
   const g = new THREE.Group(), vine = softMat(0x6a9a4a), glass = new THREE.MeshStandardMaterial({ color: 0xfff4d8, transparent: true, opacity: 0.35, roughness: 0.2, depthWrite: false });
+  /* the curled vine post is modelled in Blender (tools/blender/core.py c_lamp); the jar of fireflies stays code */
+  const lm = glbModel('c_lamp'); if (lm) for (const k of [...lm.children]) g.add(k); else {
   const pts = [new V3(0, 0, 0), new V3(0.05, 1.0, 0), new V3(0.0, 1.7, 0), new V3(0.3, 1.95, 0), new V3(0.5, 1.8, 0)]; g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 18, 0.05, 6), vine));
   for (let k = 1; k < 4; k++) g.add(mesh(HEAD_GEO_LO(), softMat(KB.moss), 0.12, 0.04, 0.07, pts[k].x + 0.07, pts[k].y - 0.1, 0));
+  }
   const jar = new THREE.Group(); jar.position.set(0.5, 1.5, 0); g.add(jar); jar.add(mesh(G.cyl, glass, 0.13, 0.3, 0.13, 0, 0, 0), mesh(G.cyl, softMat(KB.wood), 0.1, 0.05, 0.1, 0, 0.17, 0), mesh(G.cyl, vine, 0.01, 0.12, 0.01, 0, 0.25, 0));
   const ff = new THREE.MeshBasicMaterial({ color: 0xfff08a }); const flies = []; for (let i = 0; i < 6; i++) { const f = mesh(HEAD_GEO_LO(), ff, 0.025, 0.025, 0.025, 0, 0, 0); f.castShadow = false; jar.add(f); flies.push(f); }
   g.userData.k_jar = jar; const ph = rng() * 6; animList().push(t => flies.forEach((f, i) => f.position.set(Math.sin(t * 1.7 + i * 2 + ph) * 0.07, Math.sin(t * 1.3 + i) * 0.1, Math.cos(t * 1.9 + i * 3) * 0.07)));
-  g.add(mesh(G.cyl, softMat(KB.stone2), 0.2, 0.1, 0.2, 0, 0.03, 0)); return g; }
+  if (!lm) g.add(mesh(G.cyl, softMat(KB.stone2), 0.2, 0.1, 0.2, 0, 0.03, 0)); return g; }
 // 巨兽观察亭 · giant-watch lookout: a tall timber platform with a moss roof, a ladder and a brass spyglass pointed at the grazing giants
 function makeCoreLookout() {
   const g = new THREE.Group(), wood = softMat(KB.wood);
+  /* modelled in Blender (tools/blender/core.py c_lookout) */
+  { const m = glbModel('c_lookout'); if (m) { for (const k of [...m.children]) g.add(k); g.userData.deck = { y: 2.65 }; return g; } }
   g.add(mesh(G.cyl, softMat(KB.stone2), 1.0, 0.2, 1.0, 0, 0.05, 0));
   for (const x of [-0.55, 0.55]) for (const z of [-0.55, 0.55]) g.add(mesh(G.cyl, wood, 0.1, 2.6, 0.1, x, 1.3, z));
   for (const [side, ry] of [[-0.55, Math.PI / 2], [0.55, Math.PI / 2], [-0.55, 0]]) for (const s2 of [-1, 1]) {   // X-braces on three sides (the ladder side stays open): sturdier, more handmade
@@ -14447,10 +14465,10 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 requestAnimationFrame(frame);
 })();
 }
-var GLB_DATA = {}, GLB_NAMES = ["battery", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "house", "lamp", "lumber", "market", "orchard", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "whale"];
+var GLB_DATA = {}, GLB_NAMES = ["battery", "c_amber", "c_bloom", "c_home", "c_lamp", "c_lookout", "c_orchard", "c_tea", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "house", "lamp", "lumber", "market", "orchard", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "whale"];
 (function () { var run = function () { __GAME__(); }; if (!GLB_NAMES.length || location.protocol === "file:") return run();
   var left = GLB_NAMES.length, done = function () { if (--left === 0) run(); };
-  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=fb8ac06b").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=39e50e23").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
     .then(function (b) { if (b) GLB_DATA[n] = new Uint8Array(b); done(); }, done); }); })();
 
 </script>
