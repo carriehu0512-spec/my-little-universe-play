@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.81</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.82</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -2912,6 +2912,8 @@ function makeMarket() {   // three modern kiosks: timber counters on slim dark s
 }
 function makeLamp() {   // a slim modern lamp post: a square dark pole on a little concrete footing, a rounded light bar glowing soft blue
   const g = new THREE.Group(), glow = new THREE.MeshBasicMaterial({ color: 0x7af2ff }); glow.userData.dn = [new THREE.Color(0xc4e8ee), new THREE.Color(0x7af2ff)]; g.userData.lit = glow; const iron = SM(0x4a4652);   /* glows by itself at night like every other lamp (luciferin, no power) */
+  /* modelled in Blender (tools/blender/lamp.py): footing, timber foot with cream bands, tapered pole, scrolled arm, bell shade over a glowing globe */
+  { const m = glbModel('lamp', { lit_glow: glow, conc: texMat(0xd6d1ca, CONC_TEX, 0.5, 0.3) }); if (m) { for (const k of [...m.children]) { if (k.name === 'globe') k.castShadow = false; g.add(k); } return g; } }
   g.add(RB(0.32, 0.16, 0.32, 0.03, texMat(0xd6d1ca, CONC_TEX, 0.5, 0.3), 0, 0.06, 0));
   g.add(RB(0.11, 2.0, 0.11, 0.035, iron, 0, 1.12, 0));
   g.add(RB(0.7, 0.12, 0.2, 0.05, iron, 0.26, 2.16, 0));
@@ -5578,6 +5580,9 @@ function makeOriginBattery() { const g = new THREE.Group(), o = OB();
   return g; }
 // 热能站 · a modern geothermal plant: a timber-clad box, a slim white stack breathing steam, pipes running into the ground
 function makeOriginGeo() { const g = new THREE.Group(), o = OB();
+  /* modelled in Blender (tools/blender/geo.py): board-clad plant house, curved roof, framed window, side door, banded stack, pipes into a stone collar, gauge and valve */
+  { const m = glbModel('geo', { conc: o.conc, glass_win: glassMat() }); if (m) { for (const k of [...m.children]) g.add(k);
+    addPlume(g, { y: 1.95, n: 7, col: 0xffffff, op: 0.6, rate: 0.18, h: 1.6, r0: 0.1, r1: 0.3, drift: 0.5 }).position.set(0.65, 1.95, -0.2); return g; } }
   g.add(RB(2.2, 0.2, 1.6, 0.04, o.conc, 0, 0.0, 0), RB(1.3, 0.95, 1.1, 0.05, o.wood, -0.3, 0.57, 0), RB(1.42, 0.08, 1.22, 0.03, o.white, -0.3, 1.08, 0));
   { const w = mWindow(0.7, 0.36, glassMat(), o.frame); w.position.set(-0.3, 0.62, 0.57); g.add(w); }
   g.add(mesh(G.cyl, o.white, 0.2, 1.8, 0.2, 0.65, 1.0, -0.2), mesh(G.cyl, o.frame, 0.21, 0.08, 0.21, 0.65, 1.85, -0.2));
@@ -14403,10 +14408,10 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 requestAnimationFrame(frame);
 })();
 }
-var GLB_DATA = {}, GLB_NAMES = ["battery", "corelift", "deer", "ferris", "fusion", "robot", "snail", "solar", "tower", "whale"];
+var GLB_DATA = {}, GLB_NAMES = ["battery", "corelift", "deer", "ferris", "fusion", "geo", "lamp", "robot", "snail", "solar", "tower", "whale"];
 (function () { var run = function () { __GAME__(); }; if (!GLB_NAMES.length || location.protocol === "file:") return run();
   var left = GLB_NAMES.length, done = function () { if (--left === 0) run(); };
-  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=d655016c").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=91d18510").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
     .then(function (b) { if (b) GLB_DATA[n] = new Uint8Array(b); done(); }, done); }); })();
 
 </script>
