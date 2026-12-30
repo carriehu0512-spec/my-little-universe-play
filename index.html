@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.87</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.88</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -4447,6 +4447,14 @@ const HOME_DOME = lavaStone(latheGeo([[1.45, -0.3], [1.42, 0.0], [1.34, 0.35], [
 const HOME_SHELL = shadeVerts(latheGeo([[0.98, 0.94], [1.0, 0.99], [0.74, 1.22], [0.4, 1.38], [0.0, 1.43]], 48), v => 0.86 + 0.16 * sstep(0.95, 1.43, v.y));
 function makeLavaHome() {
   const g = new THREE.Group(), win = glowMat(LB.warm, 0.9), pearl2 = softMat(LB.pearl2);   // (its own warm glow, not the day/night window colours)
+  /* modelled in Blender (tools/blender/lava.py l_home); the rng parts (stone ring, door colour, crystals) stay below in the same order */
+  const hm = glbModel('l_home', { glow_warm: win, pearl2 }); if (hm) { for (const k of [...hm.children]) g.add(k);
+    stoneRing(g, 22, 1.47, 1.47, -0.02, 0.12, LB.rock2);
+    archDoor(g, g, { z: 1.3, w: 0.68, h: 1.08, t: 0.12, depth: 0.55, frame: pearl2, leaf: softMat([0xff8ab0, 0x9a8aff, 0xffb070][rng() * 3 | 0]), knob: win });
+    addPlume(g, { y: 1.75, n: 5, col: 0xf6e6ee, op: 0.5, rate: 0.12, h: 0.9, r0: 0.04, r1: 0.12, drift: 0.3 }).position.set(0.55, 1.75, -0.3);
+    for (const x of [-0.62, 0.62]) { const l = new THREE.Group(); l.position.set(x, 0, 1.72); g.add(l); crystalCluster(l, 0xffc8a8, 3, 0.2, 0.03, 0.16); }
+    const gd = new THREE.Group(); gd.position.set(-0.95, 0, 1.15); g.add(gd); crystalCluster(gd, LB.crystal, 5, 0.02, 0.14, 0.36); stoneRing(gd, 7, 0.26, 0.22, 0.0, 0.06, LB.rock);
+    return g; }
   const dome = new THREE.Mesh(HOME_DOME, LSM(LB.rock)); dome.castShadow = dome.receiveShadow = true; g.add(dome);
   const sh = new THREE.Mesh(HOME_SHELL, natMat({ color: 0xf6e0ea, emissive: 0x24141c })); sh.castShadow = true; g.add(sh);   // reflective cap
   g.add(mesh(new THREE.TorusGeometry(0.96, 0.055, 10, 48), pearl2, 1, 1, 1, 0, 0.97, 0).rotateX(Math.PI / 2));   // the shell's rolled lip
@@ -4475,6 +4483,12 @@ const MIRROR_BASE = lavaStone(latheGeo([[1.55, -0.2], [1.55, 0.06], [1.5, 0.12],
 function makeMirrorArray() {
   const g = new THREE.Group(), frame = softMat(LB.pearl2), metal = softMat(LB.metal), hot = new THREE.MeshBasicMaterial({ color: 0xfff0c8 });
   const glass = shadeVerts(new THREE.PlaneGeometry(1, 1, 4, 4), v => 0.82 + 0.3 * (v.y + 0.5)), gm = natMat({ color: 0xdfe4ff, emissive: 0x403a58, roughness: 0.35, metalness: 0.1 });   /* pale sky caught in the glass */
+  /* modelled in Blender (tools/blender/lava.py l_mirror); the faint light shafts stay code */
+  { const m = glbModel('l_mirror', { hot, mirror: gm }); if (m) { for (const k of [...m.children]) g.add(k);
+    const beamM = new THREE.MeshBasicMaterial({ color: 0xfff2d8, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending });
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + 0.26, rr = 1.12, tgt = new V3(0, 1.8, 0), from = new V3(Math.cos(a) * rr, 0.75, Math.sin(a) * rr), d = tgt.clone().sub(from);
+      const bm = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.12, 1, 8, 1, true), beamM); bm.scale.y = d.length(); bm.position.copy(from).addScaledVector(d, 0.5); bm.quaternion.setFromUnitVectors(Y, d.clone().normalize().negate()); bm.castShadow = false; g.add(bm); }
+    animList().push(t => { hot.color.setHSL(0.11, 1, 0.86 + 0.05 * Math.sin(t * 2.1)); beamM.opacity = 0.09 + 0.04 * Math.sin(t * 1.3); }); return g; } }
   const base = new THREE.Mesh(MIRROR_BASE, LSM(LB.rock2)); base.receiveShadow = true; g.add(base);
   // the tower: a slim pearl mast with bands, a gathering ring at the top and the hot glowing heart
   g.add(mesh(G.cyl, metal, 0.16, 0.12, 0.16, 0, 0.3, 0), mesh(G.cyl, frame, 0.075, 1.5, 0.075, 0, 1.0, 0));
@@ -4499,6 +4513,8 @@ const TANK_GEO = shadeVerts(latheGeo([[0.5, 0.0], [0.52, 0.04], [0.52, 0.95], [0
 const PLINTH_GEO = lavaStone(new THREE.CylinderGeometry(1, 1.04, 1, 36), 0.62, 0.95, 0.02);
 function makeSaltTank() {
   const g = new THREE.Group(), body = natMat({ color: LB.metal, emissive: 0x100818 }), band = pearlMat(), dark = softMat(0x4a3c58), salt = new THREE.MeshBasicMaterial({ color: 0xff9a5a }); g.userData.win = null;
+  /* modelled in Blender (tools/blender/lava.py l_salt) */
+  { const m = glbModel('l_salt', { salt }); if (m) { for (const k of [...m.children]) g.add(k); animList().push(t => salt.color.setHSL(0.06, 1, 0.62 + 0.05 * Math.sin(t * 1.3))); return g; } }
   const pl = new THREE.Mesh(PLINTH_GEO, LSM(LB.rock2)); pl.scale.set(1.4, 0.16, 0.85); pl.position.y = 0.0; pl.receiveShadow = true; g.add(pl);
   g.add(RB(0.5, 0.08, 0.3, 0.03, softMat(LB.rock2), 0, 0.02, 0.92));   /* a step up onto it */
   for (const x of [-0.6, 0.6]) { const tk = new THREE.Group(); tk.position.set(x, 0.08, 0); g.add(tk); const t = new THREE.Mesh(TANK_GEO, body); t.castShadow = true; tk.add(t);
@@ -4523,6 +4539,9 @@ function makeSaltTank() {
 const COOL_GEO = shadeVerts(latheGeo([[0.62, 0.0], [0.5, 0.5], [0.4, 1.1], [0.42, 1.5], [0.5, 1.85], [0.46, 1.88], [0.38, 1.6]], 44), v => 0.78 + 0.26 * sstep(0, 1.9, v.y));
 function makeLavaGeo() {
   const g = new THREE.Group(), glowP = new THREE.MeshBasicMaterial({ color: 0xff8a6a }), pearl = natMat({ color: 0xf6e0ea, emissive: 0x24141c, side: THREE.DoubleSide }), metal = softMat(LB.metal), pearl2 = softMat(LB.pearl2);
+  /* modelled in Blender (tools/blender/lava.py l_geo); steam stays code */
+  { const m = glbModel('l_geo', { vent: glowP }); if (m) { for (const k of [...m.children]) g.add(k); addPlume(g, { y: 1.95, n: 8, col: 0xffffff, op: 0.7, rate: 0.2, h: 2.0, r0: 0.18, r1: 0.4, drift: 0.6 });
+    animList().push(tt => glowP.color.setHSL(0.03, 1, 0.66 + 0.05 * Math.sin(tt * 1.6))); return g; } }
   const pl = new THREE.Mesh(HEXCOLS[0][1], LSM(LB.rock2)); pl.scale.set(0.98, 0.32, 0.98); pl.position.y = -0.18; pl.receiveShadow = true; g.add(pl);   /* a hexagonal basalt plinth */
   const t = new THREE.Mesh(COOL_GEO, pearl); t.position.y = 0.1; t.castShadow = true; g.add(t);
   const rr = y => { const P = [[0.62, 0.0], [0.5, 0.5], [0.4, 1.1], [0.42, 1.5], [0.5, 1.85]]; for (let i = 1; i < P.length; i++) if (y <= P[i][1]) { const [r0, y0] = P[i - 1], [r1, y1] = P[i]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0); } return 0.5; };
@@ -4543,6 +4562,10 @@ function makeLavaGeo() {
 // a hopper of freshly cut crystal beside it
 function makeLithDrill() {
   const g = new THREE.Group(), leg = softMat(LB.metal), pearl = pearlMat(), stripe = softMat(0xff8ab0);
+  /* modelled in Blender (tools/blender/lava.py l_drill); stone ring and the crystal seam stay code (rng) */
+  const dm = glbModel('l_drill'); if (dm) { for (const k of [...dm.children]) g.add(k); stoneRing(g, 10, 1.0, 1.0, 0.02, 0.1, LB.rock);
+    const bit = glbFind(g, 'bit'); if (bit) animList().push(t => { if (g.parent) bit.rotation.y = t * 2.2; });
+    const sm = new THREE.Group(); g.add(sm); crystalCluster(sm, 0xff6aa8, 6, 0.0, 0.2, 0.32); return g; }
   g.add(lavaFooting(1.0, 0.3)); stoneRing(g, 10, 1.0, 1.0, 0.02, 0.1, LB.rock);
   const tops = new V3(0, 1.78, 0), feet = [0, 1, 2].map(i => { const a = i / 3 * 6.283; return new V3(Math.cos(a) * 0.72, 0.04, Math.sin(a) * 0.72); });
   for (const f of feet) { const d = tops.clone().sub(f), l = new THREE.Mesh(G.cyl, leg); l.scale.set(0.05, d.length(), 0.05); l.position.copy(f).addScaledVector(d, 0.5); l.quaternion.setFromUnitVectors(Y, d.clone().normalize()); l.castShadow = true; g.add(l);
@@ -4563,6 +4586,15 @@ function makeLithDrill() {
 // a pearl counter with cups and a menu board inside, two stools out front, a little sign and crystal lanterns
 function makeGeodeCafe() {
   const g = new THREE.Group(), c = [0xff9ad0, 0xc49aff, 0xffb48a][rng() * 3 | 0];
+  /* the shell, counter, stools and sign are modelled in Blender (tools/blender/lava.py l_cafe); the crystal lining and stones stay code (rng) */
+  const cm0 = glbModel('l_cafe', { inner: glowMat(c, 0.3) }); if (cm0) { for (const k of [...cm0.children]) g.add(k);
+    for (const [x, y, z, k] of [[-0.9, 0.35, -0.75, 4], [0.7, 0.2, -0.9, 3], [1.1, 0.6, -0.4, 3]]) { const cc = new THREE.Group(); cc.position.set(x, y, z); cc.lookAt(x * 2, y + 0.6, z * 2); cc.rotateX(Math.PI / 2); g.add(cc); crystalCluster(cc, c, k, 0, 0.08, 0.26); }
+    const cm = glowVC(new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.25).getHex());
+    for (let i = 0; i < 34; i++) { const a = rng() * Math.PI, el = (rng() - 0.5) * 2.6, d = new V3(Math.cos(el) * Math.cos(a), Math.sin(el), -Math.cos(el) * Math.sin(a)).normalize();
+      const p = d.clone().multiplyScalar(1.2); p.z *= 0.75; const k = mesh(CRYSTAL_GRAD, cm, 0.075, 0.18 + rng() * 0.14, 0.075, p.x, 1.0 + p.y, p.z); k.quaternion.setFromUnitVectors(Y, d.clone().negate()); k.castShadow = false; if (1.0 + p.y > 0.25) g.add(k); }
+    g.userData.seats = [[-0.45, 0.5, 0.58, 0, -1], [0.45, 0.5, 0.58, 0, -1]]; g.userData.seatWay = [[0, 0, 1.45]];
+    for (const [x, z] of [[-1.15, 0.7], [-1.55, 0.5]]) { const l = new THREE.Group(); l.position.set(x, 0, z); g.add(l); crystalCluster(l, 0xffd0b0, 3, 0.18, 0.03, 0.15); }
+    stoneRing(g, 12, 1.3, 0.75, 0.02, 0.12, LB.rock2); return g; }
   const outerG = (() => { const q = new THREE.SphereGeometry(1.4, 40, 20, 0, Math.PI), P = q.attributes.position, v = new V3();   /* a knobbly stone outside, not a smooth bowl */
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = 1 + 0.05 * perlin(v.x * 2.2, v.y * 2.2, v.z * 2.2) + 0.03 * perlin(v.x * 5, v.y * 5, v.z * 5); P.setXYZ(i, v.x * n, v.y * n, v.z * n); } q.computeVertexNormals();
     return shadeVerts(q, w => 0.66 + 0.34 * sstep(-1.3, 1.3, w.y) + 0.04 * Math.sin(w.y * 12 + w.x * 3)); })();
@@ -4592,7 +4624,8 @@ function makeGeodeCafe() {
 // 晶灯 · crystal lamp: a chamfered basalt column topped with a cluster of glowing crystal, a few stones at its foot
 function makeCrystalLamp() {
   const g = new THREE.Group();
-  g.add(mesh(HEXCOLS[2][1], LSM(0x7a5274), 0.14, 1.32, 0.14, 0, -0.06, 0));
+  /* the column is modelled in Blender (tools/blender/lava.py l_lamp); crystals and stones stay code (rng) */
+  const lc = glbModel('l_lamp'); if (lc) for (const k of [...lc.children]) g.add(k); else g.add(mesh(HEXCOLS[2][1], LSM(0x7a5274), 0.14, 1.32, 0.14, 0, -0.06, 0));
   const top = new THREE.Group(); top.position.y = 1.26; g.add(top); crystalCluster(top, 0xffc8e8, 4, 0.0, 0.07, 0.34);
   stoneRing(g, 5, 0.2, 0.2, 0.0, 0.06, LB.rock);
   return g;
@@ -4604,6 +4637,14 @@ const GH_BASE = (() => { const q = latheGeo([[1.3, -0.2], [1.3, 0.22], [1.26, 0.
 const CROP_LEAF_GEO = shadeVerts(surfGeo(10, 6, (u, v) => { const a = (u - 0.5) * 2, w = Math.sin(v * Math.PI) * 0.5, cup = (1 - a * a) * 0.15 * Math.sin(v * Math.PI); return [a * w * 0.5, v * 0.6 + cup * 0.3, cup * 0.6 - v * v * 0.15, 0.75 + 0.35 * v]; }), v => 0.7 + 0.5 * v.y);
 function makeLavaGreenhouse() {
   const g = new THREE.Group(), pearl = pearlMat(), metal = softMat(LB.metal);
+  /* the shell, planters and grow-lights are modelled in Blender (tools/blender/lava.py l_gh); the crop leaves stay code (rng) */
+  const ghm = glbModel('l_gh', { glow_grow: glowMat(0xffd8f0, 0.9), glass_dome: new THREE.MeshStandardMaterial({ color: 0xffd8ec, transparent: true, opacity: 0.3, roughness: 0.3, depthWrite: false }) });
+  if (ghm) { for (const k of [...ghm.children]) { if (k.name === 'dome') k.renderOrder = 2; g.add(k); }
+    const cropC = [0xb8e07a, 0xc89aff, 0x8ad8a0];
+    for (const z of [-0.45, 0.05, 0.5]) { const w = z === 0.05 ? 1.5 : 1.15;
+      for (let x = -w / 2 + 0.18; x < w / 2 - 0.1; x += 0.27) { const pl = new THREE.Group(); pl.position.set(x, 0.48, z); pl.rotation.y = rng() * 6; g.add(pl); const lc = NM(cropC[(Math.round(x * 4) + Math.round(z * 4) + 9) % 3]);
+        for (let k = 0; k < 4; k++) { const lf = new THREE.Mesh(CROP_LEAF_GEO, lc); lf.scale.setScalar(0.24 + rng() * 0.06); lf.rotation.set(0, k * 1.57, 0); lf.rotateX(-0.35); pl.add(lf); } } }
+    return g; }
   const base = new THREE.Mesh(GH_BASE, LSM(LB.rock2)); base.rotation.y = Math.PI / 6; base.receiveShadow = true; g.add(base);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1.15, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffd8ec, transparent: true, opacity: 0.3, roughness: 0.3, depthWrite: false }));
   dome.position.y = 0.3; dome.renderOrder = 2; g.add(dome);
@@ -14465,10 +14506,10 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 requestAnimationFrame(frame);
 })();
 }
-var GLB_DATA = {}, GLB_NAMES = ["battery", "c_amber", "c_bloom", "c_home", "c_lamp", "c_lookout", "c_orchard", "c_tea", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "house", "lamp", "lumber", "market", "orchard", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "whale"];
+var GLB_DATA = {}, GLB_NAMES = ["battery", "c_amber", "c_bloom", "c_home", "c_lamp", "c_lookout", "c_orchard", "c_tea", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "house", "l_cafe", "l_drill", "l_geo", "l_gh", "l_home", "l_lamp", "l_mirror", "l_salt", "lamp", "lumber", "market", "orchard", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "whale"];
 (function () { var run = function () { __GAME__(); }; if (!GLB_NAMES.length || location.protocol === "file:") return run();
   var left = GLB_NAMES.length, done = function () { if (--left === 0) run(); };
-  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=39e50e23").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=ad464365").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
     .then(function (b) { if (b) GLB_DATA[n] = new Uint8Array(b); done(); }, done); }); })();
 
 </script>
