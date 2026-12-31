@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.89</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.90</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -1736,7 +1736,7 @@ function leafyCrown(guide, pine, far) {
   const level = far ? 1 : 0;
   if (levels[level]) return levels[level];
   const positions=[], colors=[], indices=[], normals=[];
-  const variant=(pine ? CEDAR_CROWNS() : orchardCrowns).indexOf(guide);
+  const variant=Math.max((pine ? CEDAR_CROWNS() : orchardCrowns).indexOf(guide), pine ? -1 : (treeGuides() || []).indexOf(guide));
   const rand=seeded(851+variant), vertices=guide.attributes.position;
   function leaf(root, side, along, outward, width, length, tone) {
     const first=positions.length/3;
@@ -1890,14 +1890,25 @@ function meadowBlades(dirs) {
   lawn.count=used; lawn.frustumCulled=false; lawn.receiveShadow=true; decor.add(lawn); return lawn;
 }
 
+/* the tree and rock shapes modelled in Blender (tools/blender/trees.py), picked with the same rng draws as the code-built ones */
+let TREE_LIB_; function treeLib() { if (TREE_LIB_ === undefined) { const sc = glbScene('trees'), cache = {};
+    TREE_LIB_ = sc ? (n => { if (cache[n] !== undefined) return cache[n]; const o = glbFind(sc, n); let gm = null; if (o) o.traverse(c => { if (!gm && c.isMesh) gm = c.geometry; }); return cache[n] = gm; }) : null; }
+  return TREE_LIB_; }
+/* the Blender crowns arrive as points on the same 49x33 sphere grid the leaves are laid by (grid index carried in uv.x) */
+let TREE_GUIDES_; function treeGuides() { if (TREE_GUIDES_ !== undefined) return TREE_GUIDES_; const TL = treeLib(); TREE_GUIDES_ = null; if (!TL) return null;
+  const out = []; for (let n = 0; n < 4; n++) { const src = TL('guide' + n); if (!src || !src.attributes.uv) return null;
+    const g = new THREE.SphereGeometry(1, 48, 32), P = g.attributes.position, sp = src.attributes.position, su = src.attributes.uv, sc = src.attributes.color, col = new Float32Array(P.count * 3).fill(1);
+    for (let i = 0; i < sp.count; i++) { const k = Math.round(su.getX(i) * 2000 - 0.5); if (k < 0 || k >= P.count) continue; P.setXYZ(k, sp.getX(i), sp.getY(i), sp.getZ(i)); if (sc) { col[k * 3] = sc.getX(i); col[k * 3 + 1] = sc.getY(i); col[k * 3 + 2] = sc.getZ(i); } }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); out.push(g); }
+  return TREE_GUIDES_ = out; }
 function makeTree(kind) {   // 2–4 draw calls per tree
   const g = new THREE.Group(), s = 0.8 + rng() * 0.45;
   kind = kind || (rng() < 0.55 ? 'round' : 'cedar');
   const add = (geo, mat, cast) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; g.add(m); return m; };
   if (kind === 'round') {
-    const trunks=PL.id === 'origin' ? woodlandTrunks : ROUND_TRUNKS;
+    const TL = treeLib(), trunks = TL ? [0, 1, 2].map(i => TL('trunk' + i)) : PL.id === 'origin' ? woodlandTrunks : ROUND_TRUNKS;
     add(trunks[rng() * 3 | 0], BARK_MAT, true).receiveShadow = true;
-    const crowns = PL.id === 'origin' ? orchardCrowns : CANOPY_GEOS;
+    const crowns = TL && treeGuides() || (PL.id === 'origin' ? orchardCrowns : CANOPY_GEOS);
     const can = add(crowns[rng() * 4 | 0], NM(LEAF_GREENS[rng() * LEAF_GREENS.length | 0]), true); can.position.set(0, 1.45, 0); can.scale.set(0.76, 0.8, 0.76); can.rotation.y = rng() * 6.28;   // foliage doesn't receive shadows (stripy acne)
     if (rng() < 0.5) {   // fruit sitting ON the leaves: find the canopy surface with a ray from outside, so every fruit is visible and none floats
       const [fc, lc] = FRUIT[rng() * FRUIT.length | 0]; g.updateMatrixWorld(true); const rc = new THREE.Raycaster(), ctr = new V3(0, 1.45, 0), fr = [], lf = [];
@@ -1921,9 +1932,10 @@ const BOULDER_GEOS = [0, 1, 2].map(seed => { const g = new THREE.SphereGeometry(
     v.multiplyScalar(f); if (v.y < -0.3) v.y = -0.3 + (v.y + 0.3) * 0.3; v.y *= 0.75; p.setXYZ(i, v.x, v.y, v.z); }
   g.computeVertexNormals(); return shadeVerts(g, v => 0.78 + 0.26 * sstep(-0.4, 0.7, v.y)); });
 function makeBoulder(col, sc) { if (col == null) col = 0xc3b6a8; sc = sc || 0.45; const g = new THREE.Group(), m = NM(col);
-  const b = new THREE.Mesh(BOULDER_GEOS[rng() * 3 | 0], m); b.scale.setScalar(sc); b.castShadow = true; b.receiveShadow = true; g.add(b);
+  const TL = treeLib(), BG = TL ? [0, 1, 2].map(i => TL('boulder' + i)) : BOULDER_GEOS;
+  const b = new THREE.Mesh(BG[rng() * 3 | 0], m); b.scale.setScalar(sc); b.castShadow = true; b.receiveShadow = true; g.add(b);
   for (let i = 0; i < 2 + (rng() * 3 | 0); i++) { const a = rng() * 6.28, r = sc * (1.05 + rng() * 0.4), ps = sc * (0.12 + rng() * 0.12);   // pebbles around it
-    const pb = new THREE.Mesh(BOULDER_GEOS[rng() * 3 | 0], m); pb.scale.setScalar(ps); pb.position.set(Math.cos(a) * r, ps * 0.1, Math.sin(a) * r); pb.rotation.y = rng() * 6; g.add(pb); }
+    const pb = new THREE.Mesh(BG[rng() * 3 | 0], m); pb.scale.setScalar(ps); pb.position.set(Math.cos(a) * r, ps * 0.1, Math.sin(a) * r); pb.rotation.y = rng() * 6; g.add(pb); }
   g.userData.skirt = { r: sc * 0.92, h: sc * 0.13, w: sc * 0.6 + 0.15 };   /* settled into the ground */
   return g; }
 
@@ -14594,10 +14606,10 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 requestAnimationFrame(frame);
 })();
 }
-var GLB_DATA = {}, GLB_NAMES = ["battery", "c_amber", "c_bloom", "c_home", "c_lamp", "c_lookout", "c_orchard", "c_tea", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "house", "k_balloon", "k_floss", "k_gel", "k_gh", "k_home", "k_jars", "k_kite", "k_lamp", "k_market", "k_parasol", "l_cafe", "l_drill", "l_geo", "l_gh", "l_home", "l_lamp", "l_mirror", "l_salt", "lamp", "lumber", "market", "orchard", "r_deut", "r_home", "r_lamp", "r_leaf", "r_market", "r_mush", "r_o2", "r_pod", "r_tide", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "whale"];
+var GLB_DATA = {}, GLB_NAMES = ["battery", "c_amber", "c_bloom", "c_home", "c_lamp", "c_lookout", "c_orchard", "c_tea", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "house", "k_balloon", "k_floss", "k_gel", "k_gh", "k_home", "k_jars", "k_kite", "k_lamp", "k_market", "k_parasol", "l_cafe", "l_drill", "l_geo", "l_gh", "l_home", "l_lamp", "l_mirror", "l_salt", "lamp", "lumber", "market", "orchard", "r_deut", "r_home", "r_lamp", "r_leaf", "r_market", "r_mush", "r_o2", "r_pod", "r_tide", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "trees", "whale"];
 (function () { var run = function () { __GAME__(); }; if (!GLB_NAMES.length || location.protocol === "file:") return run();
   var left = GLB_NAMES.length, done = function () { if (--left === 0) run(); };
-  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=47129b80").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=dd4b209f").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
     .then(function (b) { if (b) GLB_DATA[n] = new Uint8Array(b); done(); }, done); }); })();
 
 </script>
