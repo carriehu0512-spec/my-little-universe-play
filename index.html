@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.91</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.92</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -3838,8 +3838,57 @@ function buildDecor0() {
     const r = footR(b); if (crowds(d, r, 0.9)) continue;
     placeOn(b, d, 0.03); trees.push({ d, obj: b, r }); retire(b, d, trees[trees.length - 1]);
   }
+  if (id === 'origin' && groundKit('out0')) originGroundDetail();
 }
 let trees = [];
+/* ---- ground detail modelled in Blender (tools/blender/groundkit.py), 起源星: rock outcrops on the hillsides, pebbles and driftwood
+   on the shore, reeds at the water's edge, lily pads in the shallows, and clover / little weeds / pebbles in the grass.
+   Every candidate spot has its own seed (95000+), after everything else, so no tree, rock or flower moves. */
+let GKIT_; function groundKit(n) { if (GKIT_ === undefined) { const sc = typeof glbScene === 'function' && glbScene('groundkit'), c = {};
+    GKIT_ = sc ? (k => { if (c[k] !== undefined) return c[k]; const o = glbFind(sc, k); let g = null; if (o) o.traverse(m => { if (!g && m.isMesh) g = m.geometry; }); return c[k] = g; }) : null; }
+  return GKIT_ ? GKIT_(n) : null; }
+const GK_M = {}; const gkMat = col => GK_M[col] || (GK_M[col] = natMat({ color: col }));
+function gkPiece(n, col, yaw, sc) { const g = new THREE.Group(), m = new THREE.Mesh(groundKit(n), gkMat(col)); m.rotation.y = yaw || 0; if (sc) m.scale.setScalar(sc); m.castShadow = m.receiveShadow = true; g.add(m); return g; }
+function slopeAt(d) { const [u, w] = basis(d), h = 0.5, E = a => elevation(offsetDir(d, u, w, h, a).normalize());
+  const gx = (E(0) - E(Math.PI)) / (2 * h), gz = (E(Math.PI / 2) - E(Math.PI * 1.5)) / (2 * h); return Math.atan(Math.hypot(gx, gz)); }
+function originGroundDetail() {
+  const rand = d => (rng() - 0.5) * d, dir = () => new V3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize();
+  // rock outcrops where the hills get steep
+  for (let i = 0, k = 0; i < 2500 && k < 34; i++) { dseed(95000 + i); const d = dir(), e = elevation(d);
+    if (e < 0.5 || e > 3.4 || surfDist(d, spawnDir) < 6 || slopeAt(d) < 0.26) continue;
+    const obj = gkPiece('out' + (rng() * 4 | 0), e > 2.4 ? 0xa39486 : 0xc2b4a4, rng() * 6.283, 0.95 + rng() * 0.5);
+    if (decorBlocked(d)) continue; const r = footR(obj); if (crowds(d, r, 0.85)) continue;
+    placeOn(obj, d, 0.16); trees.push({ d, obj, r }); k++; }
+  // the shore: pebble clusters on the wet sand, the odd piece of driftwood
+  for (let i = 0, k = 0; i < 2500 && k < 60; i++) { dseed(96000 + i); const d = dir(), e = elevation(d);
+    if (e < -0.12 || e > 0.3 || surfDist(d, spawnDir) < 4) continue;
+    const drift = rng() < 0.12 && e < 0.1 && beachAmount(d) > 0.3, obj = drift ? gkPiece('drift', 0xe6d8c4, rng() * 6.283, 0.9 + rng() * 0.4) : gkPiece('peb' + (rng() * 3 | 0), e < 0.08 ? 0xd2c8bc : 0xe8e0d4, rng() * 6.283, 1.5 + rng() * 0.8);
+    if (decorBlocked(d) || crowds(d, 0.45, 0.8)) continue;
+    placeOn(obj, d, 0.02); trees.push({ d, obj, r: 0 }); k++; }
+  // reeds where the land meets the water
+  for (let i = 0, k = 0; i < 3000 && k < 40; i++) { dseed(97000 + i); const d = dir(), e = elevation(d);
+    if (e < -0.35 || e > 0.06 || surfDist(d, spawnDir) < 4) continue;
+    const obj = gkPiece('reed' + (rng() * 2 | 0), 0x8cbf62, rng() * 6.283, 1.1 + rng() * 0.5); { const ct = new THREE.Mesh(groundKit('cattail' + (obj.children[0].geometry === groundKit('reed1') ? 1 : 0)), gkMat(0x8a5a3a)); ct.rotation.y = obj.children[0].rotation.y; ct.scale.copy(obj.children[0].scale); ct.castShadow = true; obj.add(ct); }
+    if (decorBlocked(d) || crowds(d, 0.35, 0.8)) continue;
+    placeOn(obj, d, 0.04); trees.push({ d, obj, r: 0 }); k++; }
+  // lily pads floating in the shallows of quiet coves
+  for (let i = 0, k = 0; i < 3000 && k < 26; i++) { dseed(98000 + i); const d = dir(), e = elevation(d);
+    if (e > -0.25 || e < -1.0 || surfDist(d, spawnDir) < 4) continue;
+    const [u, w] = basis(d); let land = 0; for (let a = 0; a < 6; a++) if (elevation(offsetDir(d, u, w, 1.6, a * 1.047).normalize()) > -0.05) land++;
+    if (!land || crowds(d, 0.4, 0.8)) continue;
+    const v = rng() * 2 | 0, yaw = rng() * 6.283, obj = gkPiece('lily' + v, 0x6fb85a, yaw, 1.35); const fl = new THREE.Mesh(groundKit('lilyflower' + v), gkMat(rng() < 0.5 ? 0xffc8dc : 0xfff4f0)); fl.rotation.y = yaw; fl.scale.setScalar(1.35); obj.add(fl);
+    obj.position.copy(d).multiplyScalar(R + 0.012); obj.quaternion.setFromUnitVectors(Y, d); decor.add(obj); trees.push({ d, obj, r: 0 }); k++; }
+  // clover, little weeds and pebbles in the grass (instanced, hidden under buildings like the flowers)
+  if (!grassBits) return; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), tq = new THREE.Quaternion(), sv = new V3();
+  const kinds = [['clover', 0x7cc95a, 520, 0.9, 1.3], ['weed', 0x6db552, 700, 0.8, 1.4], ['pebble', 0xc9bfb2, 260, 0.6, 1.2]];
+  kinds.forEach(([n, col, N, s0, s1], ki) => { const im = new THREE.InstancedMesh(groundKit(n), gkMat(col), N); let f = 0;
+    for (let i = 0; i < N * 6 && f < N; i++) { dseed(99000 + ki * 20000 + i); const d = dir(), e = elevation(d);
+      if (e < 0.45 || e > 2.8 || surfDist(d, spawnDir) < 1.5 || decorBlocked(d)) continue;
+      if (n !== 'pebble' && perlin(d.x * 9 + ki * 13, d.y * 9, d.z * 9 + 3) < -0.05) continue;   // in patches
+      const p = d.clone().multiplyScalar(R + elevation(d) - 0.025); q.setFromUnitVectors(Y, d).multiply(tq.setFromAxisAngle(Y, rng() * 6.283)); sv.setScalar(s0 + rng() * (s1 - s0));
+      im.setMatrixAt(f, m4.compose(p, q, sv)); grassBits.dirs.push([im, f, d]); f++; }
+    im.count = f; im.frustumCulled = false; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; decor.add(im); grassBits.meshes.push(im); });
+}
 
 // ---- after building: whoever / whatever ended up inside a new building steps out to the nearest free ground ----
 function inBuilt(p, pad) { for (const b of built) if (b.pl === PL.id && surfDist(b.d, p) < b.fp + pad) return b; return null; }
@@ -14620,10 +14669,10 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 requestAnimationFrame(frame);
 })();
 }
-var GLB_DATA = {}, GLB_NAMES = ["battery", "c_amber", "c_bloom", "c_home", "c_lamp", "c_lookout", "c_orchard", "c_tea", "char", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "hair", "house", "k_balloon", "k_floss", "k_gel", "k_gh", "k_home", "k_jars", "k_kite", "k_lamp", "k_market", "k_parasol", "l_cafe", "l_drill", "l_geo", "l_gh", "l_home", "l_lamp", "l_mirror", "l_salt", "lamp", "lumber", "market", "orchard", "r_deut", "r_home", "r_lamp", "r_leaf", "r_market", "r_mush", "r_o2", "r_pod", "r_tide", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "trees", "whale"];
+var GLB_DATA = {}, GLB_NAMES = ["battery", "c_amber", "c_bloom", "c_home", "c_lamp", "c_lookout", "c_orchard", "c_tea", "char", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "groundkit", "hair", "house", "k_balloon", "k_floss", "k_gel", "k_gh", "k_home", "k_jars", "k_kite", "k_lamp", "k_market", "k_parasol", "l_cafe", "l_drill", "l_geo", "l_gh", "l_home", "l_lamp", "l_mirror", "l_salt", "lamp", "lumber", "market", "orchard", "r_deut", "r_home", "r_lamp", "r_leaf", "r_market", "r_mush", "r_o2", "r_pod", "r_tide", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "trees", "whale"];
 (function () { var run = function () { __GAME__(); }; if (!GLB_NAMES.length || location.protocol === "file:") return run();
   var left = GLB_NAMES.length, done = function () { if (--left === 0) run(); };
-  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=a17a526c").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=91f4b635").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
     .then(function (b) { if (b) GLB_DATA[n] = new Uint8Array(b); done(); }, done); }); })();
 
 </script>
