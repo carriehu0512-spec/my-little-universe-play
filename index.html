@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.90</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.91</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -6543,7 +6543,17 @@ function longHairGeo(LEN, bob, lean) {
   g.computeVertexNormals(); return g;
 }
 /* Join the current forehead locks to the original long-hair surface at the temples. */
+/* the hairstyles sculpted in Blender (tools/blender/hair.py) over the code's own fitted shells: locks, grooves, sheen */
+const charParts = {}; function charPart(n) { if (charParts[n] !== undefined) return charParts[n]; const sc = typeof glbScene === 'function' && glbScene('char'); let g = null;
+  if (sc) { const o = glbFind(sc, n); if (o) o.traverse(c => { if (!g && c.isMesh) g = c.geometry; }); } return charParts[n] = g; }
+const hairLib = {}; function hairFromLib(style, lean) { const k = style + '_' + (lean > 0 ? 'r' : 'l'); if (hairLib[k] !== undefined) return hairLib[k];
+  const sc = typeof glbScene === 'function' && glbScene('hair'); let g = null; if (sc) { const o = glbFind(sc, 'hair_' + style + '_r'); if (o) o.traverse(c => { if (!g && c.isMesh) g = c.geometry; }); }
+  if (g && lean < 0) {   /* the other fringe direction: the mirror image (x flipped, faces turned back the right way) */
+    g = g.clone(); const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { P.setX(i, -P.getX(i)); if (N) N.setX(i, -N.getX(i)); }
+    if (g.index) { const I = g.index.array; for (let i = 0; i < I.length; i += 3) { const t = I[i + 1]; I[i + 1] = I[i + 2]; I[i + 2] = t; } } }
+  return hairLib[k] = g; }
 function hairGeo(style,lean) {
+  { const lg = hairFromLib(style, lean); if (lg) return lg; }
   if(style!=='long' && style!=='tucked') return sculptedHairGeo(style,lean);
   const key='original-'+style+lean;
   if(coiffures.has(key)) return coiffures.get(key);
@@ -6855,7 +6865,9 @@ function makeArm(side, shirtM, skin, suit, accent, y, longSl) {
   if (longSl) el.add(mesh(BAND_GEO, MM(shade(accent, -0.1)), 0.048, 0.016, 0.048, 0, -0.105, 0));   // knit cuff at the wrist
   if (suit) el.add(mesh(BAND_GEO, MM(0x8a86a0), 0.041, 0.016, 0.041, 0, -0.105, 0));   // glove cuff
   const hand = suit ? MM(0x8a86a0) : skin;
-  el.add(mesh(HEAD_GEO, hand, 0.052, 0.06, 0.042, 0, -0.15, 0.004), mesh(HEAD_GEO, hand, 0.022, 0.03, 0.02, -side * 0.04, -0.13, 0.025));
+  const hg = charPart('hand');   /* modelled in Blender (tools/blender/charparts.py): a mitten hand with a real thumb; the left one mirrored */
+  if (hg) { const h = new THREE.Mesh(hg, hand); h.scale.x = side; h.castShadow = true; el.add(h); }
+  else el.add(mesh(HEAD_GEO, hand, 0.052, 0.06, 0.042, 0, -0.15, 0.004), mesh(HEAD_GEO, hand, 0.022, 0.03, 0.02, -side * 0.04, -0.13, 0.025));
   return p;
 }
 const TORSO_PTS = new THREE.SplineCurve([[0, 0.025], [0.17, 0.022], [0.2, 0.004], [0.212, 0.03], [0.222, 0.17], [0.216, 0.3], [0.2, 0.38], [0.16, 0.438], [0.09, 0.47], [0, 0.48]].map(([x, y]) => new THREE.Vector2(x, y))).getPoints(28).map(v => new THREE.Vector2(Math.max(0.0001, v.x), v.y));
@@ -6991,7 +7003,9 @@ function makeHuman(sitting, suit, look) {
   body.add(legL, legR, armL, armR);
   // little hands and rounded shoes
   { const sc = suit ? 0x8a86a0 : L.shoes || [0x5a4a6a, 0xff8aa0, 0x6a8ac8, 0xe8a050][(rng() * 4) | 0], shoe = MM(sc), sole = MM(suit ? 0x6a6680 : 0xfaf6ee), toe = MM(shade(sc, 0.25));   // sneakers: coloured upper, cream sole, a lighter stripe round the foxing 
-    for (const l of [legL, legR]) l.add(mesh(HEAD_GEO, shoe, 0.09, 0.068, 0.125, 0, -0.29, 0.035), mesh(HEAD_GEO, sole, 0.082, 0.02, 0.117, 0, -0.342, 0.037), mesh(BAND_GEO, toe, 0.086, 0.01, 0.12, 0, -0.318, 0.035)); }
+    if (charPart('shoe_upper')) { const lace = MM(suit ? 0xd8d4e6 : 0xfaf6ee);   /* modelled in Blender (tools/blender/charparts.py): sneaker upper, cupsole with tread, stripe, laces, padded collar */
+      for (const l of [legL, legR]) for (const [n, m] of [['shoe_upper', shoe], ['shoe_sole', sole], ['shoe_tread', MM(shade(suit ? 0x6a6680 : 0xfaf6ee, -0.12))], ['shoe_stripe', toe], ['shoe_laces', lace]]) { const o = new THREE.Mesh(charPart(n), m); o.castShadow = true; l.add(o); } }
+    else for (const l of [legL, legR]) l.add(mesh(HEAD_GEO, shoe, 0.09, 0.068, 0.125, 0, -0.29, 0.035), mesh(HEAD_GEO, sole, 0.082, 0.02, 0.117, 0, -0.342, 0.037), mesh(BAND_GEO, toe, 0.086, 0.01, 0.12, 0, -0.318, 0.035)); }
   if (suit) {   // spacesuit: white suit with a coloured stripe, glass bubble helmet and a little backpack
     const am = MM(accent), grey = MM(0x8a86a0), pale = MM(0xd8d4e6);
     body.add(mesh(BAND_GEO, am, 0.224 * TFX, 0.028, 0.194 * TFZ, 0, hip + 0.106, 0));   // waist stripe hugging the suit
@@ -14606,10 +14620,10 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 requestAnimationFrame(frame);
 })();
 }
-var GLB_DATA = {}, GLB_NAMES = ["battery", "c_amber", "c_bloom", "c_home", "c_lamp", "c_lookout", "c_orchard", "c_tea", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "house", "k_balloon", "k_floss", "k_gel", "k_gh", "k_home", "k_jars", "k_kite", "k_lamp", "k_market", "k_parasol", "l_cafe", "l_drill", "l_geo", "l_gh", "l_home", "l_lamp", "l_mirror", "l_salt", "lamp", "lumber", "market", "orchard", "r_deut", "r_home", "r_lamp", "r_leaf", "r_market", "r_mush", "r_o2", "r_pod", "r_tide", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "trees", "whale"];
+var GLB_DATA = {}, GLB_NAMES = ["battery", "c_amber", "c_bloom", "c_home", "c_lamp", "c_lookout", "c_orchard", "c_tea", "char", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "hair", "house", "k_balloon", "k_floss", "k_gel", "k_gh", "k_home", "k_jars", "k_kite", "k_lamp", "k_market", "k_parasol", "l_cafe", "l_drill", "l_geo", "l_gh", "l_home", "l_lamp", "l_mirror", "l_salt", "lamp", "lumber", "market", "orchard", "r_deut", "r_home", "r_lamp", "r_leaf", "r_market", "r_mush", "r_o2", "r_pod", "r_tide", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "trees", "whale"];
 (function () { var run = function () { __GAME__(); }; if (!GLB_NAMES.length || location.protocol === "file:") return run();
   var left = GLB_NAMES.length, done = function () { if (--left === 0) run(); };
-  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=dd4b209f").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=a17a526c").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
     .then(function (b) { if (b) GLB_DATA[n] = new Uint8Array(b); done(); }, done); }); })();
 
 </script>
