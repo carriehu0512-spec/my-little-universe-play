@@ -888,7 +888,7 @@ body.studio #toast { top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
     <div class="onbS" id="onb0">
       <div class="onbArt">👋</div>
       <h1>欢迎回来</h1>
-      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.88</div>
+      <div class="sub" id="verTap">我内心的小宇宙 · 原型 v5.89</div>
       <div id="onbDaily" class="onbDaily"></div>
       <button class="onbLink" id="onbReplay">重看游戏介绍</button>
       <button class="onbLink" id="onbReset" style="color:var(--ink2)">从头开始</button>
@@ -3247,7 +3247,10 @@ function glbScene(name) {
 function glbMesh(p, mats) { const mm = p.m !== undefined ? mats[p.m] : softMat(0xcccccc), o = new THREE.Mesh(p.g, mm); o.userData.mat = mm.name; o.castShadow = o.receiveShadow = true; return o; }
 /* a fresh copy (shared geometry) with each mesh's material chosen by its Blender material name; names not in the map keep the file's colour */
 function glbModel(name, matByName) { const s = glbScene(name); if (!s) return null; const g = s.clone(true);
-  g.traverse(o => { if (o.isMesh && matByName && matByName[o.userData.mat]) o.material = matByName[o.userData.mat]; }); return g; }
+  g.traverse(o => { if (o.isMesh && matByName && matByName[o.userData.mat]) { let m = matByName[o.userData.mat];
+    /* a vertex-coloured material (the code's baked-shading look) on a model without vertex colours would render black: use a copy without them */
+    if (m.vertexColors && !o.geometry.attributes.color) { m._noVC = m._noVC || (() => { const c = m.clone(); c.vertexColors = false; return c; })(); m = m._noVC; }
+    o.material = m; } }); return g; }
 const glbFind = (g, name) => { let r = null; g.traverse(o => { if (!r && o.name === name) r = o; }); return r; };
 /* a creature from Blender: everything goes into one inner group (so the old 'body bob' still works), nodes found by name for the animation */
 function glbCreature(name, matByName) { const m = glbModel(name, matByName); if (!m) return null; const bd = new THREE.Group(); for (const k of [...m.children]) bd.add(k);
@@ -4700,6 +4703,15 @@ const BUD_HOUSE = (() => { const g = latheGeo([[1.0, -0.2], [1.12, 0.1], [1.2, 0
   return shadeVerts(g, w => { const ang = Math.atan2(w.z, w.x), lob = Math.pow(Math.abs(Math.sin(ang * 2.5 + w.y * 0.9)), 0.5); return 0.74 + 0.22 * sstep(-0.2, 2.1, w.y) + 0.1 * lob; }); })();
 function makeRoseHome() {
   const g = new THREE.Group(), pc = RB2.petal[rng() * 3 | 0], warm = glowMat(RB2.glow, 0.85);
+  /* modelled in Blender (tools/blender/rose.py r_home); petal colours still follow pc, the rng parts stay below in the same order */
+  const hm = glbModel('r_home', { bud: NM(new THREE.Color(pc).offsetHSL(0, 0, 0.06).getHex()), petal_out: petM(new THREE.Color(pc).offsetHSL(0, 0.05, -0.05).getHex()), petal_crown: petM(new THREE.Color(pc).offsetHSL(0, 0, -0.06).getHex()), glow_warm: warm, glow_pistil: glowMat(0xfff4c8, 0.6), glow_pollen: glowMat(0xffe89a, 0.7) });
+  if (hm) { for (const k of [...hm.children]) g.add(k);
+    const d = new THREE.Group(); d.position.set(0, 0.0, 1.13); g.add(d);
+    archDoor(g, d, { z: 0.16, w: 0.64, h: 1.06, depth: 0.5, frame: softMat(0xa58ad6), leaf: softMat([0x6e4cb4, 0x4a6fc4, 0xa84a86][rng() * 3 | 0]), knob: warm });
+    roseLeaf(d, -0.05, 1.27, 0.42, Math.PI, 0.25, 0.75, RB2.leaf); roseLeaf(d, 0.2, 1.25, 0.4, Math.PI - 0.5, 0.35, 0.55, RB2.leaf2);
+    leafSkirt(g, 9, 1.05, 0.5, RB2.leaf2);
+    for (const [x, z] of [[0.8, 1.35], [-0.85, 1.3]]) { const b = makeBellPlant(); b.scale.setScalar(0.45); b.position.set(x, 0, z); g.add(b); }
+    return g; }
   const core = new THREE.Mesh(BUD_HOUSE, NM(new THREE.Color(pc).offsetHSL(0, 0, 0.06).getHex())); core.castShadow = true; g.add(core);
   const pm = petM(new THREE.Color(pc).offsetHSL(0, 0.05, -0.05).getHex()); petalRing(g, 5, 1.45, 1.3, 0.38, -0.05, pm, 0.95, 0.95);   // five outer petals curling away from the bud
   petalRing(g, 5, 0.7, 0.55, 1.05, 1.92, petM(new THREE.Color(pc).offsetHSL(0, 0, -0.06).getHex()), 0.2);   // a small crown of petals on top
@@ -4732,6 +4744,8 @@ const VEIN_GEO = (() => {   /* veins that follow the leaf's own droop: a midrib 
   return mergeParts(P.map(([g, m]) => { const c = new Float32Array(g.attributes.position.count * 3).fill(1); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return [g, m]; })); })();
 function makeLeafPanel() {
   const g = new THREE.Group(), lm = petM(RB2.leaf), vein = glowMat(0xe8d8ff, 0.5), st = NM(RB2.stem);
+  /* modelled in Blender (tools/blender/rose.py r_leaf); the leaf skirt stays code (rng) */
+  { const m = glbModel('r_leaf', { glow_vein: vein, glow_pistil: glowMat(RB2.glow, 0.5) }); if (m) { for (const k of [...m.children]) g.add(k); leafSkirt(g, 5, 0.12, 0.42, RB2.leaf2); return g; } }
   const pts = [new V3(0, 0, 0), new V3(0.05, 0.6, 0), new V3(-0.05, 1.1, 0.05), new V3(0, 1.35, 0)];
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.07, 10), softMat(RB2.stem)));
   for (const y of [0.45, 0.9]) g.add(mesh(new THREE.TorusGeometry(0.075, 0.02, 6, 16), softMat(0xd8c8e6), 1, 1, 1, pts[1].x * y / 0.6 * 0.6, y, 0).rotateX(Math.PI / 2));   /* stem joints */
@@ -4749,6 +4763,11 @@ const POD_GEO = (() => { const g = latheGeo([[0.0, -0.55], [0.22, -0.45], [0.36,
   return shadeVerts(g, w => 0.8 + 0.3 * Math.abs(Math.sin(Math.atan2(w.z, w.x) * 3)) - 0.1 * sstep(0, 0.55, w.y)); })();
 function makeSeedPodStore() {
   const g = new THREE.Group(), st = softMat(RB2.stem), pod = glowVC(0xf6b0dc);
+  /* modelled in Blender (tools/blender/rose.py r_pod); the root leaf skirts stay code (rng); pod0/pod1 swing */
+  { const m = glbModel('r_pod', { glow_pod: glowMat(0xf6b0dc, 0.5) }); if (m) { for (const k of [...m.children]) g.add(k);
+    for (const x of [-0.72, 0.72]) { const f = new THREE.Group(); f.position.set(x, 0, 0); g.add(f); leafSkirt(f, 4, 0.08, 0.36, RB2.leaf2); }
+    const pods = [glbFind(g, 'pod0'), glbFind(g, 'pod1')].filter(Boolean); pods.forEach((p, i) => { g.userData['k_pod' + i] = p; });
+    animList().push(t => { pods.forEach((p, i) => { p.rotation.z = Math.sin(t * 0.8 + i * 2) * 0.06; }); }); return g; } }
   const pts = [new V3(-0.7, 0, 0), new V3(-0.6, 1.4, 0), new V3(0, 2.05, 0), new V3(0.6, 1.4, 0), new V3(0.7, 0, 0)];
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.08, 10), st));
   for (const x of [-0.72, 0.72]) { const f = new THREE.Group(); f.position.set(x, 0, 0); g.add(f); leafSkirt(f, 4, 0.08, 0.36, RB2.leaf2); f.add(roseMoss(0.24)); }   /* the stem's roots */
@@ -4766,6 +4785,13 @@ function makeSeedPodStore() {
 const BLOCK_GEO = (() => { const P = []; for (let i = 0; i < 6; i++) for (const z of [-1, 1]) { const g = rboxGeo(0.34, 0.34, 0.2, 0.05, 2); shadeVerts(g, v => 0.86 + 0.18 * (v.y + 0.17) * 3 + (i % 2) * 0.04); P.push([g, M4(-0.9 + i * 0.36, 0.0, z * 0.45, 0, 0, 0, 1, 1, 1)]); } return mergeParts(P); })();
 function makeTideMill() {
   const g = new THREE.Group(), stone = softMat(0xc6b0e0), water = new THREE.MeshBasicMaterial({ color: 0x7a6ae0 });
+  /* modelled in Blender (tools/blender/rose.py r_tide); the petal colour pick (rng) and the ripples stay code */
+  const pc0 = RB2.petal[rng() * 3 | 0];
+  { const m = glbModel('r_tide', { petal: softMat(pc0) }); if (m) { for (const k of [...m.children]) g.add(k);
+    const rip = new THREE.MeshBasicMaterial({ color: 0xb8acff, transparent: true, opacity: 0.6 }); const rips = [];
+    for (let i = 0; i < 4; i++) { const r = mesh(HEAD_GEO_LO(), rip, 0.18, 0.005, 0.05, -0.8 + i * 0.5, 0.145, (i % 2 - 0.5) * 0.3); r.castShadow = false; g.add(r); rips.push(r); }
+    const wheel = glbFind(g, 'wheel');
+    g.userData.k_wheel = wheel; animList().push(t => { wheel.rotation.z = t * 0.6; rips.forEach((r, i) => { r.position.x = -0.9 + ((t * 0.25 + i * 0.5) % 2.0); }); }); return g; } }
   g.add(RB(2.2, 0.2, 1.1, 0.08, stone, 0, -0.06, 0), RB(2.0, 0.04, 0.7, 0.05, water, 0, 0.12, 0));   // a little channel of violet seawater
   const bl = new THREE.Mesh(BLOCK_GEO, NM(0xc6b0e0)); bl.position.y = 0.16; bl.castShadow = bl.receiveShadow = true; g.add(bl);   /* the channel walls, laid in blocks */
   const rip = new THREE.MeshBasicMaterial({ color: 0xb8acff, transparent: true, opacity: 0.6 }); const rips = [];
@@ -4773,7 +4799,7 @@ function makeTideMill() {
   for (const x of [-1.0, 0.95]) g.add(mesh(HEAD_GEO_LO(), softMat(RB2.moss), 0.22, 0.08, 0.16, x, 0.32, 0.5 * (x > 0 ? 1 : -1)));   /* moss on the walls */
   for (const z of [-0.5, 0.5]) { g.add(RB(0.22, 1.2, 0.18, 0.06, softMat(RB2.stem), 0, 0.6, z), RB(0.3, 0.08, 0.26, 0.04, softMat(0xd8c8e6), 0, 1.22, z)); }
   const wheel = new THREE.Group(); wheel.position.set(0, 0.95, 0); g.add(wheel);
-  const pm = petM(RB2.petal[rng() * 3 | 0]);
+  const pm = petM(pc0);
   for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, p = new THREE.Mesh(PETAL_GEO, pm); p.scale.set(0.5, 0.8, 0.6); p.rotation.set(0, 0, a); p.position.z = 0; p.castShadow = true; wheel.add(p); }
   wheel.add(mesh(HEAD_GEO, glowMat(RB2.glow, 0.5), 0.16, 0.16, 0.2, 0, 0, 0), mesh(G.cyl, softMat(RB2.stem), 0.05, 1.05, 0.05, 0, 0, 0).rotateX(Math.PI / 2));
   for (const z of [-0.12, 0.12]) wheel.add(mesh(G.cyl, softMat(0xd8c8e6), 0.1, 0.03, 0.1, 0, 0, z).rotateX(Math.PI / 2));   /* hub caps */
@@ -4784,6 +4810,9 @@ function makeTideMill() {
 // 氧气花塔 · oxygen flower tower: a tall stem with tiers of cupped blossoms that breathe out little bubbles of oxygen
 function makeO2Flower() {
   const g = new THREE.Group(), st = softMat(RB2.stem), pm = petM(0xc8e8ff);
+  /* modelled in Blender (tools/blender/rose.py r_o2); leaf skirt (rng) and bubbles stay code */
+  { const m = glbModel('r_o2', { petal_o2: pm, petal_o2b: petM(0xe0f2ff), glow_o2: glowMat(0xe8fbff, 0.4) }); if (m) { for (const k of [...m.children]) g.add(k); leafSkirt(g, 5, 0.1, 0.4, RB2.leaf2);
+    addPlume(g, { y: 2.4, n: 6, col: 0xe8fbff, op: 0.6, rate: 0.3, h: 1.2, r0: 0.03, r1: 0.06, drift: 0.2 }); return g; } }
   g.add(mesh(G.cyl, st, 0.08, 2.3, 0.08, 0, 1.15, 0));
   for (const [y, s] of [[0.9, 0.75], [1.6, 0.6], [2.25, 0.5]]) { const t = new THREE.Group(); t.position.y = y; g.add(t); petalRing(t, 6, 0.55 * s / 0.6, 0.45 * s / 0.6, 0.9, 0, pm, y);
     petalRing(t, 6, 0.36 * s / 0.6, 0.3 * s / 0.6, 0.45, 0.02, petM(0xe0f2ff), y + 0.5);   /* an inner ring of smaller petals */
@@ -4800,6 +4829,8 @@ const BASIN_GEO = (() => { const g = latheGeo([[1.15, -0.15], [1.18, 0.1], [1.2,
   return shadeVerts(g, w => { const ang = Math.atan2(w.z, w.x); return 0.8 + 0.2 * sstep(-0.15, 0.26, w.y) - (Math.abs(Math.sin(ang * 9)) < 0.08 && w.y < 0.22 ? 0.18 : 0); }); })();   /* a stone rim, with the joints between its blocks */
 function makeDeutStill() {
   const g = new THREE.Group(), glass = new THREE.MeshStandardMaterial({ color: 0x6a8cff, emissive: 0x1a3aa0, roughness: 0.4, transparent: true, opacity: 0.85 });
+  /* modelled in Blender (tools/blender/rose.py r_deut) */
+  { const m = glbModel('r_deut', { glass_gourd: glass }); if (m) { for (const k of [...m.children]) g.add(k); return g; } }
   const bs = new THREE.Mesh(BASIN_GEO, NM(0xc6b0e0)); bs.castShadow = bs.receiveShadow = true; g.add(bs); g.add(mesh(G.cyl, new THREE.MeshBasicMaterial({ color: 0x5a6ae0 }), 1.0, 0.02, 1.0, 0, 0.17, 0));
   const pos = [[0, 0, 0.9], [-0.55, 0.3, 0.7], [0.5, -0.35, 0.65]];
   for (const [x, z, s] of pos) { const v = new THREE.Mesh(GOURD_GEO, glass); v.scale.setScalar(s * 1.1); v.position.set(x, 0.15, z); g.add(v);
@@ -4815,6 +4846,10 @@ function makeDeutStill() {
 const TEA_STEM = shadeVerts(latheGeo([[1.05, -0.2], [1.0, 0.0], [0.88, 0.3], [0.8, 0.9], [0.84, 1.4], [0.95, 1.6], [0.0, 1.62]], 44), v => 0.8 + 0.2 * sstep(-0.2, 1.6, v.y));
 function makeMushTea() {
   const g = new THREE.Group(), capC = RB2.petal[rng() * 3 | 0], warm = glowMat(RB2.glow, 0.85);
+  /* modelled in Blender (tools/blender/rose.py r_mush); the cap takes capC; the door and the leaf skirt (rng) stay code */
+  { const m = glbModel('r_mush', { cap: NM(capC), glow_warm: warm, glow_gills: glowMat(0xffe8f6, 0.5), glow_bell: glowMat(0xfff0c0, 0.6) }); if (m) { for (const k of [...m.children]) g.add(k);
+    const d = new THREE.Group(); d.position.set(0, 0, 0.92); g.add(d); archDoor(g, d, { w: 0.78, h: 1.34, depth: 0.3, frame: softMat(0xf2dcc8), leaf: softMat(0x8a6ac8), knob: warm });
+    leafSkirt(g, 8, 1.0, 0.45, RB2.leaf2); return g; } }
   const st = new THREE.Mesh(TEA_STEM, NM(0xfaf2f6)); st.castShadow = true; g.add(st);
   const cap = new THREE.Mesh(MUSH_CAP, NM(capC)); cap.scale.set(1.75, 1.3, 1.75); cap.position.y = 1.55; cap.castShadow = true; g.add(cap);
   const gills = new THREE.Mesh(MUSH_GILLS, glowVC(0xffe8f6)); gills.scale.set(1.75, 1.3, 1.75); gills.position.y = 1.55 - 1.0 * 1.3 + 0.02; g.add(gills);
@@ -4838,6 +4873,8 @@ function makeMushTea() {
 // 花灯 · bloom lamp: a curved jointed stem holding one hanging bell-flower with a scalloped mouth that glows
 function makeBloomLamp() {
   const g = new THREE.Group();
+  /* modelled in Blender (tools/blender/rose.py r_lamp); the leaf skirt stays code (rng) */
+  { const m = glbModel('r_lamp', { glow_bell: glowMat(0xfff0c0, 0.7) }); if (m) { for (const k of [...m.children]) { if (k.name === 'bell' || k.name === 'stamen') k.castShadow = false; g.add(k); } leafSkirt(g, 4, 0.06, 0.3, RB2.leaf2); return g; } }
   const pts = [new V3(0, 0, 0), new V3(0.05, 1.2, 0), new V3(0.25, 1.75, 0), new V3(0.5, 1.7, 0)];
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 18, 0.045, 8), softMat(0x9a7ac8)));
   const b = new THREE.Mesh(BELL_GEO, glowVC(0xfff0c0)); b.material.side = THREE.DoubleSide; b.scale.setScalar(2.1); b.position.set(0.52, 1.24, 0); g.add(b);
@@ -4850,6 +4887,8 @@ function makeBloomLamp() {
 // 花市 · flower market: three flower-cup stalls — each a big open blossom on a short stem roofing a moss counter with buckets of flowers and a sign
 function makeFlowerMarket() {
   const g = new THREE.Group(), goods = [[0xff8ab8, 0xffd04a, 0xffffff], [0x9ad8ff, 0xc8a8ff, 0xfff0a8], [0xb8e07a, 0xff9a8a, 0xe8c8ff]];
+  /* modelled in Blender (tools/blender/rose.py r_market); the leaf skirt stays code (rng) */
+  { const m = glbModel('r_market', { keep_roofpetal0: petM(RB2.petal[0]), keep_roofpetal1: petM(RB2.petal[1]), keep_roofpetal2: petM(RB2.petal[2]) }); if (m) { for (const k of [...m.children]) g.add(k); leafSkirt(g, 10, 1.6, 0.4, RB2.leaf2); return g; } }
   for (let i = 0; i < 3; i++) { const s = new THREE.Group(); s.position.set((i - 1) * 1.15, 0, 0); g.add(s);
     s.add(RB(0.85, 0.55, 0.5, 0.12, softMat(0xdac4ee), 0, 0.28, 0.1), RB(0.88, 0.07, 0.53, 0.04, softMat(RB2.moss), 0, 0.58, 0.1));   /* a moss-topped counter */
     for (let k = 0; k < 3; k++) { const bk = new THREE.Group(); bk.position.set(-0.27 + k * 0.27, 0.61, 0.12); s.add(bk); bk.add(mesh(G.cyl, softMat(0xf0e6f6), 0.08, 0.12, 0.08, 0, 0.06, 0), mesh(G.cyl, softMat(0xc8a8e0), 0.085, 0.02, 0.085, 0, 0.1, 0));
@@ -4914,6 +4953,16 @@ const stripeM = () => softMat(0xffffff, { map: STRIPE_TEX() });
 const GEL_DOME = shadeVerts(latheGeo([[1.55, -0.15], [1.55, 0.05], [1.48, 0.38], [1.3, 0.72], [1.0, 0.98], [0.6, 1.14], [0.0, 1.2]], 56), v => 0.8 + 0.24 * sstep(-0.1, 1.2, v.y));
 function makeCloudHome() {
   const g = new THREE.Group(), c = [CB.pink, CB.mint, CB.lilac, CB.sky, CB.butter][rng() * 5 | 0], warm = glowMat(0xffe8b8, 0.8);
+  /* modelled in Blender (tools/blender/candy.py k_home); icing drips, sprinkles, clouds and the door colour stay code (rng, same order) */
+  { const m = glbModel('k_home', { dome: natMat({ color: c, emissive: new THREE.Color(c).multiplyScalar(0.08) }), icing: softMat(0xfffaf4), glow_warm: warm, stripe_b: softMat(0xff8ab8) }); if (m) { for (const k of [...m.children]) g.add(k);
+    const icing = softMat(0xfffaf4); dripIcing(g, 0.86, 1.04, 16, icing, 0.2, 0.065);
+    sprinkles(g, 40, i => { const a = rng() * 6.283, r = Math.sqrt(rng()) * 0.72, y = 1.08 + 0.2 * Math.sqrt(Math.max(0, 1 - (r / 0.86) ** 2)); return [new V3(Math.cos(a) * r, y + 0.005, Math.sin(a) * r), new V3(Math.cos(a) * r * 0.4, 1, Math.sin(a) * r * 0.4).normalize()]; });
+    cloudRing(g, 1.5, 0.08, 14, 0.36);
+    const d = new THREE.Group(); d.position.set(0, 0, 1.38); g.add(d);
+    archDoor(g, d, { w: 0.64, h: 1.06, t: 0.12, depth: 0.5, frame: softMat(CB.cream), leaf: softMat([0xff8ab8, 0x8ab8ff, 0xffb86a][rng() * 3 | 0]), knob: warm });
+    for (const [x, s] of [[-0.25, 0.3], [0.05, 0.36], [0.3, 0.28]]) cloudPuff(d, x, 1.2, 0.02, s, 0xffffff, 0.7);
+    cloudPuff(g, 0.6, 1.45, -0.35, 0.2, 0xffffff, 0.7);
+    addPlume(g, { y: 1.55, n: 5, col: 0xffffff, op: 0.7, rate: 0.15, h: 0.9, r0: 0.08, r1: 0.18, drift: 0.6 }).position.set(0.6, 1.55, -0.35); return g; } }
   const dome = new THREE.Mesh(GEL_DOME, natMat({ color: c, emissive: new THREE.Color(c).multiplyScalar(0.08) })); dome.castShadow = dome.receiveShadow = true; g.add(dome);
   const icing = softMat(0xfffaf4); dripIcing(g, 0.86, 1.04, 16, icing, 0.2, 0.065);   /* cream icing poured over the top, dripping down */
   g.add(mesh(HEAD_GEO, icing, 0.86, 0.2, 0.86, 0, 1.08, 0));
@@ -4934,6 +4983,8 @@ function makeCloudHome() {
 function makeSunParasol() {
   const g = new THREE.Group(), cell = softMat(0xffffff, { map: SOLAR_TEX, roughness: 0.7, emissive: 0x3a3450 });   // lifted a little so the cells read pastel, not navy
   cloudRing(g, 0.0, 0.05, 1, 0.01);
+  /* modelled in Blender (tools/blender/candy.py k_parasol); the cloud puffs stay code (rng) */
+  { const m = glbModel('k_parasol', { cell, stripe_b: softMat(0xff8ab8) }); if (m) { for (const k of [...m.children]) g.add(k); for (const [x, z] of [[0, 0], [-0.95, 0.35], [0.9, 0.45]]) cloudPuff(g, x, 0.05, z, 0.36, 0xffffff, 0.6); return g; } }
   for (const [x, z, h, s] of [[0, 0, 1.0, 0.95], [-0.95, 0.35, 0.75, 0.7], [0.9, 0.45, 0.7, 0.65]]) { const p = new THREE.Group(); p.position.set(x, 0, z); g.add(p);
     p.add(mesh(G.cyl, stripeM(), 0.05, h, 0.05, 0, h / 2, 0));
     const top = new THREE.Group(); top.position.y = h; top.rotation.x = -0.35; p.add(top);
@@ -4947,8 +4998,10 @@ function makeSunParasol() {
 // 风筝发电机 · kite generator: the thick, ever-moving air is the best power here — a big soft kite flies on a line from a squat winch
 function makeKiteGen() {
   const g = new THREE.Group(), body = softMat(CB.lilac), line = softMat(0xfff4fa);
+  /* the winch is modelled in Blender (tools/blender/candy.py k_kite); the kite, clouds and tether stay code */
+  const km = glbModel('k_kite', { stripe_b: softMat(0xff8ab8) }); if (km) for (const k of [...km.children]) g.add(k); else {
   g.add(mesh(G.cyl, softMat(CB.cream), 0.75, 0.4, 0.75, 0, 0.2, 0), mesh(G.cyl, body, 0.6, 0.35, 0.6, 0, 0.55, 0), mesh(HEMI_GEO, softMat(CB.pink), 0.6, 0.3, 0.6, 0, 0.72, 0));
-  const drum = mesh(G.cyl, stripeM(), 0.22, 0.6, 0.22, 0, 1.05, 0); drum.rotation.z = Math.PI / 2; g.add(drum);
+  const drum = mesh(G.cyl, stripeM(), 0.22, 0.6, 0.22, 0, 1.05, 0); drum.rotation.z = Math.PI / 2; g.add(drum); }
   cloudRing(g, 0.8, 0.1, 10, 0.28);
   const kite = new THREE.Group(); g.add(kite); const sail = softMat([0xff9ac8, 0x9ad0ff, 0xffd06a][rng() * 3 | 0], { side: THREE.DoubleSide });
   const ks = new THREE.Shape(); ks.moveTo(0, 0.55); ks.quadraticCurveTo(0.5, 0.15, 0.45, 0); ks.quadraticCurveTo(0.3, -0.45, 0, -0.6); ks.quadraticCurveTo(-0.3, -0.45, -0.45, 0); ks.quadraticCurveTo(-0.5, 0.15, 0, 0.55);
@@ -4968,6 +5021,8 @@ const JAR_GEO = latheGeo([[0.0, 0.0], [0.42, 0.02], [0.5, 0.2], [0.5, 0.7], [0.4
 function makeCandyJars() {
   const g = new THREE.Group(), glass = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, transparent: true, opacity: 0.42, roughness: 0.25, depthWrite: false });
   for (const [x, z, s2] of [[-0.9, 0.3, 0.35], [0.95, 0.2, 0.3], [0, -0.55, 0.32]]) cloudPuff(g, x, 0.05, z, s2, 0xffffff, 0.6);
+  /* modelled in Blender (tools/blender/candy.py k_jars) */
+  { const m = glbModel('k_jars', { glass_jar: glass, glow_fill0: glowMat(0xff9ac8, 0.35), glow_fill1: glowMat(0x9ae0c8, 0.35) }); if (m) { for (const k of [...m.children]) { if (/_glass$/.test(k.name)) k.renderOrder = 2; g.add(k); } return g; } }
   for (const [x, c, s] of [[-0.55, 0xff9ac8, 1], [0.55, 0x9ae0c8, 0.85]]) { const j = new THREE.Group(); j.position.x = x; j.scale.setScalar(s); g.add(j);
     const fill = new THREE.Mesh(JAR_GEO, glowMat(c, 0.35)); fill.scale.set(0.9, 0.72, 0.9); fill.position.y = 0.03; j.add(fill);
     for (let k = 0; k < 7; k++) { const a = k * 0.9, cc = [0xffffff, 0xfff0a8, 0xc8b8ff, 0xffb8d8][k % 4], wr = new THREE.Group(); wr.position.set(Math.cos(a) * 0.28, 0.18 + (k % 3) * 0.15, Math.sin(a) * 0.28); wr.rotation.set(k, k * 2, 0); j.add(wr);   /* wrapped candies */
@@ -4985,6 +5040,10 @@ function makeCandyJars() {
 // 气凝胶工坊 · aerogel works: a squat round workshop with a big spinning bowl on top that spins air into fluffy aerogel
 function makeGelWorks() {
   const g = new THREE.Group();
+  /* modelled in Blender (tools/blender/candy.py k_gel); the spun floss and the cloud ring stay code; 'bowl' spins */
+  { const m = glbModel('k_gel', { glow_warm: glowMat(0xffe8c0, 0.7), stripe_b: softMat(0xff8ab8) }); if (m) { for (const k of [...m.children]) g.add(k); const bowl = glbFind(g, 'bowl');
+    const floss = new THREE.Group(); bowl.add(floss); const fm = natMat({ color: 0xeaf4ff, emissive: 0x303844 }); for (const [x, y, z, r] of [[0, 0.45, 0, 0.5], [0.32, 0.36, 0.1, 0.32], [-0.3, 0.38, -0.1, 0.34], [0, 0.72, 0.05, 0.32]]) { const f = new THREE.Mesh(FLOSS_GEO, fm); f.scale.setScalar(r); f.position.set(x, y, z); f.rotation.y = x * 5; floss.add(f); }
+    cloudRing(g, 1.05, 0.08, 12, 0.26); g.userData.k_bowl = bowl; animList().push(t => { bowl.rotation.y = t * 0.9; }); return g; } }
   g.add(mesh(G.cyl, softMat(CB.sky), 1.0, 0.85, 1.0, 0, 0.42, 0), mesh(G.cyl, stripeM(), 1.03, 0.14, 1.03, 0, 0.88, 0));
   const door = mesh(G.cyl, softMat(0x8ab8ff), 0.26, 0.06, 0.26, 0, 0.34, 1.0); door.rotation.x = Math.PI / 2; door.scale.set(0.26, 0.06, 0.4); g.add(door);
   const bowl = new THREE.Group(); bowl.position.y = 0.95; g.add(bowl);
@@ -5000,6 +5059,14 @@ function makeGelWorks() {
 // 棉花糖店 · cotton-candy shop: a round kiosk with a scalloped candy-stripe awning, a giant cotton-candy sign and a cloud counter
 function makeFlossShop() {
   const g = new THREE.Group(), warm = glowMat(0xffe8c0, 0.7);
+  /* modelled in Blender (tools/blender/candy.py k_floss); the spun floss and clouds stay code (rng, same order) */
+  { const m = glbModel('k_floss', { glow_warm: warm, stripe_b: softMat(0xff9ac8) }); if (m) { for (const k of [...m.children]) g.add(k);
+    const s = new THREE.Group(); s.position.y = 1.55; g.add(s);
+    { const fm = natMat({ color: 0xffb8d8, emissive: 0x402030 }); for (const [x, y, z, r] of [[0, 0.62, 0, 0.38], [0.22, 0.5, 0.1, 0.26], [-0.2, 0.52, -0.08, 0.27], [0.05, 0.85, 0, 0.24]]) { const f = new THREE.Mesh(FLOSS_GEO, fm); f.scale.setScalar(r); f.position.set(x, y, z); s.add(f); } }
+    for (let i = 0; i < 4; i++) { const a = 3.7 + i * 0.6; cloudPuff(g, Math.cos(a) * 1.3, 0.12, Math.sin(a) * 1.3, 0.38, 0xffffff, 0.7); }
+    for (const x of [-0.42, 0.42]) cloudPuff(g, x, 0.29, 1.66, 0.22, 0xffffff, 0.45);
+    for (const x of [-0.3, 0.1, 0.4]) { const f = new THREE.Mesh(FLOSS_GEO, natMat({ color: [0xffb8d8, 0xc8b8ff, 0xb8e8ff][(x * 10 + 5) % 3 | 0], emissive: 0x302030 })); f.scale.setScalar(0.08); f.position.set(x, 0.56, 1.06); g.add(f); }
+    g.userData.seats = [[-0.42, 0.34, 1.66, 0, -1], [0.42, 0.34, 1.66, 0, -1]]; g.userData.seatWay = [[0, 0, 2.3]]; return g; } }
   g.add(mesh(G.cyl, softMat(CB.cream), 1.0, 0.95, 1.0, 0, 0.48, 0));
   g.add(RB(1.1, 0.5, 0.2, 0.06, warm, 0, 0.6, 0.93));   // the glowing serving window
   g.add(mesh(new THREE.ConeGeometry(1.35, 0.55, 16), stripeM(), 1, 1, 1, 0, 1.22, 0));
@@ -5017,6 +5084,8 @@ function makeFlossShop() {
 // 糖果灯 · lollipop lamp: a candy-striped post topped with a glowing swirl drop
 function makeCandyLamp() {
   const g = new THREE.Group(), glow = glowMat(0xfff0f8, 0.85);
+  /* modelled in Blender (tools/blender/candy.py k_lamp); the cloud puff stays code (rng) */
+  { const m = glbModel('k_lamp', { glow_drop: glow, stripe_b: softMat(0xff8ab8) }); if (m) { for (const k of [...m.children]) { if (k.name === 'drop') k.castShadow = false; g.add(k); } cloudPuff(g, 0, 0.04, 0, 0.3, 0xffffff, 0.6); return g; } }
   g.add(mesh(G.cyl, stripeM(), 0.06, 1.7, 0.06, 0, 0.85, 0)); cloudPuff(g, 0, 0.04, 0, 0.3, 0xffffff, 0.6);
   g.add(mesh(HEAD_GEO, glow, 0.22, 0.22, 0.22, 0, 1.88, 0), mesh(new THREE.TorusGeometry(0.22, 0.035, 8, 24), softMat(CB.pink), 1, 1, 1, 0, 1.88, 0), mesh(G.cyl, softMat(CB.pink), 0.09, 0.06, 0.09, 0, 1.68, 0));
   for (const sx of [-1, 1]) { const l = mesh(HEAD_GEO, softMat(0xff8ab8), 0.1, 0.06, 0.03, sx * 0.1, 1.6, 0.06); l.rotation.z = sx * 0.45; g.add(l); } g.add(mesh(HEAD_GEO, softMat(0xff8ab8), 0.04, 0.04, 0.04, 0, 1.6, 0.07));   /* a ribbon bow */
@@ -5044,6 +5113,13 @@ function makeSweetsMarket() {
     s => { s.add(mesh(new THREE.ConeGeometry(0.5, 0.35, 14), natMat({ color: 0xf0c890, map: WAFFLE_TEX() }), 1, 1, 1, 0, 1.3, 0).rotateX(Math.PI)); s.add(mesh(HEAD_GEO, softMat(0xdcd0ff), 0.58, 0.45, 0.58, 0, 1.55, 0));
       const dm = softMat(0xdcd0ff); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283, L = 0.1 + rng() * 0.14; s.add(mesh(HEAD_GEO, dm, 0.07, L, 0.06, Math.cos(a) * 0.52, 1.42 - L * 0.5, Math.sin(a) * 0.52)); }   /* melting drips */
       s.add(mesh(HEAD_GEO, softMat(0xff5a7a), 0.09, 0.09, 0.09, 0.1, 2.02, 0.05)); } ];
+  /* modelled in Blender (tools/blender/candy.py k_market); the little cakes, sprinkles, drips and clouds stay code (rng, same order) */
+  const mm = glbModel('k_market', { stripe_b: softMat(0xff8ab8) }); if (mm) { for (const k of [...mm.children]) if (!/^plates/.test(k.name)) g.add(k);
+    for (let i = 0; i < 3; i++) { const s = new THREE.Group(); s.position.set((i - 1) * 1.2, 0, 0); g.add(s);
+      for (let k = 0; k < 4; k++) { const x = -0.3 + k * 0.2, c = [0xff9ac8, 0xfff0a8, 0xbff0dc, 0xc8b8ff][k]; s.add(mesh(G.cyl, softMat(0xffffff), 0.07, 0.015, 0.07, x, 0.61, 0.15)); if (k % 2) macaron(s, x, 0.63, 0.15, 0.06, c); else { s.add(mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.05, 10), softMat(0xffd8e8), 1, 1, 1, x, 0.65, 0.15), mesh(HEAD_GEO, softMat(0xfff8fa), 0.05, 0.035, 0.05, x, 0.69, 0.15), mesh(HEAD_GEO, softMat(0xff5a7a), 0.015, 0.015, 0.015, x, 0.73, 0.15)); } }
+      if (i === 0) sprinkles(s, 24, () => { const a = rng() * 6.283, h = rng(), r = 0.58 * (1 - h) + 0.05; return [new V3(Math.cos(a) * r, 1.48 + h * 0.42, Math.sin(a) * r), new V3(Math.cos(a), 0.8, Math.sin(a)).normalize()]; });
+      if (i === 2) { const dm = softMat(0xdcd0ff); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283, L = 0.1 + rng() * 0.14; s.add(mesh(HEAD_GEO, dm, 0.07, L, 0.06, Math.cos(a) * 0.52, 1.42 - L * 0.5, Math.sin(a) * 0.52)); } } }
+    for (let i = 0; i < 5; i++) cloudPuff(g, -1.7 + i * 0.85, 0.06, 0.62, 0.42, 0xffffff, 0.6); return g; }
   for (let i = 0; i < 3; i++) { const s = new THREE.Group(); s.position.set((i - 1) * 1.2, 0, 0); g.add(s);
     s.add(RB(0.85, 0.6, 0.55, 0.15, softMat(CB.cream), 0, 0.3, 0.05));
     for (let k = 0; k < 4; k++) { const x = -0.3 + k * 0.2, c = [0xff9ac8, 0xfff0a8, 0xbff0dc, 0xc8b8ff][k]; s.add(mesh(G.cyl, softMat(0xffffff), 0.07, 0.015, 0.07, x, 0.61, 0.15)); if (k % 2) macaron(s, x, 0.63, 0.15, 0.06, c); else { s.add(mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.05, 10), softMat(0xffd8e8), 1, 1, 1, x, 0.65, 0.15), mesh(HEAD_GEO, softMat(0xfff8fa), 0.05, 0.035, 0.05, x, 0.69, 0.15), mesh(HEAD_GEO, softMat(0xff5a7a), 0.015, 0.015, 0.015, x, 0.73, 0.15)); } }   /* little cakes on plates */
@@ -5056,6 +5132,13 @@ function makeSweetsMarket() {
 // 云温室 · cloud greenhouse: a squat glass bubble on a cloud, strawberry plants and lettuce inside
 function makeCloudGreenhouse() {
   const g = new THREE.Group();
+  /* the shell is modelled in Blender (tools/blender/candy.py k_gh); clouds and plants stay code */
+  const ghm = glbModel('k_gh', { glass_dome: new THREE.MeshStandardMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.32, roughness: 0.25, depthWrite: false }) });
+  if (ghm) { for (const k of [...ghm.children]) { if (k.name === 'dome') k.renderOrder = 2; g.add(k); } cloudRing(g, 1.2, 0.08, 14, 0.3);
+    for (let i = 0; i < 8; i++) { const a = i * 0.8, r = 0.25 + (i % 3) * 0.22, pl = new THREE.Group(); pl.position.set(Math.cos(a) * r, 0.26, Math.sin(a) * r); pl.rotation.y = i; g.add(pl);
+      for (let k = 0; k < 5; k++) { const l = new THREE.Mesh(BELL_LEAF, NM(i % 2 ? 0x8ad080 : 0xa8e07a)); l.scale.setScalar(0.28); l.rotation.set(0, k * 1.257, 0); l.rotateX(-0.6); pl.add(l); }
+      if (i % 2) for (let k = 0; k < 2; k++) { pl.add(mesh(HEAD_GEO, softMat(0xff4a5a), 0.045, 0.055, 0.045, 0.08 * (k ? 1 : -1), 0.06, 0.08), mesh(HEAD_GEO_LO(), softMat(0x6ab84a), 0.03, 0.01, 0.03, 0.08 * (k ? 1 : -1), 0.11, 0.08)); } }
+    return g; }
   g.add(mesh(G.cyl, softMat(CB.cream), 1.15, 0.3, 1.15, 0, 0.1, 0), mesh(new THREE.TorusGeometry(1.06, 0.04, 8, 48), softMat(CB.pink), 1, 1, 1, 0, 0.27, 0).rotateX(Math.PI / 2)); cloudRing(g, 1.2, 0.08, 14, 0.3);
   for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, pts = []; for (let k = 0; k <= 8; k++) { const t = k / 8 * Math.PI / 2; pts.push(new V3(Math.cos(a) * Math.cos(t) * 1.06, 0.25 + Math.sin(t) * 1.06 * 0.75, Math.sin(a) * Math.cos(t) * 1.06)); } g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, 0.022, 5), softMat(CB.cream))); }
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1.05, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.32, roughness: 0.25, depthWrite: false }));
@@ -5070,6 +5153,11 @@ function makeCloudGreenhouse() {
 // 热气球 · hot-air balloon ride: the dense air lifts it easily — a striped balloon tethered over a cloud dock, gently bobbing
 function makeBalloonRide() {
   const g = new THREE.Group(), cols = [[0xff9ac8, 0xfff4fa], [0x9ad0ff, 0xffffff], [0xffd06a, 0xfff8e8]][rng() * 3 | 0];
+  /* modelled in Blender (tools/blender/candy.py k_balloon): dock, striped envelope (env_a/env_b take cols), wicker basket; 'balloon' bobs */
+  { const m = glbModel('k_balloon', { env_a: softMat(cols[0]), env_b: softMat(cols[1]) }); if (m) { for (const k of [...m.children]) g.add(k); cloudRing(g, 1.05, 0.1, 12, 0.3); const b = glbFind(g, 'balloon');
+    const rope = mesh(G.cyl, softMat(0xfff4fa), 0.015, 1.2, 0.015, 0, 0.75, 0); g.add(rope); const ph = rng() * 6; g.userData.k_balloon = b;
+    g.userData.cabins = [b]; g.userData.seat = [0, 1.21, 0]; g.userData.riderK = 0.7; g.userData.lift = 0;
+    animList().push(t => { const L = g.userData.lift || 0; b.position.y = Math.sin(t * 0.7 + ph) * 0.12 * (1 - L * 0.5) + L * 3.2; b.rotation.z = Math.sin(t * 0.5 + ph) * 0.04; rope.scale.y = 1.2 + L * 3.2; rope.position.y = 0.75 + L * 1.6; }); return g; } }
   g.add(mesh(G.cyl, softMat(CB.cream), 1.0, 0.3, 1.0, 0, 0.12, 0)); cloudRing(g, 1.05, 0.1, 12, 0.3);
   const b = new THREE.Group(); g.add(b); const BAL = latheGeo([[0.0, 0.0], [0.3, 0.05], [0.7, 0.45], [1.0, 1.0], [1.05, 1.45], [0.9, 1.9], [0.5, 2.2], [0.0, 2.28]], 16);
   const env = new THREE.Mesh(BAL, softMat(0xffffff, { vertexColors: false })); env.position.y = 1.9; b.add(env);
@@ -14506,10 +14594,10 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 requestAnimationFrame(frame);
 })();
 }
-var GLB_DATA = {}, GLB_NAMES = ["battery", "c_amber", "c_bloom", "c_home", "c_lamp", "c_lookout", "c_orchard", "c_tea", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "house", "l_cafe", "l_drill", "l_geo", "l_gh", "l_home", "l_lamp", "l_mirror", "l_salt", "lamp", "lumber", "market", "orchard", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "whale"];
+var GLB_DATA = {}, GLB_NAMES = ["battery", "c_amber", "c_bloom", "c_home", "c_lamp", "c_lookout", "c_orchard", "c_tea", "corelift", "d_bench", "d_bush", "d_fence", "d_lantern", "d_mailbox", "d_planter", "d_sign", "deer", "ferris", "fusion", "garden", "geo", "house", "k_balloon", "k_floss", "k_gel", "k_gh", "k_home", "k_jars", "k_kite", "k_lamp", "k_market", "k_parasol", "l_cafe", "l_drill", "l_geo", "l_gh", "l_home", "l_lamp", "l_mirror", "l_salt", "lamp", "lumber", "market", "orchard", "r_deut", "r_home", "r_lamp", "r_leaf", "r_market", "r_mush", "r_o2", "r_pod", "r_tide", "restaurant", "robot", "sandpit", "snail", "solar", "tower", "whale"];
 (function () { var run = function () { __GAME__(); }; if (!GLB_NAMES.length || location.protocol === "file:") return run();
   var left = GLB_NAMES.length, done = function () { if (--left === 0) run(); };
-  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=ad464365").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+  GLB_NAMES.forEach(function (n) { fetch("models/" + n + ".glb?v=47129b80").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
     .then(function (b) { if (b) GLB_DATA[n] = new Uint8Array(b); done(); }, done); }); })();
 
 </script>
